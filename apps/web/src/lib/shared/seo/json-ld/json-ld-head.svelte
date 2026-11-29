@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { lookupStaticPage } from '$lib/shared/seo/lookup-static-page';
 	import { publicPagePathname } from '$lib/shared/seo/markdown-alias-path';
-	import { RASPUTIN_PRODUCT_KEYWORDS_META } from '$lib/shared/site';
+	import { RASPUTIN_GITHUB_REPO_URL, RASPUTIN_PRODUCT_KEYWORDS_META } from '$lib/shared/site';
 	import { serializePageJsonLdScript } from './page-json-ld';
 
 	const pathname = $derived(publicPagePathname(page.url.pathname));
@@ -12,6 +12,7 @@
 </script>
 
 <svelte:head>
+	<link rel="me" href={RASPUTIN_GITHUB_REPO_URL} />
 	{#if showKeywords}
 		<meta name="keywords" content={RASPUTIN_PRODUCT_KEYWORDS_META} />
 	{/if}

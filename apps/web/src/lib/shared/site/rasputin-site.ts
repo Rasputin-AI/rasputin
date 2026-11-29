@@ -1,4 +1,5 @@
 export const RASPUTIN_GITHUB_ORG_URL = 'https://github.com/Rasputin-AI';
+export const RASPUTIN_GITHUB_REPO_URL = 'https://github.com/Rasputin-AI/rasputin';
 export const RASPUTIN_GITHUB_SDK_URL = 'https://github.com/Rasputin-AI/rasputin-javascript-sdk';
 export const RASPUTIN_CLOUD_ORIGIN = 'https://rasputinai.dev';
 

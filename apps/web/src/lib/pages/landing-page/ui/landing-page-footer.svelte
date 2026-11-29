@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { RASPUTIN_GITHUB_REPO_URL } from '$lib/shared/site';
 	import { ROUTES } from '~core/constants';
 
 	interface Props {
@@ -7,9 +8,10 @@
 
 	let { class: className = '' }: Props = $props();
 
-	const legalLinks = [
-		{ href: ROUTES.web.privacyPolicy, label: 'Privacy' },
-		{ href: ROUTES.web.termsOfService, label: 'Terms' },
+	const footerLinks = [
+		{ href: ROUTES.web.privacyPolicy, label: 'Privacy', external: false },
+		{ href: ROUTES.web.termsOfService, label: 'Terms', external: false },
+		{ href: RASPUTIN_GITHUB_REPO_URL, label: 'Github', external: true },
 	];
 </script>
 
@@ -20,10 +22,12 @@
 		<div class="flex items-center gap-6 sm:flex-col-reverse sm:items-start sm:gap-3 w-full justify-between">
 			<p class="text-sm text-foreground-lighter">© 2026 Rasputin AI. All rights reserved.</p>
 
-			<nav aria-label="Legal" class="flex items-center gap-5">
-				{#each legalLinks as link (link.href)}
+			<nav aria-label="Footer" class="flex items-center gap-5">
+				{#each footerLinks as link (link.href)}
 					<a
 						href={link.href}
+						target={link.external ? '_blank' : undefined}
+						rel={link.external ? 'noopener noreferrer' : undefined}
 						class="text-sm text-foreground-lighter transition-colors hover:text-foreground-default"
 					>
 						{link.label}

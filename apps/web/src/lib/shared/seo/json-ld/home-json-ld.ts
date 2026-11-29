@@ -1,4 +1,7 @@
-import { RASPUTIN_PRODUCT_KEYWORDS } from '$lib/shared/site/rasputin-site';
+import {
+	RASPUTIN_GITHUB_REPO_URL,
+	RASPUTIN_PRODUCT_KEYWORDS,
+} from '$lib/shared/site/rasputin-site';
 import {
 	RASPUTIN_CONTACT_EMAIL,
 	RASPUTIN_SUPPORT_EMAIL,
@@ -54,6 +57,7 @@ export const buildHomeJsonLd = (origin: string): object[] => {
 				name: 'Documentation',
 				url: ids.docs,
 			},
+			codeRepository: RASPUTIN_GITHUB_REPO_URL,
 			sameAs: [...RASPUTIN_SAME_AS],
 			publisher: { '@id': ids.organization },
 		},

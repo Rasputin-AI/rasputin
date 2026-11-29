@@ -23,6 +23,8 @@ test('homepage JSON-LD includes Organization, SoftwareApplication, and WebSite',
 	expect(script).toContain('"@type":"SoftwareApplication"');
 	expect(script).toContain('"@id":"https://rasputinai.dev/#software"');
 	expect(script).toContain('"@type":"WebSite"');
+	expect(script).toContain('"codeRepository":"https://github.com/Rasputin-AI/rasputin"');
+	expect(script).toContain('https://github.com/Rasputin-AI/rasputin');
 	expect(jsonLdPayload(script).includes('<')).toBe(false);
 });
 

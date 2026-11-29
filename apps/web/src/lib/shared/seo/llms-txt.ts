@@ -1,4 +1,4 @@
-import { RASPUTIN_GITHUB_ORG_URL, RASPUTIN_GITHUB_SDK_URL } from '$lib/shared/site';
+import { RASPUTIN_GITHUB_REPO_URL, RASPUTIN_GITHUB_SDK_URL } from '$lib/shared/site';
 import { type LlmsGroup, ROUTES, WEB_PAGE_HEAD_BY_PATH } from '~core/constants';
 import { markdownAliasPath } from './markdown-alias-path';
 
@@ -48,9 +48,9 @@ const LLMS_EXTRA_LINKS: {
 	},
 	{
 		group: 'product',
-		href: RASPUTIN_GITHUB_ORG_URL,
-		label: 'GitHub',
-		description: 'Rasputin AI organization.',
+		href: RASPUTIN_GITHUB_REPO_URL,
+		label: 'Github',
+		description: 'Rasputin source repository.',
 	},
 	{
 		group: 'product',
