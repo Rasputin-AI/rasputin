@@ -21,7 +21,7 @@
 		"@types/heic-convert": "2.1.1",
 		"better-auth": "1.7.23",
 		"discord-api-types": "0.38.54",
-		"elysia": "1.4.28",
+		"elysia": "1.4.29",
 		"elysia-rate-limit": "4.6.0",
 		"heic-convert": "2.1.0",
 		"kysely": "0.28.16",
