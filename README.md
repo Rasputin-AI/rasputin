@@ -66,4 +66,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how we take pull requests, and [DEVEL
 
 ## License
 
-[Apache License 2.0](LICENSE.md)
+Copyright (c) 2026 Rasputin AI. Released under the [Apache License 2.0](LICENSE.md).
