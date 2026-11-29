@@ -31,6 +31,7 @@
 		"retry:instrumentation-manifest": "bun run dev-tools/retry-instrumentation-manifest-sources.ts",
 		"auth:migrate": "bun x --bun auth@1.7.23 migrate --config apps/api/src/auth.ts",
 		"self-hosted:owner": "bun run dev-tools/provision-self-hosted-owner.ts",
+		"gitleaks": "bun run dev-tools/run-gitleaks-pre-commit.ts",
 		"prepare": "husky"
 	},
 	"devDependencies": {

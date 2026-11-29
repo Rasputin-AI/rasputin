@@ -32,7 +32,7 @@ Use whatever tools you want. You are the author: read, run, and understand what 
 - UI changes need before and after screenshots on the PR, not committed to the repo.
 - Run `bun run validate` before you open the PR.
 
-We squash-merge, so the **PR title** becomes the commit on `main`. Titles must follow [Conventional Commits](https://www.conventionalcommits.org/) (`fix(api): ...`, `docs: ...`). CI enforces this. A local `commit-msg` hook runs commitlint via Husky.
+We squash-merge, so the **PR title** becomes the commit on `main`. Titles must follow [Conventional Commits](https://www.conventionalcommits.org/) (`fix(api): ...`, `docs: ...`). CI enforces this. Husky runs commitlint on `commit-msg` and gitleaks on staged files at `pre-commit`.
 
 | Prefix | When |
 |--------|------|

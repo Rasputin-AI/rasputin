@@ -1,0 +1,8 @@
+title = "rasputin"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "function-metrics fixtures are hashes, not credentials"
+paths = ['''(?:^|/)packages/~core/lib/function-metrics/fixtures/''']
