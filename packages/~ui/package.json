@@ -17,7 +17,7 @@
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "7.0.1",
-		"@sveltejs/kit": "2.57.0",
+		"@sveltejs/kit": "3.1.1",
 		"@types/node": "22.0.0",
 		"svelte": "5.55.2",
 		"@typescript/native": "npm:typescript@7.0.2",
