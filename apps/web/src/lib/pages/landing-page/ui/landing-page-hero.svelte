@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { GithubLogo } from '$lib/shared/github';
+	import { RASPUTIN_GITHUB_REPO_URL } from '$lib/shared/site';
 	import { ROUTES } from '~core/constants';
 	import { ArrowUpRightSvg } from '~ui/lib/assets';
 	import { LANDING_PAGE_NAVBAR_HEIGHT } from '../lib';
@@ -25,13 +27,15 @@
 		class="hero-layout relative isolate px-8 pt-[var(--copy-top)] xl:pt-24 sm:px-5 sm:pt-20 sm:pb-16"
 	>
 		<div bind:this={copy} class="mx-auto max-w-3xl text-center">
-			<p
-				class="mb-7 inline-flex items-center gap-2 rounded-sm border border-border-default bg-background-surface-100 px-2.5 py-1 font-mono text-[11px] text-foreground-light"
+			<a
+				href={RASPUTIN_GITHUB_REPO_URL}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="mb-7 inline-flex items-center gap-2 rounded-sm border border-border-default bg-background-surface-100 px-2.5 py-1 font-mono text-[11px] text-foreground-light transition-colors hover:text-foreground-default focus-visible:text-foreground-default"
 			>
-				<img src="/logos/node-logo.svg" alt="" class="size-3.5" /> Node.js
-				<span class="text-foreground-muted">&amp;</span>
-				<img src="/logos/bun-logo.svg" alt="" class="size-3.5" /> Bun
-			</p>
+				<GithubLogo class="size-3.5" />
+				View on GitHub
+			</a>
 			<h1 class="text-[56px] leading-[1.1] tracking-[-0.03em] text-balance lg:text-5xl sm:text-[34px]">
 				Runtime context for you and your coding agent
 			</h1>
