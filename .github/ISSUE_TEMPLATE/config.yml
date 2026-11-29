@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💡 Feature request
+    url: https://github.com/Rasputin-AI/rasputin/discussions/new?category=ideas
+    about: Suggest a product feature or change.
+  - name: ❓ Ask a question
+    url: https://github.com/Rasputin-AI/rasputin/discussions/new/choose
+    about: How do I…? Pick a discussion category.

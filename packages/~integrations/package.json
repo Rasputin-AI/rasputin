@@ -1,0 +1,41 @@
+{
+	"name": "~integrations",
+	"type": "module",
+	"private": true,
+	"exports": {
+		"./client": "./client/index.ts",
+		"./server": "./server/index.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"lint": "biome check ."
+	},
+	"dependencies": {
+		"@ai-sdk/typesafe-ai": "3.0.6",
+		"@aws-sdk/client-s3": "3.1100.0",
+		"@aws-sdk/s3-presigned-post": "3.1100.0",
+		"@aws-sdk/s3-request-presigner": "3.1100.0",
+		"@boxd-sh/sdk": "0.2.19",
+		"@composio/core": "0.32.0",
+		"@discordjs/rest": "2.6.1",
+		"@octokit/auth-app": "8.2.0",
+		"@octokit/rest": "22.0.1",
+		"@slack/web-api": "8.0.0",
+		"ai": "7.0.107",
+		"diff": "9.0.0",
+		"discord-api-types": "0.38.44",
+		"discord-interactions": "4.4.0",
+		"eventsource-parser": "3.1.1",
+		"files-sdk": "2.4.1",
+		"ioredis": "6.0.0",
+		"stripe": "22.6.2",
+		"~core": "workspace:*",
+		"~db": "workspace:*",
+		"~env": "workspace:*",
+		"~utils": "workspace:*"
+	},
+	"devDependencies": {
+		"@types/bun": "1.4.5",
+		"typescript": "7.0.2"
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"name": "~api",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"typecheck": "tsc --build",
+		"lint": "biome check ."
+	},
+	"dependencies": {
+		"@elysiajs/eden": "1.4.9",
+		"~core": "workspace:*"
+	},
+	"devDependencies": {
+		"typescript": "7.0.2"
+	}
+}

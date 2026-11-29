@@ -1,0 +1,19 @@
+<script lang="ts">
+	interface Props {
+		class?: string;
+	}
+
+	const { class: className }: Props = $props();
+</script>
+
+<svg
+	xmlns="http://www.w3.org/2000/svg"
+	width="1em"
+	height="1em"
+	viewBox="0 0 48 48"
+	class={className}
+	><path
+		fill="currentColor"
+		d="M24 40c8.837 0 16-7.163 16-16S32.837 8 24 8S8 15.163 8 24s7.163 16 16 16"
+	/></svg
+>

@@ -1,0 +1,30 @@
+# Dependencies — installed in-container
+node_modules
+**/node_modules
+
+.git
+.gitattributes
+
+# Build outputs & caches (rebuilt in Docker)
+.turbo
+**/.turbo
+**/.svelte-kit
+**/.build
+
+# Repo tooling not needed in images
+dev-tools
+.github
+.husky
+.agents
+.tmp-prune-*
+
+.env
+.env.*
+!.env.example
+
+.idea
+.vscode
+.DS_Store
+
+coverage
+*.log

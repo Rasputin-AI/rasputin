@@ -1,0 +1,27 @@
+{
+	"name": "worker",
+	"version": "1.0.0",
+	"type": "module",
+	"scripts": {
+		"dev": "bun ../../dev-tools/watch-from-repo-root.ts apps/worker/src/sweep.ts",
+		"start": "bun --preload @rasputin-ai/node/instrument/bun src/sweep.ts",
+		"typecheck": "tsc --build",
+		"lint": "biome check ."
+	},
+	"dependencies": {
+		"@rasputin-ai/node": "1.0.0",
+		"bullmq": "5.78.0",
+		"kysely": "0.28.16",
+		"zod": "4.6.6",
+		"~core": "workspace:*",
+		"~db": "workspace:*",
+		"~env": "workspace:*",
+		"~integrations": "workspace:*",
+		"~queues": "workspace:*",
+		"~utils": "workspace:*"
+	},
+	"devDependencies": {
+		"bun-types": "1.4.5",
+		"typescript": "7.0.2"
+	}
+}

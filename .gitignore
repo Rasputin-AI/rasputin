@@ -1,0 +1,26 @@
+node_modules
+
+# TypeScript project references (tsc --build)
+**/*.tsbuildinfo
+dist/
+.rasputin/
+.env
+.env.prod
+.env.local
+.env.self-hosted
+.neon
+.turbo
+*.log
+.DS_Store
+
+# SvelteKit
+.svelte-kit
+.build
+
+# IDE
+.idea
+.vscode
+
+# Development tools
+dev-tools/playground
+.tmp-prune-*

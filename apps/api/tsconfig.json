@@ -1,0 +1,18 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"composite": true,
+		"declaration": true,
+		"emitDeclarationOnly": true,
+		"noEmit": false,
+		"outDir": "./dist",
+		"rootDir": ".",
+		"lib": ["ESNext", "DOM"],
+		"types": ["bun"],
+		"paths": {
+			"@/*": ["./src/*"],
+			"@schemas": ["./generated/schemas.ts"]
+		}
+	},
+	"include": ["src/**/*.ts", "generated/**/*.ts"]
+}

@@ -1,0 +1,1 @@
+export const CONVERSATION_CONTENT_VERSION = 1;

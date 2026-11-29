@@ -1,0 +1,24 @@
+{
+	"name": "~db",
+	"module": "index.ts",
+	"type": "module",
+	"private": true,
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"lint": "biome check ."
+	},
+	"dependencies": {
+		"kysely": "0.28.16",
+		"pg": "8.20.0",
+		"zod": "4.6.6",
+		"uuidv7": "1.2.1",
+		"~core": "workspace:*",
+		"~env": "workspace:*",
+		"~utils": "workspace:*"
+	},
+	"devDependencies": {
+		"@types/bun": "1.4.5",
+		"@types/pg": "8.20.0",
+		"typescript": "7.0.2"
+	}
+}

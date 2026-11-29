@@ -1,0 +1,36 @@
+/* iOS: 16px input font avoids focus zoom; wrapper zoom keeps visual text-sm/xs size. */
+@media (hover: none) and (pointer: coarse) {
+	.input-field-wrapper {
+		zoom: 0.875;
+	}
+
+	.input-field-wrapper-sm {
+		zoom: 0.75;
+	}
+
+	.input-field-wrapper input {
+		font-size: 16px;
+	}
+}
+
+.typing-placeholder-caret {
+	display: inline-block;
+	width: 1px;
+	height: 1em;
+	margin-left: 1px;
+	background: currentColor;
+	vertical-align: -0.1em;
+	animation: typing-placeholder-caret-blink 1s step-end infinite;
+}
+
+@keyframes typing-placeholder-caret-blink {
+	50% {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.typing-placeholder-caret {
+		animation: none;
+	}
+}

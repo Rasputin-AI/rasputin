@@ -1,0 +1,57 @@
+{
+	"name": "project-template",
+	"version": "1.4.0",
+	"private": true,
+	"type": "module",
+	"workspaces": [
+		"apps/*",
+		"packages/*"
+	],
+	"scripts": {
+		"dev": "turbo run dev",
+		"build": "turbo run build",
+		"typecheck": "turbo run typecheck",
+		"validate": "turbo run lint typecheck",
+		"validate:ci": "bun run clean:tsbuild && turbo run lint typecheck --force",
+		"clean:tsbuild": "bun run dev-tools/clean-tsbuild.ts",
+		"test": "bun test",
+		"test:ci": "bun test --isolate",
+		"format": "biome check --write .",
+		"db:migrate": "dbmate --env-file .env up",
+		"db:rollback": "dbmate --env-file .env down",
+		"db:new": "dbmate --env-file .env new",
+		"db:reset": "dbmate --env-file .env drop && dbmate --env-file .env create && dbmate --env-file .env up",
+		"db:dump": "dbmate --env-file .env dump",
+		"gen:db-types": "bun run dev-tools/generate-db-types.ts",
+		"gen:api-types": "bun run dev-tools/generate-api-types.ts",
+		"gen:eden-client": "bun --max-heap-size=8192 run dev-tools/generate-eden-client-types.ts",
+		"gen:types": "bun run dev-tools/generate-db-types.ts && bun run dev-tools/generate-api-types.ts && bun run gen:eden-client",
+		"org:llm-spend": "bun run dev-tools/org-llm-spend.ts",
+		"fetch:opencode-session": "bun run dev-tools/fetch-opencode-investigation-session.ts",
+		"retry:instrumentation-manifest": "bun run dev-tools/retry-instrumentation-manifest-sources.ts",
+		"auth:migrate": "bun x --bun auth@1.7.23 migrate --config apps/api/src/auth.ts",
+		"self-hosted:owner": "bun run dev-tools/provision-self-hosted-owner.ts",
+		"prepare": "husky"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.5.1",
+		"@neon/config": "1.4.2",
+		"@commitlint/cli": "21.2.1",
+		"@commitlint/config-conventional": "21.2.0",
+		"@sinclair/typebox": "0.34.49",
+		"@sinclair/typebox-codegen": "0.11.1",
+		"@types/bun": "1.4.5",
+		"clipboardy": "5.3.1",
+		"husky": "9.1.7",
+		"knip": "6.18.0",
+		"kysely-codegen": "0.20.0",
+		"ts-morph": "28.0.0",
+		"turbo": "2.9.18",
+		"typescript": "7.0.2"
+	},
+	"packageManager": "bun@1.4.5",
+	"overrides": {
+		"elysia": "1.4.28",
+		"zod": "4.6.6"
+	}
+}

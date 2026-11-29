@@ -1,0 +1,71 @@
+const securityDocs = (
+	platform: 'node' | 'bun' | 'elysia' | 'express' | 'fastify' | 'hono' | 'sveltekit',
+) => ({
+	overview: `/docs/sdks/${platform}/security`,
+	dataHandling: `/docs/sdks/${platform}/security/data-handling`,
+	redaction: `/docs/sdks/${platform}/security/redaction`,
+	compliance: `/docs/sdks/${platform}/security/compliance`,
+});
+
+const serverDocs = (
+	platform: 'node' | 'bun' | 'elysia' | 'express' | 'fastify' | 'hono' | 'sveltekit',
+) => ({
+	installation: `/docs/sdks/${platform}/installation`,
+	releaseSetup: `/docs/sdks/${platform}/configure-releases`,
+	basicUsage: `/docs/sdks/${platform}/basic-usage`,
+	runtimeRecorder: {
+		overview: `/docs/sdks/${platform}/runtime-recorder`,
+		setup: `/docs/sdks/${platform}/runtime-recorder/setup`,
+		compatibility: `/docs/sdks/${platform}/runtime-recorder/compatibility`,
+	},
+	security: securityDocs(platform),
+});
+
+export const ROUTES = {
+	web: {
+		root: '/',
+		auth: '/auth',
+		mcpConsent: '/auth/mcp-consent',
+		verifyEmail: '/auth/verify-email',
+		pricing: '/pricing',
+		privacyPolicy: '/privacy-policy',
+		termsOfService: '/terms-of-service',
+		blog: '/blog',
+		blogPost: (slug: string) => `/blog/${slug}`,
+		onboarding: '/onboarding',
+		acceptInvitation: '/accept-organization-invite',
+		agentOnboarding: '/agent-onboarding/SKILL.md',
+		documentation: {
+			root: '/docs',
+			mcp: '/docs/mcp',
+			selfHost: '/docs/self-host',
+			sdks: {
+				root: '/docs/sdks',
+				node: serverDocs('node'),
+				bun: serverDocs('bun'),
+				elysia: serverDocs('elysia'),
+				express: serverDocs('express'),
+				fastify: serverDocs('fastify'),
+				hono: serverDocs('hono'),
+				sveltekit: serverDocs('sveltekit'),
+			},
+		},
+		dashboard: {
+			root: '/dashboard',
+			investigations: '/dashboard/investigations',
+			org: (organizationId: string) => `/dashboard/org/${organizationId}`,
+			orgIntegrations: (organizationId: string) => `/dashboard/org/${organizationId}/integrations`,
+			orgTeam: (organizationId: string) => `/dashboard/org/${organizationId}/team`,
+			orgUsage: (organizationId: string) => `/dashboard/org/${organizationId}/usage`,
+			project: (projectId: string) => `/dashboard/project/${projectId}`,
+			projectExecutions: (projectId: string) => `/dashboard/project/${projectId}/executions`,
+			projectFunctions: (projectId: string) => `/dashboard/project/${projectId}/functions`,
+			projectExecutionType: (projectId: string, executionTypeId: string) =>
+				`/dashboard/project/${projectId}/executions/${executionTypeId}`,
+			projectIntegrations: (projectId: string) => `/dashboard/project/${projectId}/integrations`,
+			projectSettings: (projectId: string) => `/dashboard/project/${projectId}/settings`,
+			projectErrorGroup: (projectId: string, errorGroupId: string) =>
+				`/dashboard/project/${projectId}/errors/${errorGroupId}`,
+		},
+	},
+};

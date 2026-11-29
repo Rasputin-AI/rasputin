@@ -1,0 +1,223 @@
+# Beta Compose install for Linux x86-64. migrate downloads dbmate-linux-amd64.
+name: rasputin-self-hosted
+
+x-rasputin-environment: &rasputin-environment
+  DEPLOYMENT_MODE: self-hosted
+  DATABASE_URL: "postgresql://rasputin:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/rasputin?sslmode=disable"
+  DATABASE_URL_POOLED: "postgresql://rasputin:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/rasputin?sslmode=disable"
+  REDIS_URL: "redis://:${REDIS_PASSWORD:?REDIS_PASSWORD is required}@redis:6379"
+  AWS_ENDPOINT_URL_S3: http://s3:9000
+  AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?S3_ACCESS_KEY is required}
+  AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY is required}
+  AWS_REGION: us-east-1
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.1-pg17
+    environment:
+      POSTGRES_USER: rasputin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: rasputin
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rasputin -d rasputin"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4.5-alpine
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--requirepass",
+        "${REDIS_PASSWORD:?REDIS_PASSWORD is required}",
+      ]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  s3:
+    image: rustfs/rustfs:1.0.4
+    user: "0:0"
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:?S3_ACCESS_KEY is required}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY is required}
+      RUSTFS_CORS_ALLOWED_ORIGINS: "*"
+      RUSTFS_OBS_LOGGER_LEVEL: error
+    volumes:
+      - s3_data:/data
+    ports:
+      - "${PUBLISH_BIND:-127.0.0.1}:${S3_PUBLISH:-9000}:9000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  s3-init:
+    image: amazon/aws-cli:2.31.18
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?S3_ACCESS_KEY is required}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY is required}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_EC2_METADATA_DISABLED: "true"
+    depends_on:
+      s3:
+        condition: service_healthy
+    volumes:
+      - ./infra/self-host/s3-cors.json:/cors.json:ro
+      - ./infra/self-host/s3-public-read.json:/policy.json:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        aws --endpoint-url http://s3:9000 s3api create-bucket --bucket public-assets || true
+        aws --endpoint-url http://s3:9000 s3api put-bucket-cors --bucket public-assets --cors-configuration file:///cors.json
+        aws --endpoint-url http://s3:9000 s3api put-bucket-policy --bucket public-assets --policy file:///policy.json
+    restart: "no"
+
+  migrate:
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    env_file: .env.self-hosted
+    environment:
+      <<: *rasputin-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      s3-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./infra/self-host/apply-migrations.ts:/container/apply-migrations.ts:ro
+    working_dir: /container/apps/api
+    command: ["bun", "run", "/container/apply-migrations.ts"]
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    env_file: .env.self-hosted
+    environment:
+      <<: *rasputin-environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    # Image CMD is `bun start`, which preloads Rasputin instrumentation for Cloud dogfooding.
+    command: ["bun", "src/app.ts"]
+    ports:
+      - "${PUBLISH_BIND:-127.0.0.1}:${API_PUBLISH:-3000}:3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "fetch('http://127.0.0.1:3000/status').then((r)=>{if(!r.ok)process.exit(1)})",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: infra/docker/worker.Dockerfile
+    env_file: .env.self-hosted
+    environment:
+      <<: *rasputin-environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    # Image CMD is `bun start`, which preloads Rasputin instrumentation for Cloud dogfooding.
+    command: ["bun", "src/sweep.ts"]
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+    env_file: .env.self-hosted
+    environment:
+      <<: *rasputin-environment
+      HOST: 0.0.0.0
+      PORT: "5173"
+      ORIGIN: "${WEB_ORIGIN:?WEB_ORIGIN is required}"
+      PROTOCOL_HEADER: x-forwarded-proto
+      HOST_HEADER: host
+    # Web SSR fetches API_ORIGIN. localhost API hosts need PUBLISH_BIND=0.0.0.0
+    # so this extra_hosts entry can reach the published API port.
+    extra_hosts:
+      - "localhost:host-gateway"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "${PUBLISH_BIND:-127.0.0.1}:${WEB_PUBLISH:-5173}:5173"
+    working_dir: /container/apps/web
+    command: ["bun", ".build/index.js"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "fetch('http://127.0.0.1:5173/status').then((r)=>{if(!r.ok)process.exit(1)})",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  owner:
+    profiles: ["owner"]
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    env_file: .env.self-hosted
+    environment:
+      <<: *rasputin-environment
+      NODE_PATH: /container/apps/api/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - ./dev-tools/provision-self-hosted-owner.ts:/container/dev-tools/provision-self-hosted-owner.ts:ro
+    working_dir: /container/apps/api
+    command:
+      [
+        "bun",
+        "--cwd=/container/apps/api",
+        "/container/dev-tools/provision-self-hosted-owner.ts",
+      ]
+
+volumes:
+  postgres_data:
+  redis_data:
+  s3_data:

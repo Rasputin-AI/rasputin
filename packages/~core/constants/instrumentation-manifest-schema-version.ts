@@ -1,0 +1,1 @@
+export const INSTRUMENTATION_MANIFEST_SCHEMA_VERSION = 4 as const;

@@ -1,0 +1,36 @@
+{
+	"name": "~ui",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"prepare": "svelte-kit sync || echo ''",
+		"typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --tsgo",
+		"lint": "biome check ."
+	},
+	"sideEffects": [
+		"**/*.css"
+	],
+	"peerDependencies": {
+		"mode-watcher": "1.1.0",
+		"svelte": "5.55.2"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-auto": "7.0.1",
+		"@sveltejs/kit": "2.57.0",
+		"@types/node": "22.0.0",
+		"svelte": "5.55.2",
+		"@typescript/native": "npm:typescript@7.0.2",
+		"svelte-check": "4.7.6",
+		"tailwindcss": "4.2.2",
+		"typescript": "6.0.3",
+		"vite": "8.0.7"
+	},
+	"dependencies": {
+		"dayjs": "1.11.20",
+		"svelte-portal": "^2.2.1",
+		"uuidv7": "1.2.1",
+		"~core": "workspace:*",
+		"~utils": "workspace:*"
+	}
+}

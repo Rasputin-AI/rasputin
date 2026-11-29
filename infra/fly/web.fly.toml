@@ -1,0 +1,31 @@
+app = "rasputin-web"
+primary_region = "fra"
+
+[build]
+dockerfile = "../docker/web.Dockerfile"
+
+[env]
+ENVIRONMENT = "prod"
+
+[deploy]
+strategy = "bluegreen"
+
+[http_service]
+internal_port = 5173
+force_https = true
+auto_stop_machines = "suspend"
+auto_start_machines = true
+min_machines_running = 0
+
+[[http_service.checks]]
+grace_period = "10s"
+interval = "15s"
+timeout = "2s"
+method = "GET"
+path = "/status"
+headers = { "X-Forwarded-Proto" = "https", Accept = "application/json" }
+
+[[vm]]
+memory = "512mb"
+cpu_kind = "shared"
+cpus = 1

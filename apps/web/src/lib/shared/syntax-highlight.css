@@ -1,0 +1,102 @@
+.syntax-highlight {
+	--syntax-fg: #24292e;
+	--syntax-keyword: #d73a49;
+	--syntax-entity: #6f42c1;
+	--syntax-constant: #005cc5;
+	--syntax-string: #032f62;
+	--syntax-variable: #e36209;
+	--syntax-comment: #6a737d;
+	--syntax-tag: #22863a;
+	--syntax-inserted: #22863a;
+	--syntax-inserted-bg: #f0fff4;
+	--syntax-deleted: #b31d28;
+	--syntax-deleted-bg: #ffeef0;
+}
+
+.dark .syntax-highlight {
+	--syntax-fg: #c9d1d9;
+	--syntax-keyword: #ff7b72;
+	--syntax-entity: #d2a8ff;
+	--syntax-constant: #79c0ff;
+	--syntax-string: #a5d6ff;
+	--syntax-variable: #ffa657;
+	--syntax-comment: #8b949e;
+	--syntax-tag: #7ee787;
+	--syntax-inserted: #aff5b4;
+	--syntax-inserted-bg: #033a16;
+	--syntax-deleted: #ffdcd7;
+	--syntax-deleted-bg: #67060c;
+}
+
+.syntax-highlight .hljs {
+	color: var(--syntax-fg);
+	background: none;
+}
+
+.syntax-highlight .hljs-doctag,
+.syntax-highlight .hljs-keyword,
+.syntax-highlight .hljs-meta .hljs-keyword,
+.syntax-highlight .hljs-template-tag,
+.syntax-highlight .hljs-template-variable,
+.syntax-highlight .hljs-type,
+.syntax-highlight .hljs-variable.language_ {
+	color: var(--syntax-keyword);
+}
+
+.syntax-highlight .hljs-title,
+.syntax-highlight .hljs-title.class_,
+.syntax-highlight .hljs-title.class_.inherited__,
+.syntax-highlight .hljs-title.function_ {
+	color: var(--syntax-entity);
+}
+
+.syntax-highlight .hljs-attr,
+.syntax-highlight .hljs-attribute,
+.syntax-highlight .hljs-literal,
+.syntax-highlight .hljs-meta,
+.syntax-highlight .hljs-number,
+.syntax-highlight .hljs-operator,
+.syntax-highlight .hljs-variable,
+.syntax-highlight .hljs-selector-attr,
+.syntax-highlight .hljs-selector-class,
+.syntax-highlight .hljs-selector-id {
+	color: var(--syntax-constant);
+}
+
+.syntax-highlight .hljs-regexp,
+.syntax-highlight .hljs-string,
+.syntax-highlight .hljs-meta .hljs-string {
+	color: var(--syntax-string);
+}
+
+.syntax-highlight .hljs-built_in,
+.syntax-highlight .hljs-symbol {
+	color: var(--syntax-variable);
+}
+
+.syntax-highlight .hljs-comment,
+.syntax-highlight .hljs-code,
+.syntax-highlight .hljs-formula {
+	color: var(--syntax-comment);
+}
+
+.syntax-highlight .hljs-name,
+.syntax-highlight .hljs-quote,
+.syntax-highlight .hljs-selector-tag,
+.syntax-highlight .hljs-selector-pseudo {
+	color: var(--syntax-tag);
+}
+
+.syntax-highlight .hljs-subst {
+	color: var(--syntax-fg);
+}
+
+.syntax-highlight .hljs-addition {
+	color: var(--syntax-inserted);
+	background-color: var(--syntax-inserted-bg);
+}
+
+.syntax-highlight .hljs-deletion {
+	color: var(--syntax-deleted);
+	background-color: var(--syntax-deleted-bg);
+}

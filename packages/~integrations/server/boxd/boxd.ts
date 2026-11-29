@@ -1,0 +1,53 @@
+import { createMachine } from './lib/create-machine';
+import { createMachineFromSnapshot } from './lib/create-machine-from-snapshot';
+import { deleteCheckpoint } from './lib/delete-checkpoint';
+import { deleteMachine } from './lib/delete-machine';
+import { ensureHttpProxy } from './lib/ensure-http-proxy';
+import { execMachine } from './lib/exec-machine';
+import { findMachine } from './lib/find-machine';
+import { findSnapshot } from './lib/find-snapshot';
+import { forkMachine } from './lib/fork-machine';
+import { getMachine } from './lib/get-machine';
+import { getMachineUsage } from './lib/get-machine-usage';
+import { hibernateMachine } from './lib/hibernate-machine';
+import { initBoxdClient } from './lib/init-boxd-client';
+import { listCheckpoints } from './lib/list-checkpoints';
+import { listMachines } from './lib/list-machines';
+import { restoreCheckpoint } from './lib/restore-checkpoint';
+import { saveCheckpoint } from './lib/save-checkpoint';
+import { saveSnapshot } from './lib/save-snapshot';
+import { setAutoHibernateTimeout } from './lib/set-auto-hibernate-timeout';
+import { setEgressAllow } from './lib/set-egress-allow';
+import { setSecret } from './lib/set-secret';
+import { settleMachineSandboxUsage } from './lib/settle-machine-sandbox-usage';
+import { settleRecentSandboxUsage } from './lib/settle-recent-sandbox-usage';
+import { uploadFile } from './lib/upload-file';
+
+export class Boxd {
+	static init = initBoxdClient;
+	static getMachine = getMachine;
+	static getMachineUsage = getMachineUsage;
+	static settleSandboxUsage = settleMachineSandboxUsage;
+	static settleRecentSandboxUsage = settleRecentSandboxUsage;
+	static findMachine = findMachine;
+	static listMachines = listMachines;
+	static setAutoHibernateTimeout = setAutoHibernateTimeout;
+	static hibernateMachine = hibernateMachine;
+	static setSecret = setSecret;
+	static setEgressAllow = setEgressAllow;
+	static deleteMachine = deleteMachine;
+	static ensureHttpProxy = ensureHttpProxy;
+	static createMachine = createMachine;
+	static createMachineFromSnapshot = createMachineFromSnapshot;
+	static forkMachine = forkMachine;
+	static execMachine = execMachine;
+	static uploadFile = uploadFile;
+	static saveCheckpoint = saveCheckpoint;
+	static listCheckpoints = listCheckpoints;
+	static restoreCheckpoint = restoreCheckpoint;
+	static deleteCheckpoint = deleteCheckpoint;
+	static findSnapshot = findSnapshot;
+	static saveSnapshot = saveSnapshot;
+}
+
+await Boxd.init();

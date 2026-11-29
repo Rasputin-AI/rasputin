@@ -1,0 +1,43 @@
+import { z } from 'zod';
+import { nullableDateSchema, textIdSchema } from './schema-primitives';
+
+const oauthClientSchema = z.object({
+	id: textIdSchema,
+	clientId: textIdSchema,
+	clientSecret: z.string().nullable(),
+	clientDiscoveryId: z.string().nullable(),
+	disabled: z.boolean().nullable(),
+	skipConsent: z.boolean().nullable(),
+	enableEndSession: z.boolean().nullable(),
+	subjectType: z.string().nullable(),
+	scopes: z.array(z.string()).nullable(),
+	clientCredentialsScopes: z.array(z.string()).nullable(),
+	userId: textIdSchema.nullable(),
+	createdAt: nullableDateSchema,
+	updatedAt: nullableDateSchema,
+	name: z.string().nullable(),
+	uri: z.string().nullable(),
+	icon: z.string().nullable(),
+	contacts: z.array(z.string()).nullable(),
+	tos: z.string().nullable(),
+	policy: z.string().nullable(),
+	softwareId: z.string().nullable(),
+	softwareVersion: z.string().nullable(),
+	softwareStatement: z.string().nullable(),
+	redirectUris: z.array(z.string()),
+	postLogoutRedirectUris: z.array(z.string()).nullable(),
+	backchannelLogoutUri: z.string().nullable(),
+	backchannelLogoutSessionRequired: z.boolean().nullable(),
+	tokenEndpointAuthMethod: z.string().nullable(),
+	applicationType: z.string().nullable(),
+	jwks: z.string().nullable(),
+	jwksUri: z.string().nullable(),
+	grantTypes: z.array(z.string()).nullable(),
+	responseTypes: z.array(z.string()).nullable(),
+	requirePKCE: z.boolean().nullable(),
+	dpopBoundAccessTokens: z.boolean().nullable(),
+	referenceId: z.string().nullable(),
+	metadata: z.record(z.string(), z.unknown()).nullable(),
+});
+
+export type OauthClientSchema = z.infer<typeof oauthClientSchema>;

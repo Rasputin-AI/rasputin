@@ -1,0 +1,5 @@
+[install]
+exact = true
+
+[install.scopes]
+# Workspace packages use ~ prefix via package.json "name" fields (~core, ~db, etc.)

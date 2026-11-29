@@ -1,0 +1,319 @@
+/* Figtree (primary sans) + Source Code Pro (developer labels) */
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500&family=Source+Code+Pro:wght@400&display=swap");
+
+@import "tailwindcss";
+
+/* Tailwind only emits utilities for classes it finds while scanning. Without this,
+   utilities used only in this package (e.g. h-svh in components) are missing from the app CSS. */
+@source '../**/*.{html,js,svelte,ts,mjs,mts,svelte.js,svelte.ts}';
+
+/* Drop Tailwind’s default `--breakpoint-*` tokens so `sm:`…`2xl:` are not generated as
+   min-width variants. We redefine those names below as max-width (`width < …`), matching
+   the old `max-sm:` / `max-md:` behavior. Built-in `max-sm:`…`max-2xl:` then disappear;
+   use `sm:`…`2xl:` for “below this width”. `xs:` stays a separate narrow cut (< 478px). */
+@theme {
+  --breakpoint-*: initial;
+}
+
+/* Switch the `dark:` variant from prefers-color-scheme to a `.dark` class on <html>.
+   `:where()` keeps specificity at 0 so overrides stay predictable. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Narrow phones only (< 478px). */
+@custom-variant xs {
+  @media (width < 29.875rem) {
+    @slot;
+  }
+}
+
+/* Same pixel thresholds as default Tailwind, inverted: matches former `max-*:` queries. */
+@custom-variant 2xl (@media (width < 96rem));
+@custom-variant xl (@media (width < 80rem));
+@custom-variant lg (@media (width < 64rem));
+@custom-variant md (@media (width < 48rem));
+@custom-variant sm (@media (width < 40rem));
+
+/* Light/dark design system for Tailwind v4.
+   Tokens are `--color-{category}-{variant}`.
+   `-default` is the canonical token in each category.
+   Brand numbered scale: brand-100 (lightest) → brand-600 (darkest).
+
+   The brand ramp (100–600) is identical across modes and is the identity anchor.
+   Three brand-adjacent tokens DO flip, because one value can't serve both canvases:
+     --color-brand-link    light: brand-500 (readable on paper) / dark: brand-100
+     --color-brand-button  light: brand-400 / dark: brand-300 (clears 3:1 on dark canvas)
+     --color-brand-button-hover
+   Surfaces, text, and borders flip as before.
+   Shared semantic colors are also exported from src/styles/tokens.ts for emails. */
+@theme {
+  /* Override Tailwind default `--color-white` (#fff) so `*-white` utilities use soft white. */
+  --color-white: hsl(0 0% 98%);
+
+  /* ─── Brand (ramp shared across modes) ─────────────────────── */
+
+  /* OXBLOOD — 100 = lightest … 600 = darkest.
+     Hue sits at 346–350 with moderate saturation, deliberately away from the
+     destructive/error family (hue 4–10, high saturation). The separation is chroma
+     and lightness, not hue: brand reads deep and muted, destructive reads bright. */
+  --color-brand-100: hsl(346 55% 66%);
+  --color-brand-200: hsl(346 52% 54%);
+  --color-brand-300: hsl(347 55% 46%);
+  --color-brand-400: hsl(348 58% 38%);
+  --color-brand-500: hsl(349 60% 31%);
+  --color-brand-600: hsl(350 62% 24%);
+
+  /* Semantic aliases. `-link` and `-button` are re-declared in `.dark` below. */
+  --color-brand-default: hsl(348 58% 38%); /* brand-400 — marks, accents, identity */
+  --color-brand-link: hsl(349 60% 31%); /* brand-500 on light — 9.8:1 on paper */
+  --color-brand-button: hsl(347 55% 46%); /* brand-300 */
+  --color-brand-button-hover: hsl(348 58% 38%); /* brand-400 — darkens on hover */
+  --color-border-brand-button: hsl(348 58% 38%); /* brand-400 — one step past the fill */
+  --color-border-brand-button-hover: hsl(349 60% 31%); /* brand-500 */
+  --color-border-brand: hsl(347 55% 46%); /* brand-300 — rings, focused CTA outline */
+
+  /* ═══════════════════════════════════════════════════════════════
+	   LIGHT MODE DEFAULTS — overridden by .dark in @layer base below
+
+	   Elevation runs canvas → raised, so the page is the DARKEST light surface
+	   and cards/popovers step up toward pure white. A faint warm hue (20°, 8–10%
+	   saturation) keeps the canvas from reading as glare and sits under the
+	   oxblood without tinting toward pink. For a strictly neutral gray canvas,
+	   set every `hsl(20 x% …)` below to `hsl(0 0% …)` — lightness values still hold.
+	   ═══════════════════════════════════════════════════════════════ */
+
+  /* ─── Button (secondary / neutral) ─────────────────────────────────────── */
+  --color-button-default: hsl(0 0% 100%); /* white, so it lifts off the canvas */
+  --color-border-button-default: hsl(20 8% 86%);
+  --color-border-button-hover: hsl(20 8% 78%);
+  --color-background-alternative-200: hsl(20 10% 89%);
+
+  /* ─── Foreground / text (default → most muted) ──────────────────────────── */
+  --color-foreground-default: hsl(20 6% 10%); /* primary text */
+  --color-foreground-light: hsl(20 5% 32%); /* secondary text */
+  --color-foreground-lighter: hsl(20 4% 45%); /* muted, tertiary */
+  --color-foreground-muted: hsl(20 4% 62%); /* disabled, decorative */
+  --color-foreground-contrast: hsl(0 0% 98%); /* light text on brand fills */
+
+  /* ─── Background / surfaces (canvas → raised) ───────────────────────────── */
+  --color-background-default: hsl(20 10% 96%); /* page canvas — no longer pure white */
+  --color-background-alternative: hsl(20 10% 93%); /* sunken — deepest panels */
+  --color-background-surface-100: hsl(0 0% 100%); /* slightly raised cards */
+  --color-background-surface-200: hsl(0 0% 100%); /* more raised — popovers, dropdowns */
+  --color-background-overlay: hsl(0 0% 100%); /* modals, dialogs */
+  --color-background-overlay-hover: hsl(20 10% 96%); /* hover state on overlay items */
+  --color-background-control: hsl(0 0% 100%); /* form inputs */
+
+  /* ─── Borders (subtle → strong) ─────────────────────────────────────────── */
+  --color-border-muted: hsl(20 8% 91%); /* subtle dividers, HRs */
+  --color-border-default: hsl(20 8% 86%); /* cards, tabs, default panels */
+  --color-border-strong: hsl(20 8% 78%); /* hover, interactive emphasis */
+  --color-border-stronger: hsl(20 6% 70%); /* tertiary emphasis, focused states */
+  --color-border-overlay: hsl(20 8% 86%); /* modals, dialogs */
+  --color-border-control: hsl(20 8% 82%); /* form controls */
+  --color-background-toast: #f0f1f0; /* toasts — pairs with dark #1e201f */
+  --color-border-toast: #c5c7c6;
+
+  /* ─── Semantic states ───────────────────────────────────────────────────── */
+  --color-warning-default: hsl(39 100% 43%);
+  --color-destructive-default: hsl(10 78% 54%);
+  /** Warm true red — pulled to hue 4 so it can't be mistaken for brand-500 in body copy. */
+  --color-error: hsl(4 62% 46%);
+
+  /* Destructive button scale — 100 = lightest … 500 = fill (mirrors brand steps).
+     Whole family kept in the 4–10 hue band, high saturation. */
+  --color-destructive-100: hsl(10 82% 74%);
+  --color-destructive-200: hsl(10 78% 64%);
+  --color-destructive-300: hsl(10 74% 52%);
+  --color-destructive-500: hsl(8 70% 38%);
+
+  /* ─── Status pills (reusable badge / chip colors) ───────────────────────── */
+  --color-pill-success-bg: hsl(142 45% 92%);
+  --color-pill-success-fg: hsl(142 55% 28%);
+  --color-pill-success-border: hsl(142 40% 78%);
+
+  --color-pill-error-bg: hsl(6 75% 94%);
+  --color-pill-error-fg: hsl(4 62% 40%);
+  --color-pill-error-border: hsl(6 60% 82%);
+
+  --color-pill-warning-bg: hsl(36 90% 92%);
+  --color-pill-warning-fg: hsl(32 80% 32%);
+  --color-pill-warning-border: hsl(36 70% 78%);
+
+  --color-pill-neutral-bg: hsl(20 8% 92%);
+  --color-pill-neutral-fg: hsl(20 5% 38%);
+  --color-pill-neutral-border: hsl(20 6% 80%);
+
+  --color-pill-info-bg: hsl(214 65% 93%);
+  --color-pill-info-fg: hsl(214 55% 32%);
+  --color-pill-info-border: hsl(214 45% 78%);
+
+  /* ─── Typography ────────────────────────────────────────────────────────── */
+  --font-sans: "Figtree", sans-serif;
+  --font-mono: "Source Code Pro", "Office Code Pro", Menlo, monospace;
+
+  /* ─── Line heights (tight → loose) ──────────────────────────────────────── */
+  --leading-hero: 1;
+  --leading-tight: 1.14;
+  --leading-section: 1.25;
+  --leading-card: 1.33;
+  --leading-body: 1.5;
+  --leading-sub: 1.56;
+
+  /* ─── Letter spacing ────────────────────────────────────────────────────── */
+  --tracking-card: -0.01em;
+  --tracking-code: 1.2px;
+
+  /* ─── Border radius ─────────────────────────────────────────────────────── */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 9999px;
+
+  /* ─── Spacing ───────────────────────────────────────────────────────────── */
+  --spacing-22: 5.5rem;
+  --spacing-section: 5.625rem;
+  --spacing-section-lg: 8rem;
+
+  /* ─── Shadows ───────────────────────────────────────────────────────────── */
+  --shadow-focus: rgba(0, 0, 0, 0.1) 0px 4px 12px;
+  /* Contact shadow for raised cards on the light canvas. Near-invisible but it's what
+     separates a white card from a near-white page. Neutralized in dark mode below. */
+  --shadow-card:
+    0 1px 2px rgba(20, 14, 12, 0.04), 0 1px 3px rgba(20, 14, 12, 0.03);
+  --shadow-popover:
+    0 8px 24px rgba(20, 14, 12, 0.08), 0 2px 6px rgba(20, 14, 12, 0.05);
+}
+
+/* ─── Base layer ──────────────────────────────────────────────────────────── */
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  /* ═══════════════════════════════════════════════════════════════
+	   DARK MODE OVERRIDES — same token names, dark values.
+	   The brand-100…600 ramp is intentionally NOT redefined here, so the
+	   identity color renders identically in both modes. Only the three
+	   brand-adjacent role tokens flip (link, button, button-hover),
+	   because a single value can't clear contrast on both canvases.
+	   ═══════════════════════════════════════════════════════════════ */
+  .dark {
+    color-scheme: dark;
+
+    /* Brand roles (ramp itself is unchanged) */
+    --color-brand-link: hsl(346 55% 66%); /* brand-100 — ~6:1 on the dark canvas */
+	  --color-brand-button: hsl(349 60% 31%); /* brand-500 */
+    --color-brand-button-hover: hsl(347 55% 46%); /* brand-300 — lightens on hover */
+    --color-border-brand-button: hsl(346 52% 54%); /* brand-200 */
+    --color-border-brand-button-hover: hsl(346 55% 66%); /* brand-100 */
+    --color-border-brand: hsl(346 52% 54%);
+
+    /* Button (secondary / neutral) */
+    --color-button-default: #242424;
+    --color-border-button-default: #363636;
+    --color-border-button-hover: #424242;
+    --color-background-alternative-200: hsl(0 0% 22%);
+
+    /* Foreground / text */
+    --color-foreground-default: hsl(0 0% 98%);
+    --color-foreground-light: hsl(0 0% 71%);
+    --color-foreground-lighter: hsl(0 0% 54%);
+    --color-foreground-muted: hsl(0 0% 30%);
+	  --color-foreground-contrast: hsl(0 0% 9%);
+
+    /* Background / surfaces */
+    --color-background-default: hsl(0 0% 9%);
+    --color-background-alternative: hsl(0 0% 6%);
+    --color-background-surface-100: hsl(0 0% 12%);
+    --color-background-surface-200: hsl(0 0% 14%);
+    --color-background-overlay: hsl(0 0% 14%);
+    --color-background-overlay-hover: hsl(0 0% 18%);
+    --color-background-control: #1c1c1c;
+
+    /* Borders */
+    --color-border-muted: hsl(0 0% 14%);
+    --color-border-default: hsl(0 0% 18%);
+    --color-border-strong: hsl(0 0% 21%);
+    --color-border-stronger: hsl(0 0% 27%);
+    --color-border-overlay: hsl(0 0% 20%);
+    --color-border-control: hsl(0 0% 22%);
+    --color-background-toast: #1e201f;
+    --color-border-toast: #3a3c3b;
+
+    /* Error red — warm and saturated, clearly separate from the oxblood brand */
+    --color-error: hsl(6 68% 58%);
+
+    /* Destructive button scale — warm reds, brighter than brand at every step */
+    --color-destructive-100: hsl(8 62% 62%);
+    --color-destructive-200: hsl(8 62% 52%);
+    --color-destructive-300: hsl(9 66% 45%);
+    --color-destructive-500: hsl(10 68% 32%);
+
+    /* Status pills */
+    --color-pill-success-bg: hsl(142 35% 16%);
+    --color-pill-success-fg: hsl(142 45% 62%);
+    --color-pill-success-border: hsl(142 30% 28%);
+
+    --color-pill-error-bg: hsl(6 45% 16%);
+    --color-pill-error-fg: hsl(6 70% 64%);
+    --color-pill-error-border: hsl(6 40% 28%);
+
+    --color-pill-warning-bg: hsl(36 45% 16%);
+    --color-pill-warning-fg: hsl(36 80% 62%);
+    --color-pill-warning-border: hsl(36 40% 28%);
+
+    --color-pill-neutral-bg: hsl(0 0% 18%);
+    --color-pill-neutral-fg: hsl(0 0% 62%);
+    --color-pill-neutral-border: hsl(0 0% 28%);
+
+    --color-pill-info-bg: hsl(214 40% 16%);
+    --color-pill-info-fg: hsl(214 70% 70%);
+    --color-pill-info-border: hsl(214 35% 28%);
+
+    /* Shadows do nothing on dark surfaces — borders carry elevation instead. */
+    --shadow-card: none;
+    --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  html,
+  body {
+    @apply bg-background-default font-sans text-foreground-default antialiased;
+    font-size: 16px;
+    font-weight: 400;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    @apply font-mono;
+  }
+
+  a {
+    color: var(--color-brand-link);
+  }
+
+  /* Browser default is blue; brand fill keeps selected copy on-identity. */
+  ::selection {
+    background-color: var(--color-brand-link);
+    color: var(--color-foreground-contrast);
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border-default);
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}

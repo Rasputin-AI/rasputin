@@ -1,0 +1,33 @@
+import type { BillingPlanName } from '../constants';
+
+export type OrganizationUsageSchema = {
+	usageExempt: boolean;
+	entitled: boolean;
+	plan: BillingPlanName;
+	subscriptionStatus: string | null;
+	stripeSubscriptionId: string | null;
+	stripeScheduleId: string | null;
+	includedUsd: number;
+	topupUsd: number;
+	investigationUsd: number;
+	conversationUsd: number;
+	sandboxUsd: number;
+	spentUsd: number;
+	remainingUsd: number;
+	includedAvailableUsd: number;
+	purchasedAvailableUsd: number;
+	periodStart: Date | null;
+	periodEnd: Date | null;
+	cancelAtPeriodEnd: boolean;
+	canManageBilling: boolean;
+	storageUsedBytes: number;
+	storageIncludedBytes: number;
+	storagePaused: boolean;
+	storageSpendLimitUsd: number | null;
+	storageEstimatedOverageUsd: number;
+	recordingsCaptured: number;
+	recordingQuota: number | null;
+	metricsMinuteRetentionDays: number;
+	metricsDailyRetentionDays: number;
+	recordingRetentionDays: number;
+};

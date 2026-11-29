@@ -1,0 +1,1 @@
+export const OCCURRENCE_EXEMPLAR_CAP = 5;

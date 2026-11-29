@@ -1,0 +1,46 @@
+{
+	"name": "api",
+	"version": "1.0.0",
+	"type": "module",
+	"scripts": {
+		"dev": "bun ../../dev-tools/watch-from-repo-root.ts apps/api/src/app.ts",
+		"start": "bun --preload @rasputin-ai/elysia/instrument/bun src/app.ts",
+		"typecheck": "tsc --build",
+		"lint": "biome check ."
+	},
+	"dependencies": {
+		"@better-auth/mcp": "1.7.23",
+		"@better-auth/oauth-provider": "1.7.23",
+		"@better-auth/stripe": "1.7.23",
+		"@elysiajs/cors": "1.4.2",
+		"@jridgewell/gen-mapping": "0.3.13",
+		"@jridgewell/trace-mapping": "0.3.31",
+		"@modelcontextprotocol/server": "2.4.0",
+		"@rasputin-ai/elysia": "1.0.0",
+		"@sinclair/typebox": "0.34.49",
+		"@types/heic-convert": "2.1.1",
+		"better-auth": "1.7.23",
+		"discord-api-types": "0.38.54",
+		"elysia": "1.4.28",
+		"elysia-rate-limit": "4.6.0",
+		"heic-convert": "2.1.0",
+		"kysely": "0.28.16",
+		"libpg-query": "18.2.4",
+		"sharp": "0.35.3",
+		"stripe": "22.6.2",
+		"uuidv7": "1.2.1",
+		"zod": "4.6.6",
+		"~core": "workspace:*",
+		"~db": "workspace:*",
+		"~emails": "workspace:*",
+		"~env": "workspace:*",
+		"~integrations": "workspace:*",
+		"~queues": "workspace:*",
+		"~utils": "workspace:*"
+	},
+	"devDependencies": {
+		"@elysiajs/eden": "1.4.9",
+		"bun-types": "1.4.5",
+		"typescript": "7.0.2"
+	}
+}

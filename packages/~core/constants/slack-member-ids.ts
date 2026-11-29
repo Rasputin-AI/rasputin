@@ -1,0 +1,11 @@
+export const SLACK_MEMBER_IDS = {
+	PIERRE_MINGELS: 'U0C05RQER43',
+	AIBEK_SARIMBEKOV: 'U0BRYB29C1L',
+} as const;
+
+export const COOL_ALERTS_SLACK_MENTIONS = [
+	SLACK_MEMBER_IDS.PIERRE_MINGELS,
+	SLACK_MEMBER_IDS.AIBEK_SARIMBEKOV,
+]
+	.map((id) => `<@${id}>`)
+	.join(' ');

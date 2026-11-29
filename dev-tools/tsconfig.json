@@ -1,0 +1,18 @@
+{
+	"extends": "../tsconfig.base.json",
+	"compilerOptions": {
+		"types": ["bun"],
+		"paths": {
+			"@/*": ["../apps/api/src/*"],
+			"@schemas": ["../apps/api/generated/schemas.ts"],
+			"~core/*": ["../packages/~core/*"],
+			"~db": ["../packages/~db/index.ts"],
+			"~db/*": ["../packages/~db/*"],
+			"~env": ["../packages/~env/index.ts"],
+			"dotenv": ["../packages/~env/node_modules/dotenv"],
+			"~integrations/server": ["../packages/~integrations/server/index.ts"],
+			"kysely": ["../packages/~db/node_modules/kysely"]
+		}
+	},
+	"include": ["./*.ts"]
+}

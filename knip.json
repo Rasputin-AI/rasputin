@@ -1,0 +1,35 @@
+{
+	"$schema": "https://unpkg.com/knip@6/schema.json",
+	"ignoreIssues": {
+		"packages/~ui/src/lib/components/**": ["exports"],
+		"packages/~ui/src/lib/assets/**": ["exports"],
+		"packages/~db/types.ts": ["types", "enumMembers"],
+		"apps/api/generated/schemas.ts": ["types", "enumMembers"],
+		"packages/~api/generated/api-client.ts": ["types"]
+	},
+	"workspaces": {
+		"apps/api": {
+			"ignoreDependencies": ["@elysiajs/eden"]
+		},
+		"apps/web": {
+			"paths": {
+				"~ui/lib": ["../../packages/~ui/src/lib"],
+				"~ui/lib/*": ["../../packages/~ui/src/lib/*"],
+				"~ui/styles": ["../../packages/~ui/src/styles"],
+				"~ui/styles/*": ["../../packages/~ui/src/styles/*"]
+			}
+		},
+		"packages/~ui": {
+			"paths": {
+				"~ui/lib": ["src/lib"],
+				"~ui/lib/*": ["src/lib/*"]
+			}
+		},
+		"packages/~emails": {
+			"paths": {
+				"~ui/styles": ["../~ui/src/styles"],
+				"~ui/styles/*": ["../~ui/src/styles/*"]
+			}
+		}
+	}
+}

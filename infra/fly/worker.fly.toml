@@ -1,0 +1,16 @@
+app = "rasputin-worker"
+primary_region = "fra"
+
+[build]
+dockerfile = "../docker/worker.Dockerfile"
+
+[env]
+ENVIRONMENT = "prod"
+
+[deploy]
+strategy = "rolling"
+
+[[vm]]
+memory = "512mb"
+cpu_kind = "shared"
+cpus = 1
