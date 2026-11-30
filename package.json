@@ -52,7 +52,7 @@
 	},
 	"packageManager": "bun@1.4.5",
 	"overrides": {
-		"elysia": "1.4.28",
+		"elysia": "1.4.29",
 		"zod": "4.6.6"
 	}
 }

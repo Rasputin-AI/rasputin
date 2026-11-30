@@ -8,7 +8,7 @@
 		"lint": "biome check ."
 	},
 	"dependencies": {
-		"kysely": "0.28.16",
+		"kysely": "0.28.17",
 		"pg": "8.20.0",
 		"zod": "4.6.6",
 		"uuidv7": "1.2.1",

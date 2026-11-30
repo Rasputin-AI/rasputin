@@ -11,7 +11,7 @@
 	"dependencies": {
 		"@rasputin-ai/node": "1.0.0",
 		"bullmq": "5.78.0",
-		"kysely": "0.28.16",
+		"kysely": "0.28.17",
 		"zod": "4.6.6",
 		"~core": "workspace:*",
 		"~db": "workspace:*",
