@@ -1,7 +1,7 @@
 import { rasputin } from '@rasputin-ai/sveltekit/vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
-import { defineConfig } from 'vite';
+import { defineConfig, searchForWorkspaceRoot } from 'vite';
 
 export default defineConfig(({ command }) => ({
 	plugins: [
@@ -14,6 +14,10 @@ export default defineConfig(({ command }) => ({
 		sveltekit(),
 	],
 	server: {
+		fs: {
+			// SvelteKit replaces Vite's workspace-root allow list; ~ui lives in packages/.
+			allow: [searchForWorkspaceRoot(process.cwd())],
+		},
 		watch: {
 			ignored: ['**/.build/**', '**/.svelte-kit/**'],
 		},
