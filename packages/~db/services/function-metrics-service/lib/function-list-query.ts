@@ -14,6 +14,7 @@ const cursorSchema = z.object({
 	range: z.enum(FUNCTION_LIST_RANGES),
 	sort: z.enum(FUNCTION_LIST_SORTS),
 	q: z.string().max(200),
+	named: z.boolean().default(false),
 	activity: z.enum(FUNCTION_LIST_ACTIVITIES).default('all'),
 	from: z.iso.datetime(),
 	to: z.iso.datetime(),
@@ -35,14 +36,16 @@ type FunctionListFilters = {
 	range: FunctionListRange;
 	sort: FunctionListSort;
 	q: string;
+	named?: boolean;
 	activity: FunctionListActivity;
 	from?: string;
 	to?: string;
 	executionTypeId?: string;
 };
 
-export type FunctionListQuery = Omit<FunctionListFilters, 'from' | 'to'> & {
+export type FunctionListQuery = Omit<FunctionListFilters, 'from' | 'to' | 'named'> & {
 	activity: FunctionListActivity;
+	named: boolean;
 	from: Date;
 	to: Date;
 	after: FunctionListCursor | null;
@@ -62,6 +65,7 @@ export const resolveFunctionListQuery = (
 		return {
 			...filters,
 			activity: filters.activity,
+			named: Boolean(filters.named),
 			from: window.from,
 			to: window.to,
 			after: null,
@@ -88,6 +92,7 @@ export const resolveFunctionListQuery = (
 			after.range !== filters.range ||
 			after.sort !== filters.sort ||
 			after.q !== filters.q ||
+			after.named !== Boolean(filters.named) ||
 			after.activity !== filters.activity ||
 			(after.executionTypeId || '') !== (filters.executionTypeId || '')
 		) {
@@ -110,7 +115,14 @@ export const resolveFunctionListQuery = (
 			return null;
 		}
 
-		return { ...filters, activity: filters.activity, from, to: end, after };
+		return {
+			...filters,
+			activity: filters.activity,
+			named: Boolean(filters.named),
+			from,
+			to: end,
+			after,
+		};
 	} catch {
 		return null;
 	}

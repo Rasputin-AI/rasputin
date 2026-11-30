@@ -14,6 +14,7 @@
 		value?: T | null;
 		options: DropdownOption<T>[];
 		label?: string;
+		prefix?: string;
 		hint?: string;
 		placeholder?: string;
 		error?: string;
@@ -26,6 +27,7 @@
 		value = $bindable(null),
 		options,
 		label,
+		prefix,
 		hint,
 		placeholder = 'Select…',
 		error,
@@ -43,7 +45,9 @@
 	const anchorWidth = $derived(open && buttonEl ? buttonEl.offsetWidth : 0);
 
 	const selectedOption = $derived(options.find((option) => option.value === value));
-	const displayLabel = $derived(selectedOption?.label ?? placeholder);
+	const displayLabel = $derived(
+		selectedOption ? `${prefix ? `${prefix} · ` : ''}${selectedOption.label}` : placeholder,
+	);
 	const hasValue = $derived(value != null);
 
 	const fieldPadding = $derived(sm ? 'py-1 pl-2.5 pr-8 text-xs' : 'py-2 pl-3 pr-9 text-sm');
@@ -120,7 +124,7 @@
 	side="bottom"
 	class="p-1"
 >
-	<div role="listbox" aria-label={label} style:min-width="{anchorWidth}px">
+	<div role="listbox" aria-label={label ?? prefix} style:min-width="{anchorWidth}px">
 		<div class="flex flex-col gap-0.5 max-h-50 overflow-y-auto">
 			{#each options as option (option.value)}
 				<button

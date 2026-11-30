@@ -34,7 +34,7 @@ export const formatExecutionActivityNoun = (kind: RuntimeExecutionKind): string 
 export const formatExecutionKindLabel = (kind: RuntimeExecutionKind): string => {
 	switch (kind) {
 		case 'http':
-			return 'HTTP request';
+			return 'HTTP';
 		case 'job':
 			return 'Background job';
 		case 'scheduled':

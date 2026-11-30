@@ -56,7 +56,7 @@ const selectObservedFunctionRows = async (
 	input: ListFunctionsInput,
 	limit: number,
 ): Promise<FunctionListRow[]> => {
-	const { projectId, organizationId, sort, q, after } = input;
+	const { projectId, organizationId, sort, q, named, after } = input;
 	const sortValue = sql.ref(`function_statistics.${sortColumns[sort]}`);
 
 	// Rank from totals first, then unnest histograms for the page only.
@@ -155,6 +155,8 @@ const selectObservedFunctionRows = async (
 						eb.or([eb('binding_name', 'ilike', search), eb('path', 'ilike', search)]),
 					);
 				}
+
+				if (named) page = page.where('binding_name', 'is not', null);
 
 				if (after && after.sortValue !== null) {
 					page = page.where(observedCursorPredicate(sort, after, sortValue));
@@ -255,7 +257,7 @@ const selectUnobservedFunctionRows = async (
 	input: ListFunctionsInput,
 	limit: number,
 ): Promise<FunctionListRow[]> => {
-	const { projectId, organizationId, q, after } = input;
+	const { projectId, organizationId, q, named, after } = input;
 
 	let query = database
 		.with(
@@ -340,6 +342,16 @@ const selectUnobservedFunctionRows = async (
 		);
 	}
 
+	if (named) {
+		query = query.where((eb) =>
+			eb(
+				eb.fn.coalesce('display_function.display_name', 'display_function.binding_name'),
+				'is not',
+				null,
+			),
+		);
+	}
+
 	if (after) {
 		query = query.where(sql<boolean>`
 			(identities.logical_key, identities.release_key) > (${after.logicalKey}, ${after.release})
@@ -398,6 +410,7 @@ export const listFunctions = async (
 			range,
 			sort,
 			q,
+			named: input.named,
 			activity: input.activity,
 			executionTypeId: input.executionTypeId ?? '',
 			from: from.toISOString(),

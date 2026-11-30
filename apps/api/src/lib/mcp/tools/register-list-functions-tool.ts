@@ -25,6 +25,7 @@ const inputSchema = z.object({
 		.default('all')
 		.describe('all lists every function. observed only those with calls in the window.'),
 	q: z.string().max(200).optional().describe('Case-insensitive match on function name or path.'),
+	named: z.boolean().optional().describe('When true, omit functions that have no binding name.'),
 	executionTypeId: textIdSchema
 		.optional()
 		.describe('Only count metrics attributed to this execution type.'),
@@ -83,6 +84,7 @@ export const registerListFunctionsTool = (server: McpServer, context: McpContext
 					sort: input.sort,
 					activity: input.activity,
 					q: input.q,
+					named: input.named,
 					executionTypeId: input.executionTypeId,
 					from: input.from,
 					to: input.to,

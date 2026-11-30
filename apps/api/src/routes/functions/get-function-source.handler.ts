@@ -1,8 +1,8 @@
-import { CodeSnippetResult } from '@schemas';
+import { FunctionSourceLocation } from '@schemas';
 import { Elysia, t } from 'elysia';
 import { res, userPlugin } from '@/plugins';
 import { db } from '~db';
-import { loadFunctionSnippet } from './lib/load-function-snippet';
+import { resolveFunctionRepositoryPath } from './lib/resolve-function-repository-path';
 
 const reqParamsDTO = t.Object({
 	projectId: t.String(),
@@ -14,27 +14,29 @@ const reqQueryDTO = t.Object({
 });
 
 const { guard, plugin } = userPlugin;
-export const getFunctionSnippetHandler = new Elysia().use(plugin).get(
-	'/:projectId/:logicalKey/snippet',
+export const getFunctionSourceHandler = new Elysia().use(plugin).get(
+	'/:projectId/:logicalKey/source',
 	async ({ session, res, params, query, contextId }) => {
 		if (!session.activeOrganizationId) return res.badRequest('No organization selected');
 		const organizationId = session.activeOrganizationId;
 
-		const result = await loadFunctionSnippet(db, {
+		const resolved = await resolveFunctionRepositoryPath(db, {
 			...params,
 			...query,
 			organizationId,
 			contextId,
 		});
 
-		if (result.reason === 'function_not_found') return res.notFound('Function not found');
+		if (resolved.ok === false && resolved.reason === 'function_not_found') {
+			return res.notFound('Function not found');
+		}
 
-		return res.ok(result);
+		return res.ok({ path: resolved.ok ? resolved.path : null });
 	},
 	{
 		...guard,
 		params: reqParamsDTO,
 		query: reqQueryDTO,
-		response: res(CodeSnippetResult),
+		response: res(FunctionSourceLocation),
 	},
 );

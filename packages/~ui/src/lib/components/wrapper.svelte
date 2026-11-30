@@ -9,6 +9,8 @@
 		contained?: boolean;
 		/** Fills the viewport height and width. */
 		fullscreen?: boolean;
+		/** Skip default padding so the page can fill the main area. */
+		flush?: boolean;
 		children: Snippet;
 	}
 
@@ -18,10 +20,11 @@
 		centered = false,
 		contained = false,
 		fullscreen = false,
+		flush = false,
 		children,
 	}: Props = $props();
 
-	const paddingClass = $derived(contained ? 'px-4 sm:px-2' : padding);
+	const paddingClass = $derived(flush ? '' : contained ? 'px-4 sm:px-2' : padding);
 	const containedInnerClass = $derived(
 		contained ? 'mx-auto flex w-full min-w-0 max-w-[1200px] flex-col' : '',
 	);

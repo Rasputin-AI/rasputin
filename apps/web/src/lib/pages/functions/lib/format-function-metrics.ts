@@ -2,9 +2,6 @@ const countFormat = new Intl.NumberFormat('en-US');
 const rateFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 const callsPerExecutionFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
 
-export const CALLS_PER_EXECUTION_TOOLTIP =
-	'Function calls divided by execution starts in the selected period, including executions that skip this function.';
-
 export const formatFunctionDuration = (milliseconds: number | null, overflow = false): string => {
 	if (milliseconds === null) return '—';
 	if (milliseconds > 0 && milliseconds < 0.01) return '<0.01 ms';

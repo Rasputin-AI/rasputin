@@ -18,6 +18,7 @@ const reqDTO = t.Object({
 	from: t.Optional(t.String({ format: 'date-time' })),
 	to: t.Optional(t.String({ format: 'date-time' })),
 	q: t.Optional(t.String({ maxLength: 200 })),
+	named: t.Optional(t.Boolean()),
 	cursor: t.Optional(t.String({ minLength: 1, maxLength: 2048 })),
 	executionTypeId: t.Optional(t.String({ minLength: 1, maxLength: 200 })),
 });
@@ -36,6 +37,7 @@ export const getFunctionsHandler = new Elysia().use(plugin).get(
 				range: query.range,
 				sort: query.sort,
 				q: query.q?.trim() ?? '',
+				named: query.named,
 				activity: query.activity,
 				from: query.from,
 				to: query.to,

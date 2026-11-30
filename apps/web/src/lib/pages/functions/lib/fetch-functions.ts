@@ -12,6 +12,7 @@ type FetchFunctionsInput = {
 	range: FunctionListRange;
 	sort: FunctionListSort;
 	q?: string;
+	named?: boolean;
 	cursor?: string;
 	activity: FunctionListActivity;
 	from?: string;

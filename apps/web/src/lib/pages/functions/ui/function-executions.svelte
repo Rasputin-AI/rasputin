@@ -5,79 +5,83 @@
 	import { formatExecutionTypeTitle } from '../../executions/lib/format-execution-type-title';
 	import ExecutionKindPill from '../../executions/ui/execution-kind-pill.svelte';
 	import {
-		CALLS_PER_EXECUTION_TOOLTIP,
-		formatCallsPerExecution,
 		formatFunctionCount,
 		formatFunctionDuration,
+		formatFunctionFailureRate,
 	} from '../lib/format-function-metrics';
 
 	interface Props {
 		projectId: string;
 		executions: FunctionExecution[];
-		selectedExecutionId: string | null;
 		onSelect: (id: string) => void;
 	}
 
-	let { projectId, executions, selectedExecutionId, onSelect }: Props = $props();
+	let { projectId, executions, onSelect }: Props = $props();
 
-	const headerClass = 'sticky top-0 z-10 bg-background-default pb-1 font-medium';
+	const calledByLabel = $derived(
+		executions.length === 1
+			? 'Called by 1 execution'
+			: `Called by ${executions.length} executions`,
+	);
+
+	const failureRate = (execution: FunctionExecution) => {
+		const started = Number(BigInt(execution.started_calls));
+		if (started === 0) return 0;
+		return (Number(BigInt(execution.failed_calls)) / started) * 100;
+	};
 </script>
 
-<section class="space-y-3" aria-label="Executions">
-	<h3 class="text-sm font-medium">Executions</h3>
+<section class="space-y-3" aria-label={calledByLabel}>
+	<h3 class="text-sm font-medium">{calledByLabel}</h3>
 
 	{#if executions.length === 0}
 		<p class="text-sm text-foreground-lighter">No executions in this period</p>
 	{:else}
-		<div class="max-h-64 overflow-auto">
-			<table class="w-full min-w-xl table-fixed border-separate border-spacing-x-0 border-spacing-y-2 text-xs">
+		<div class="overflow-hidden rounded-md border border-border-default">
+			<table class="w-full table-fixed border-collapse text-xs">
 				<thead>
-					<tr class="text-left text-foreground-lighter">
-						<th scope="col" class={headerClass}>Execution</th>
-						<th scope="col" class="w-28 px-3 text-right {headerClass}">Function calls</th>
+					<tr class="border-b border-border-default bg-background-alternative text-left">
+						<th scope="col" class="px-3 py-2 font-medium text-foreground-light">Execution type</th>
+						<th scope="col" class="w-[20%] px-3 py-2 text-right font-medium text-foreground-light">Calls</th>
+						<th scope="col" class="w-[22%] px-3 py-2 text-right font-medium text-foreground-light">p95</th>
 						<th
 							scope="col"
-							class="w-28 px-3 text-right {headerClass}"
-							title={CALLS_PER_EXECUTION_TOOLTIP}
+							class="w-[18%] px-3 py-2 text-right font-medium text-foreground-light"
+							title="Failure rate"
 						>
-							Calls / execution
+							Failed
 						</th>
-						<th scope="col" class="w-24 px-3 text-right {headerClass}">Failed calls</th>
-						<th scope="col" class="w-24 px-3 text-right {headerClass}">p95 ≈</th>
-						<th scope="col" class="w-10 {headerClass}"></th>
 					</tr>
 				</thead>
 				<tbody>
 					{#each executions as execution (execution.id)}
 						{@const title = formatExecutionTypeTitle(execution)}
-						<tr class={selectedExecutionId === execution.id ? '[&_td]:bg-brand-link/10' : '[&_td]:bg-background-surface-100 hover:[&_td]:bg-background-overlay-hover'}>
-							<td class="px-3">
-								<button
-									type="button"
-									class="flex w-full cursor-pointer items-center gap-2 py-2 text-left font-medium hover:text-brand-link focus-visible:outline-2 focus-visible:outline-brand-link"
-									aria-pressed={selectedExecutionId === execution.id}
-									onclick={() => onSelect(execution.id)}
-								>
-									<span class="inline-flex shrink-0 whitespace-nowrap">
+						<tr
+							class="cursor-pointer border-b border-border-muted last:border-b-0 hover:bg-background-overlay-hover"
+							onclick={() => onSelect(execution.id)}
+						>
+							<td class="min-w-0 px-3 py-2">
+								<div class="flex min-w-0 items-center gap-1.5">
+									<span class="inline-flex shrink-0">
 										<ExecutionKindPill kind={execution.kind} />
 									</span>
-									<span class="truncate">{title}</span>
-								</button>
+									<span class="truncate" title={title}>{title}</span>
+									<a
+										href={ROUTES.web.dashboard.projectExecutionType(projectId, execution.id)}
+										class="inline-flex shrink-0 text-foreground-lighter hover:text-brand-link"
+										aria-label="Open in Executions: {title}"
+										title="Open in Executions"
+										onclick={(event) => event.stopPropagation()}
+									>
+										<ExternalLinkSvg class="size-3.5" />
+									</a>
+								</div>
 							</td>
-							<td class="px-3 py-2.5 text-right tabular-nums">{formatFunctionCount(execution.started_calls)}</td>
-							<td class="px-3 py-2.5 text-right tabular-nums">{formatCallsPerExecution(execution.average_calls_per_execution)}</td>
-							<td class="px-3 py-2.5 text-right tabular-nums">{formatFunctionCount(execution.failed_calls)}</td>
-							<td class="px-3 py-2.5 text-right tabular-nums">{formatFunctionDuration(execution.p95_duration_ms, execution.p95_overflow)}</td>
-							<td class="px-1.5 text-center">
-								<a
-									href={ROUTES.web.dashboard.projectExecutionType(projectId, execution.id)}
-									class="inline-flex size-7 items-center justify-center rounded text-foreground-lighter transition-colors hover:bg-brand-link/20 hover:text-brand-link focus-visible:outline-2 focus-visible:outline-brand-link"
-									aria-label="Open execution: {title}"
-									title="Open execution"
-								>
-									<ExternalLinkSvg class="size-3.5" />
-								</a>
+							<td class="px-3 py-2 text-right tabular-nums">{formatFunctionCount(execution.started_calls)}</td>
+							<td class="px-3 py-2 text-right tabular-nums">
+								{formatFunctionDuration(execution.p95_duration_ms, execution.p95_overflow)}
 							</td>
+							<td class="px-3 py-2 text-right tabular-nums">{formatFunctionFailureRate(failureRate(execution))}</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -85,19 +89,3 @@
 		</div>
 	{/if}
 </section>
-
-<style>
-	tbody td {
-		border-block: 1px solid var(--color-border-default);
-	}
-
-	tbody td:first-child {
-		border-left: 1px solid var(--color-border-default);
-		border-radius: 0.375rem 0 0 0.375rem;
-	}
-
-	tbody td:last-child {
-		border-right: 1px solid var(--color-border-default);
-		border-radius: 0 0.375rem 0.375rem 0;
-	}
-</style>

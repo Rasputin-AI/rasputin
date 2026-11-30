@@ -667,5 +667,25 @@ describe.skipIf(!url)('function metrics ingest', () => {
 		expect(payload.items[0]?.p95_duration_ms).not.toBeNull();
 		expect(payload.items[1]?.started_calls).toBe('2');
 		expect(payload.items[2]?.started_calls).toBeNull();
+
+		const namedQuery = FunctionMetrics.resolveListQuery({
+			projectId: PROJECT.list,
+			environment: 'staging',
+			range: '30d',
+			sort: 'calls',
+			q: '',
+			named: true,
+			activity: 'all',
+		});
+		if (!namedQuery) throw new Error('window');
+
+		const namedPayload = await FunctionMetrics.list(database, {
+			...namedQuery,
+			organizationId: ORG,
+		});
+		expect(namedPayload.items.map((item) => item.binding_name)).toEqual([
+			'getPaymentDetails',
+			'uncalledHelper',
+		]);
 	});
 });

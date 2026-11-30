@@ -1731,6 +1731,14 @@ from: t.Date(),
 to: t.Date()
 })
 
+export type FunctionSourceLocation = Static<typeof FunctionSourceLocation>
+export const FunctionSourceLocation = t.Object({
+path: t.Union([
+t.String(),
+t.Null()
+])
+})
+
 export type GithubInstallationRepo = Static<typeof GithubInstallationRepo>
 export const GithubInstallationRepo = t.Object({
 github_installation_id: t.String(),

@@ -2,6 +2,7 @@ import type {
 	InstrumentationManifestContent,
 	InstrumentationManifestSourceFile,
 } from '../../data-types';
+import { normalizeRepoFilePath } from '../normalize-repo-file-path';
 
 export type ManifestPathIndex = {
 	sourceRoots?: InstrumentationManifestContent['sourceRoots'];
@@ -51,4 +52,23 @@ export const lookupManifestRepositoryPath = (
 ): string | undefined => {
 	if (!index) return undefined;
 	return index.paths[packageKey(requested.packageName)]?.[requested.path];
+};
+
+export const joinManifestSourceRoot = (
+	sourceRoots: InstrumentationManifestContent['sourceRoots'] | undefined,
+	requested: { path: string; packageName?: string },
+): string | undefined => {
+	if (!sourceRoots) return undefined;
+
+	const root =
+		(requested.packageName ? sourceRoots.packages[requested.packageName] : undefined) ??
+		sourceRoots.default;
+	if (!root) return undefined;
+
+	const path = normalizeRepoFilePath(requested.path);
+	const normalizedRoot = normalizeRepoFilePath(root);
+	if (!path || path.split('/').includes('..')) return undefined;
+	if (path === normalizedRoot || path.startsWith(`${normalizedRoot}/`)) return path;
+
+	return normalizeRepoFilePath(`${normalizedRoot}/${path}`);
 };

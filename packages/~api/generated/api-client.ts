@@ -7719,6 +7719,7 @@ type FunctionsRoute = {
                 from?: string | undefined;
                 to?: string | undefined;
                 q?: string | undefined;
+                named?: boolean | undefined;
                 cursor?: string | undefined;
                 executionTypeId?: string | undefined;
                 environment: "local" | "production" | "staging";
@@ -7926,7 +7927,7 @@ type FunctionsRoute = {
         }>>) & {
             '~path': string;
         };
-        snippet: {
+        source: {
             get: ((options: {
                 fetch?: RequestInit | undefined;
                 throwHttpError?: boolean | undefined;
@@ -7941,15 +7942,7 @@ type FunctionsRoute = {
                 200: {
                     status: "success";
                     payload: {
-                        snippet: {
-                            path: string;
-                            release: string;
-                            start_line: number;
-                            end_line: number;
-                            target_line: number;
-                            lines: string[];
-                        } | null;
-                        reason: string | null;
+                        path: string | null;
                     };
                 };
                 400: {
@@ -8118,7 +8111,7 @@ type FunctionsRoute = {
         }>>) & {
             '~path': string;
         };
-        snippet: {
+        source: {
             get: ((options: {
                 fetch?: RequestInit | undefined;
                 throwHttpError?: boolean | undefined;
@@ -8133,15 +8126,7 @@ type FunctionsRoute = {
                 200: {
                     status: "success";
                     payload: {
-                        snippet: {
-                            path: string;
-                            release: string;
-                            start_line: number;
-                            end_line: number;
-                            target_line: number;
-                            lines: string[];
-                        } | null;
-                        reason: string | null;
+                        path: string | null;
                     };
                 };
                 400: {
@@ -8193,6 +8178,7 @@ type FunctionsRoute = {
                 from?: string | undefined;
                 to?: string | undefined;
                 q?: string | undefined;
+                named?: boolean | undefined;
                 cursor?: string | undefined;
                 executionTypeId?: string | undefined;
                 environment: "local" | "production" | "staging";

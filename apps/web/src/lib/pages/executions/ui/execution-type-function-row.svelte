@@ -41,11 +41,6 @@
 			<p class="truncate text-xs text-foreground-lighter" title={sourceLocation}>
 				{sourceLocation}
 			</p>
-			{#if item.release}
-				<p class="mt-0.5 text-xs text-foreground-lighter">
-					Release scoped · {item.release.slice(0, 7)}
-				</p>
-			{/if}
 		</button>
 	</td>
 	<td class="px-3 py-3 text-right align-middle text-sm tabular-nums" title={durationHint}>

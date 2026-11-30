@@ -48,14 +48,14 @@
 	}
 </script>
 
-<div class={className}>
+<div class={['min-h-0 w-full', className]}>
 	{#if pager.loading}
-		<div class="flex gap-2 items-center text-sm">
+		<div class="flex items-center gap-2 text-sm">
 			<LoadingSpinnerSvg class="size-3.5" />
 			<p>{initialLoadingMessage}</p>
 		</div>
 	{:else if pager.loadError}
-		<div class="flex items-center gap-2 h-full justify-center text-error">
+		<div class="flex h-full items-center justify-center gap-2 text-error">
 			<p>{pager.loadError}</p>
 			<Button sm onclick={() => void pager.retry()}>Try again</Button>
 		</div>

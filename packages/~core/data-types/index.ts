@@ -61,6 +61,7 @@ export type {
 	FunctionListRange,
 	FunctionListSort,
 } from './function-list';
+export type { FunctionSourceLocation } from './function-source-location';
 export type { GithubInstallationRepo } from './github-installation-repo';
 export type { GithubAccountType, GithubInstallationSummary } from './github-installation-summary';
 export type { GithubRepo } from './github-repo';

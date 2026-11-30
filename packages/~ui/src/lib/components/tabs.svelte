@@ -34,7 +34,7 @@
 			? 'border-b border-border-default'
 			: variant === 'pills'
 				? ''
-				: 'flex gap-1 rounded-md border border-border-default bg-background-alternative p-1',
+				: 'inline-flex gap-[2px] rounded-md border border-border-default bg-background-default p-[3px]',
 	);
 
 	const listClass = $derived(
@@ -69,11 +69,11 @@
 		}
 
 		return [
-			'inline-flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-sm font-medium transition-colors',
-			hasIcon ? 'px-4' : 'px-3',
+			'inline-flex cursor-pointer items-center gap-1.5 rounded border px-2 py-1 text-xs leading-tight text-foreground-default',
 			active
-				? 'bg-background-surface-100 text-foreground-default shadow-sm'
-				: 'cursor-pointer text-foreground-light hover:text-foreground-default',
+				? 'border-border-strong bg-background-surface-200'
+				: 'border-transparent hover:bg-background-surface-100',
+			'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-border-brand',
 		].join(' ');
 	};
 </script>

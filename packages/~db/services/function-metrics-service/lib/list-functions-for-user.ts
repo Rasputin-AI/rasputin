@@ -42,6 +42,7 @@ export const listFunctionsForUser = async (input: {
 	sort: FunctionListSort;
 	activity: FunctionListActivity;
 	q?: string;
+	named?: boolean;
 	executionTypeId?: string;
 	from?: string;
 	to?: string;
@@ -62,6 +63,7 @@ export const listFunctionsForUser = async (input: {
 			range: input.range ?? '24h',
 			sort: input.sort ?? 'calls',
 			q: input.q?.trim() ?? '',
+			named: input.named,
 			activity: input.activity ?? 'all',
 			from: input.from,
 			to: input.to,
