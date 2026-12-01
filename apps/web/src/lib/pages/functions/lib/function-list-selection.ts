@@ -30,7 +30,7 @@ export const moveFunctionListSelection = (
 		? items.findIndex((item) => functionListItemKey(item) === functionListItemKey(selected))
 		: -1;
 
-    const from = index === -1 ? (delta > 0 ? -1 : items.length) : index;
+	const from = index === -1 ? (delta > 0 ? -1 : items.length) : index;
 	const next = from + delta;
 	if (next < 0 || next >= items.length) return selected;
 

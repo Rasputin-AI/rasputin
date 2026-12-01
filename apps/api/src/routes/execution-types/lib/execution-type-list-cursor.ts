@@ -14,8 +14,8 @@ export type ExecutionTypeListCursor = {
 const sortValuePattern = /^\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i;
 
 const isSort = (value: unknown): value is FunctionListSort => {
-   	return typeof value === 'string' && (FUNCTION_LIST_SORTS as readonly string[]).includes(value);
-}
+	return typeof value === 'string' && (FUNCTION_LIST_SORTS as readonly string[]).includes(value);
+};
 
 export const encodeExecutionTypeListCursor = (cursor: ExecutionTypeListCursor): string =>
 	encodeJsonBase64Url({
@@ -43,7 +43,7 @@ export const decodeExecutionTypeListCursor = (cursor: string): ExecutionTypeList
 			typeof parsed.k !== 'string'
 		) {
 			return null;
-        }
+		}
 
 		if (parsed.v !== null && (parsed.v.length > 100 || !sortValuePattern.test(parsed.v))) {
 			return null;

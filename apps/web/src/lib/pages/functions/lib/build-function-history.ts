@@ -116,7 +116,7 @@ export const buildFunctionHistoryChart = (
 		.map((bar) => bar.value)
 		.filter((value): value is number => value !== null);
 
-    const yMax = Math.max(0, ...measured);
+	const yMax = Math.max(0, ...measured);
 	const domainMax = yMax > 0 ? yMax : 1;
 	const zeroHeight = domainMax * ZERO_BAR_RATIO;
 

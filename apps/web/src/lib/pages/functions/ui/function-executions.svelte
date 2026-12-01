@@ -19,9 +19,7 @@
 	let { projectId, executions, onSelect }: Props = $props();
 
 	const calledByLabel = $derived(
-		executions.length === 1
-			? 'Called by 1 execution'
-			: `Called by ${executions.length} executions`,
+		executions.length === 1 ? 'Called by 1 execution' : `Called by ${executions.length} executions`,
 	);
 
 	const failureRate = (execution: FunctionExecution) => {
