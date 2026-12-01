@@ -14,7 +14,7 @@ const isRelativeCompact = (compact: string): boolean => {
 };
 
 export const formatExecutionTypeLastSeen = (value: Date | string | null): string => {
-	if (value == null) return 'Not seen yet';
+	if (value == null) return 'Not observed yet';
 	return formatRelativeCompactTime(value);
 };
 

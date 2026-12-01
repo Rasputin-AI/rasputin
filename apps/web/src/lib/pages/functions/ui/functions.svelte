@@ -24,7 +24,7 @@
 	let hideAnonymous = $state(false);
 	let loadedKey = $state<string | null>(null);
 	let hasItems = $state(false);
-	let selectionScope = $state('');
+	let listScope = $state('');
 
 	const environment = $derived($selectedEnvironment);
 	const filtered = $derived(query.length > 0 || hideAnonymous);
@@ -36,23 +36,19 @@
 	const listReady = $derived(loadedKey === listKey);
 
 	const emptyTitle = $derived(
-		!listReady
-			? ''
-			: hasItems
-				? 'Select a function'
-				: filtered
-					? 'No functions match these filters'
-					: 'No functions yet',
+		listReady && !hasItems
+			? filtered
+				? 'No functions match these filters'
+				: 'No functions yet'
+			: 'Select a function',
 	);
 
 	const emptyDescription = $derived(
-		!listReady
-			? ''
-			: hasItems
-				? 'Choose one from the list to inspect metrics and callers.'
-				: filtered
-					? 'Try another search or filter.'
-					: 'Functions appear when they are observed in this period.',
+		listReady && !hasItems
+			? filtered
+				? 'Try another search or filter.'
+				: 'Functions appear when they are observed in this period.'
+			: 'Choose one from the list to inspect metrics and callers.',
 	);
 
 	const loadPage = async (cursor: string | undefined = undefined) => {
@@ -81,15 +77,15 @@
 		selected = resolveFunctionListSelection(items, selected);
 	};
 
-	$effect(() => {
-		const nextScope = `${projectId}:${environment}`;
-		if (nextScope === selectionScope) return;
-		if (selectionScope) {
+	$effect.pre(() => {
+		const nextScope = listKey;
+		if (nextScope === listScope) return;
+		if (listScope) {
 			selected = null;
 			loadedKey = null;
 			hasItems = false;
 		}
-		selectionScope = nextScope;
+		listScope = nextScope;
 	});
 
 	$effect(() => {

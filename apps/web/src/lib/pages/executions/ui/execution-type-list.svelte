@@ -1,22 +1,29 @@
 <script lang="ts">
 	import { ROUTES } from '~core/constants';
-	import type { ExecutionTypeListItem } from '~core/data-types';
+	import type { ExecutionTypeListItem, FunctionListSort } from '~core/data-types';
+	import type { Environment } from '~db/schemas/schema-primitives';
 	import { InfiniteScroll } from '~ui/lib/components';
+	import { fetchExecutionTypes } from '../lib';
 	import ExecutionTypeRow from './execution-type-row.svelte';
-
-	type ListPage = (cursor?: string) => Promise<{
-		items: ExecutionTypeListItem[];
-		next_cursor: string | null;
-	}>;
 
 	interface Props {
 		projectId: string;
-		loadPage: ListPage;
+		environment: Environment;
+		sort: FunctionListSort;
+		query: string;
 		listKey: string;
 		class?: string;
 	}
 
-	let { projectId, loadPage, listKey, class: className = '' }: Props = $props();
+	let { projectId, environment, sort, query, listKey, class: className = '' }: Props = $props();
+
+	const loadPage = (cursor: string | undefined = undefined) =>
+		fetchExecutionTypes(projectId, {
+			environment,
+			sort,
+			cursor,
+			q: query || undefined,
+		});
 
 	const headerCellClass =
 		'sticky top-0 z-10 border-b border-border-default bg-background-default pb-2 font-medium';
@@ -33,18 +40,41 @@
 			<p class="text-sm text-foreground-lighter">No executions yet</p>
 		{:else}
 			<table class="w-full table-fixed border-separate border-spacing-0">
+				<caption class="sr-only">Executions ordered by {{ calls: 'calls', average: 'average duration' }[sort]}, highest first.</caption>
 				<thead>
 					<tr class="text-left text-xs text-foreground-lighter">
-						<th class="pl-3 {headerCellClass}">Name</th>
-						<th class="w-44 px-4 {headerCellClass}">Kind</th>
-						<th class="w-28 pr-3 pl-4 text-right {headerCellClass}">Last seen</th>
+						<th scope="col" class="pl-3 {headerCellClass}">Name</th>
+						<th
+							scope="col"
+							class="w-[14%] px-3 text-right {headerCellClass}"
+							title="Times this execution was called"
+							aria-sort={sort === 'calls' ? 'descending' : undefined}
+						>
+							Calls {sort === 'calls' ? '↓' : ''}
+						</th>
+						<th
+							scope="col"
+							class="w-[16%] px-3 text-right {headerCellClass}"
+							title="Average run duration"
+							aria-sort={sort === 'average' ? 'descending' : undefined}
+						>
+							Average {sort === 'average' ? '↓' : ''}
+						</th>
+						<th
+							scope="col"
+							class="w-[14%] px-3 text-right {headerCellClass}"
+							title="Failure rate"
+						>
+							Failure
+						</th>
+						<th scope="col" class="w-32 pr-3 pl-4 text-right {headerCellClass}">Last observed</th>
 					</tr>
 				</thead>
 				<tbody class="[&_tr:not(:first-child)_td]:border-t [&_td]:border-border-default">
-					{#each items as item (`${item.environment}:${item.execution_key}`)}
+					{#each items as item (item.id)}
 						<!-- svelte-ignore node_invalid_placement_ssr -->
 						<a
-							class="contents"
+							class="contents text-foreground-default"
 							href={ROUTES.web.dashboard.projectExecutionType(projectId, item.id)}
 						>
 							<ExecutionTypeRow {item} />

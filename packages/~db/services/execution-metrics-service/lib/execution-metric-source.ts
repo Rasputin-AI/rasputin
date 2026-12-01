@@ -36,11 +36,13 @@ type ExecutionMetricsQueryInput = {
 	from: Date;
 	to: Date;
 	executionTypeId?: string;
+	executionTypeIds?: readonly string[];
 	release?: string;
 };
 
 export const executionMetricSource = (input: ExecutionMetricsQueryInput) => {
-	const { projectId, environment, range, from, to, executionTypeId, release } = input;
+	const { projectId, environment, range, from, to, executionTypeId, executionTypeIds, release } =
+		input;
 
 	const daily = FUNCTION_TIME_WINDOWS[range].bucketMinutes === 1440;
 	const completeDayCutoff = new Date(to.getTime() - MS_PER_DAY);
@@ -54,6 +56,9 @@ export const executionMetricSource = (input: ExecutionMetricsQueryInput) => {
 		.where('metrics.bucket_start', '<', to);
 
 	if (executionTypeId) raw = raw.where('metrics.execution_type_id', '=', executionTypeId);
+	else if (executionTypeIds && executionTypeIds.length > 0) {
+		raw = raw.where('metrics.execution_type_id', 'in', [...executionTypeIds]);
+	}
 	if (release) raw = raw.where('metrics.release', '=', release);
 
 	if (!daily) return raw;
@@ -89,6 +94,9 @@ export const executionMetricSource = (input: ExecutionMetricsQueryInput) => {
 		.where('metrics.bucket_start', '<=', completeDayCutoff);
 
 	if (executionTypeId) archive = archive.where('metrics.execution_type_id', '=', executionTypeId);
+	else if (executionTypeIds && executionTypeIds.length > 0) {
+		archive = archive.where('metrics.execution_type_id', 'in', [...executionTypeIds]);
+	}
 	if (release) archive = archive.where('metrics.release', '=', release);
 
 	return raw.unionAll(archive);

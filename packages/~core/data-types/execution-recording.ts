@@ -12,6 +12,10 @@ export type ExecutionTypeListItem = {
 	route: string | null;
 	name: string | null;
 	last_seen_at: Date | null;
+	started_executions: string | null;
+	average_duration_ms: number | null;
+	failure_rate: number | null;
+	duration_sample_count: string | null;
 	session: {
 		id: string;
 		status: ExecutionRecordingSessionStatus;

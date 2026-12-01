@@ -7018,6 +7018,7 @@ type ExecutionTypesRoute = {
             query: {
                 q?: string | undefined;
                 cursor?: string | undefined;
+                sort?: "calls" | "average" | undefined;
                 environment: "local" | "production" | "staging";
             };
         }) => Promise<Treaty.TreatyResponse<{
@@ -7043,6 +7044,10 @@ type ExecutionTypesRoute = {
                         kind: "custom" | "http" | "serverless" | "job" | "scheduled" | "interaction" | "detached";
                         http_method: string | null;
                         last_seen_at: Date | null;
+                        started_executions: string | null;
+                        average_duration_ms: number | null;
+                        failure_rate: number | null;
+                        duration_sample_count: string | null;
                     }[];
                     next_cursor: string | null;
                 };
@@ -7147,11 +7152,11 @@ type ExecutionTypesRoute = {
                     payload: {
                         history: ({
                             started_executions: string | null;
-                            completed_executions: string | null;
-                            failed_executions: string | null;
+                            average_duration_ms: number | null;
                             failure_rate: number | null;
                             duration_sample_count: string | null;
-                            average_duration_ms: number | null;
+                            completed_executions: string | null;
+                            failed_executions: string | null;
                             p50_duration_ms: number | null;
                             p95_duration_ms: number | null;
                             p99_duration_ms: number | null;
@@ -7166,11 +7171,11 @@ type ExecutionTypesRoute = {
                         to: Date;
                         summary: {
                             started_executions: string | null;
-                            completed_executions: string | null;
-                            failed_executions: string | null;
+                            average_duration_ms: number | null;
                             failure_rate: number | null;
                             duration_sample_count: string | null;
-                            average_duration_ms: number | null;
+                            completed_executions: string | null;
+                            failed_executions: string | null;
                             p50_duration_ms: number | null;
                             p95_duration_ms: number | null;
                             p99_duration_ms: number | null;
@@ -7378,11 +7383,11 @@ type ExecutionTypesRoute = {
                     payload: {
                         history: ({
                             started_executions: string | null;
-                            completed_executions: string | null;
-                            failed_executions: string | null;
+                            average_duration_ms: number | null;
                             failure_rate: number | null;
                             duration_sample_count: string | null;
-                            average_duration_ms: number | null;
+                            completed_executions: string | null;
+                            failed_executions: string | null;
                             p50_duration_ms: number | null;
                             p95_duration_ms: number | null;
                             p99_duration_ms: number | null;
@@ -7397,11 +7402,11 @@ type ExecutionTypesRoute = {
                         to: Date;
                         summary: {
                             started_executions: string | null;
-                            completed_executions: string | null;
-                            failed_executions: string | null;
+                            average_duration_ms: number | null;
                             failure_rate: number | null;
                             duration_sample_count: string | null;
-                            average_duration_ms: number | null;
+                            completed_executions: string | null;
+                            failed_executions: string | null;
                             p50_duration_ms: number | null;
                             p95_duration_ms: number | null;
                             p99_duration_ms: number | null;
@@ -7596,6 +7601,7 @@ type ExecutionTypesRoute = {
             query: {
                 q?: string | undefined;
                 cursor?: string | undefined;
+                sort?: "calls" | "average" | undefined;
                 environment: "local" | "production" | "staging";
             };
         }) => Promise<Treaty.TreatyResponse<{
@@ -7621,6 +7627,10 @@ type ExecutionTypesRoute = {
                         kind: "custom" | "http" | "serverless" | "job" | "scheduled" | "interaction" | "detached";
                         http_method: string | null;
                         last_seen_at: Date | null;
+                        started_executions: string | null;
+                        average_duration_ms: number | null;
+                        failure_rate: number | null;
+                        duration_sample_count: string | null;
                     }[];
                     next_cursor: string | null;
                 };

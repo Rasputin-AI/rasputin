@@ -41,7 +41,7 @@
 			<table class="w-full table-fixed border-collapse text-xs">
 				<thead>
 					<tr class="border-b border-border-default bg-background-alternative text-left">
-						<th scope="col" class="px-3 py-2 font-medium text-foreground-light">Execution type</th>
+						<th scope="col" class="px-3 py-2 font-medium text-foreground-light">Execution</th>
 						<th scope="col" class="w-[20%] px-3 py-2 text-right font-medium text-foreground-light">Calls</th>
 						<th scope="col" class="w-[22%] px-3 py-2 text-right font-medium text-foreground-light">p95</th>
 						<th

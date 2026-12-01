@@ -1361,6 +1361,22 @@ last_seen_at: t.Union([
 t.Date(),
 t.Null()
 ]),
+started_executions: t.Union([
+t.String(),
+t.Null()
+]),
+average_duration_ms: t.Union([
+t.Number(),
+t.Null()
+]),
+failure_rate: t.Union([
+t.Number(),
+t.Null()
+]),
+duration_sample_count: t.Union([
+t.String(),
+t.Null()
+]),
 session: t.Union([
 t.Object({
 id: t.String(),

@@ -5,6 +5,7 @@ import { ingestExecutionMetricsBatch } from './lib/ingest-execution-metrics-batc
 import { listStaleExecutionMetricIds } from './lib/list-stale-execution-metric-ids';
 import { queryExecutionMetricsHistory } from './lib/query-execution-metrics-history';
 import { queryExecutionMetricsSummary } from './lib/query-execution-metrics-summary';
+import { queryExecutionTypeList } from './lib/query-execution-type-list';
 import { queryFunctionCallsPerExecution } from './lib/query-function-calls-per-execution';
 import { queryFunctionCallsPerExecutionByType } from './lib/query-function-calls-per-execution-by-type';
 import { rollupExecutionMetricDay } from './lib/rollup-execution-metric-day';
@@ -19,6 +20,7 @@ export class ExecutionMetrics {
 	static deleteStaleDays = deleteStaleExecutionMetricDays;
 	static summary = queryExecutionMetricsSummary;
 	static history = queryExecutionMetricsHistory;
+	static listTypes = queryExecutionTypeList;
 	static functionCallsPerExecution = queryFunctionCallsPerExecution;
 	static functionCallsPerExecutionByType = queryFunctionCallsPerExecutionByType;
 	static getForUser = getExecutionMetricsForUser;

@@ -3,11 +3,10 @@
 	import { recordingQuotaExhausted } from '$lib/shared/billing';
 	import { organizationUsage, selectedEnvironment, user } from '$lib/shared/stores';
 	import { ROUTES } from '~core/constants';
-	import type { CreateExecutionRecordingSessionPayload } from '~core/data-types';
+	import type { CreateExecutionRecordingSessionPayload, FunctionListSort } from '~core/data-types';
 	import { PlusSvg, SearchSvg } from '~ui/lib/assets';
-	import { Button, Input, Wrapper } from '~ui/lib/components';
+	import { Button, Dropdown, Input, Wrapper } from '~ui/lib/components';
 	import { modals } from '~ui/lib/modals';
-	import { fetchExecutionTypes } from '../lib';
 	import { toastRecordingQuotaExhausted } from '../lib/toast-recording-quota';
 	import CaptureUnseenSessionModal from './capture-unseen-session-modal.svelte';
 	import ExecutionTypeList from './execution-type-list.svelte';
@@ -20,17 +19,16 @@
 
 	let search = $state('');
 	let query = $state('');
+	let sort = $state<FunctionListSort>('calls');
 
 	const environment = $derived($selectedEnvironment);
-	const listKey = $derived(`${projectId}:${environment}:${query}`);
+	const listKey = $derived(`${projectId}:${environment}:${query}:${sort}`);
 	const quotaExhausted = $derived(recordingQuotaExhausted($organizationUsage.data));
 
-	const loadPage = (cursor: string | undefined = undefined) =>
-		fetchExecutionTypes(projectId, {
-			environment,
-			cursor,
-			q: query || undefined,
-		});
+	const sortOptions: { value: FunctionListSort; label: string }[] = [
+		{ value: 'calls', label: 'Most calls' },
+		{ value: 'average', label: 'Highest average' },
+	];
 
 	const openCapture = () => {
 		if (quotaExhausted) {
@@ -84,10 +82,22 @@
 					{/snippet}
 				</Button>
 			</div>
-			<div class="mb-6 max-w-64">
-				<Input sm placeholder="Search for an execution" bind:value={search} prefix={SearchSvg} />
+			<div class="mb-6 flex flex-wrap items-center gap-2">
+				<div class="w-full max-w-64">
+					<Input sm placeholder="Search for an execution" bind:value={search} prefix={SearchSvg} />
+				</div>
+				<div class="w-52">
+					<Dropdown sm prefix="Sort by" options={sortOptions} bind:value={sort} />
+				</div>
 			</div>
 		</div>
-		<ExecutionTypeList class="min-h-0 flex-1" {projectId} {loadPage} {listKey} />
+		<ExecutionTypeList
+			class="min-h-0 flex-1"
+			{projectId}
+			{environment}
+			{query}
+			{listKey}
+			{sort}
+		/>
 	</div>
 </Wrapper>

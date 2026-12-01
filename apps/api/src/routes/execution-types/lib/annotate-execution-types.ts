@@ -1,23 +1,12 @@
 import type { ExecutionTypeListItem } from '~core/data-types';
 import { parseRuntimeExecutionKind } from '~core/lib';
 import { db } from '~db';
-import type { Environment } from '~db/schemas/schema-primitives';
 import { ExecutionRecordingSessions, ExecutionRecordings } from '~db/services';
+import type { ExecutionTypeListRow } from '~db/services/execution-metrics-service/lib/query-execution-type-list';
 import { parseSessionStatus } from './parse-session-status';
 
-type TypeRow = {
-	id: string;
-	execution_key: string;
-	environment: Environment;
-	kind: string;
-	http_method: string | null;
-	route: string | null;
-	name: string | null;
-	last_seen_at: Date | null;
-};
-
 export const annotateExecutionTypes = async (
-	rows: TypeRow[],
+	rows: ExecutionTypeListRow[],
 	input: { projectId: string; organizationId: string },
 ): Promise<ExecutionTypeListItem[]> => {
 	if (rows.length === 0) return [];
@@ -54,6 +43,10 @@ export const annotateExecutionTypes = async (
 			route: row.route,
 			name: row.name,
 			last_seen_at: row.last_seen_at,
+			started_executions: row.started_executions,
+			average_duration_ms: row.average_duration_ms,
+			failure_rate: row.failure_rate,
+			duration_sample_count: row.duration_sample_count,
 			session: session
 				? {
 						id: session.id,
