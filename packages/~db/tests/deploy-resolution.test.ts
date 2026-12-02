@@ -94,7 +94,9 @@ describe.skipIf(!url)('deployment resolution with real ingestion counters', () =
 		);
 		database = new Kysely<DB>({ dialect: new PostgresDialect({ pool }) });
 		mock.module(resolve(repoRoot, 'packages/~db/client.ts'), () => ({ db: database, pool }));
-		mock.module('~core/logger', () => ({ logger: { info() {}, warning() {}, debug() {} } }));
+		mock.module('~core/logger', () => ({
+			logger: { info() {}, warning() {}, debug() {}, error() {} },
+		}));
 		const { ErrorGroupEvents } = await import('../services/error-group-events-service');
 		mock.module('~db/services', () => ({
 			ErrorGroupEvents,

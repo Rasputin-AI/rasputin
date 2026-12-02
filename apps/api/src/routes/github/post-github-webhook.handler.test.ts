@@ -1,13 +1,24 @@
 import { beforeEach, expect, mock, test } from 'bun:test';
+import { resolve } from 'node:path';
+import env from '~env';
 
+const repoRoot = resolve(import.meta.dir, '../../../../../');
 let validSignature = true;
 const deleteByInstallationId = mock(async (..._args: unknown[]) => true);
 mock.module('~core/logger', () => ({
-	logger: { createContext: () => 'test', info() {}, warning() {}, debug() {} },
+	logger: { createContext: () => 'test', info() {}, warning() {}, debug() {}, error() {} },
 }));
-mock.module('~db/services', () => ({ GithubInstallations: { deleteByInstallationId } }));
-mock.module('~env', () => ({ default: { github: { GITHUB_WEBHOOK_SECRET: 'test-secret' } } }));
-mock.module('~integrations/server', () => ({
+mock.module(
+	resolve(repoRoot, 'packages/~db/services/github-installations-service/index.ts'),
+	() => ({ GithubInstallations: { deleteByInstallationId } }),
+);
+mock.module('~env', () => ({
+	default: {
+		...env,
+		github: { ...env.github, GITHUB_WEBHOOK_SECRET: 'test-secret' },
+	},
+}));
+mock.module(resolve(repoRoot, 'packages/~integrations/server/github/github.ts'), () => ({
 	Github: { verifyWebhookSignature: () => validSignature },
 }));
 

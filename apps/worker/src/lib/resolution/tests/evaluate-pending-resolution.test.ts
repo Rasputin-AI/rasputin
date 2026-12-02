@@ -1,4 +1,7 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test';
+import { resolve } from 'node:path';
+
+const repoRoot = resolve(import.meta.dir, '../../../../../../');
 
 const deploy = {
 	id: 'deploy-new',
@@ -43,50 +46,59 @@ const forInstallation = mock(() => {
 	return { compareCommits };
 });
 
-mock.module('~core/logger', () => ({ logger: { info() {}, warning() {} } }));
-mock.module('~db', () => ({
-	db: {
-		selectFrom(table: string) {
-			const filters: [string, string, unknown][] = [];
-			const query = {
-				select() {
-					return query;
-				},
-				where(column: string | unknown, operator?: string, value?: unknown) {
-					if (typeof column === 'string') filters.push([column, operator!, value]);
-					return query;
-				},
-				orderBy() {
-					return query;
-				},
-				limit() {
-					return query;
-				},
-				async execute() {
-					if (table !== 'investigations') return groups;
-					return investigations.filter(
-						(row) => row.fix_pr_number !== null && !row.fix_deployed_recorded,
-					);
-				},
-				async executeTakeFirst() {
-					if (
-						filters.some(([column, operator]) => column === 'first_seen_at' && operator === '<')
-					) {
-						return previousDeploy;
-					}
-					return deploy;
-				},
-			};
-			return query;
-		},
+mock.module('~core/logger', () => ({
+	logger: { info() {}, warning() {}, debug() {}, error() {} },
+}));
+const fakeDb = {
+	selectFrom(table: string) {
+		const filters: [string, string, unknown][] = [];
+		const query = {
+			select() {
+				return query;
+			},
+			where(column: string | unknown, operator?: string, value?: unknown) {
+				if (typeof column === 'string') filters.push([column, operator!, value]);
+				return query;
+			},
+			orderBy() {
+				return query;
+			},
+			limit() {
+				return query;
+			},
+			async execute() {
+				if (table !== 'investigations') return groups;
+				return investigations.filter(
+					(row) => row.fix_pr_number !== null && !row.fix_deployed_recorded,
+				);
+			},
+			async executeTakeFirst() {
+				if (filters.some(([column, operator]) => column === 'first_seen_at' && operator === '<')) {
+					return previousDeploy;
+				}
+				return deploy;
+			},
+		};
+		return query;
 	},
+};
+mock.module(resolve(repoRoot, 'packages/~db/client.ts'), () => ({
+	db: fakeDb,
+	pool: {},
 }));
-mock.module('~db/services', () => ({
+mock.module(resolve(repoRoot, 'packages/~db/services/error-groups-service/index.ts'), () => ({
 	ErrorGroups: { resolveFromDeploy },
-	ProjectIntegrations: { getGithubWriteContext },
 }));
-mock.module('~integrations/server', () => ({
+mock.module(
+	resolve(repoRoot, 'packages/~db/services/project-integrations-service/index.ts'),
+	() => ({
+		ProjectIntegrations: { getGithubWriteContext },
+	}),
+);
+mock.module(resolve(repoRoot, 'packages/~integrations/server/github/github.ts'), () => ({
 	Github: { forInstallation },
+}));
+mock.module(resolve(repoRoot, 'packages/~integrations/server/opencode/opencode-client.ts'), () => ({
 	OpenCodeClient: { cleanupResolvedWorkspaces: mock(async () => {}) },
 }));
 

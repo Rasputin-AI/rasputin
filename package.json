@@ -14,7 +14,7 @@
 		"validate": "turbo run lint typecheck",
 		"validate:ci": "bun run clean:tsbuild && turbo run lint typecheck --force",
 		"clean:tsbuild": "bun run dev-tools/clean-tsbuild.ts",
-		"test": "bun test",
+		"test": "bun test --isolate",
 		"test:ci": "bun test --isolate",
 		"format": "biome check --write .",
 		"db:migrate": "dbmate --env-file .env up",

@@ -6,9 +6,9 @@ import { defineConfig, searchForWorkspaceRoot } from 'vite';
 export default defineConfig(({ command }) => ({
 	plugins: [
 		rasputin({
-			release: process.env.RASPUTIN_RELEASE!,
+			release: process.env.RASPUTIN_RELEASE ?? '',
 			projectApiKey: process.env.RASPUTIN_PROJECT_API_SVELTEKIT_KEY,
-			enabled: command === 'build',
+			enabled: command === 'build' && Boolean(process.env.RASPUTIN_RELEASE),
 		}),
 		tailwindcss(),
 		sveltekit(),

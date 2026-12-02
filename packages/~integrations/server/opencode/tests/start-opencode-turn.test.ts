@@ -1,16 +1,20 @@
 import { beforeEach, expect, mock, test } from 'bun:test';
+import { resolve } from 'node:path';
 import type { ConversationMessageSchema } from '~db/schemas';
 import { getConversationPromptId, getPromptId } from '../lib/get-prompt-id';
 import type { OpenCodeClient } from '../opencode-client';
 
 const acknowledge = mock(async () => {});
 const marker = mock(async () => ({ success: true }));
-mock.module('~db/services', () => ({
-	Conversations: {
-		acknowledgePrompt: acknowledge,
-		loadTurn: async () => null,
-	},
-}));
+mock.module(
+	resolve(import.meta.dir, '../../../../~db/services/conversations-service/index.ts'),
+	() => ({
+		Conversations: {
+			acknowledgePrompt: acknowledge,
+			loadTurn: async () => null,
+		},
+	}),
+);
 mock.module('../../boxd/boxd', () => ({ Boxd: { execMachine: marker } }));
 const { startTurn } = await import('../lib/start-turn');
 

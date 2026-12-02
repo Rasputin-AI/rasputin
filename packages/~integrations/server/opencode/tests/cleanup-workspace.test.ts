@@ -1,4 +1,5 @@
 import { beforeEach, expect, mock, test } from 'bun:test';
+import { resolve } from 'node:path';
 import type { ConversationArtifacts } from '~db/schemas';
 
 const actions: string[] = [];
@@ -22,8 +23,10 @@ const settleSandboxUsage = mock(async () => {
 	return true;
 });
 
-mock.module('~db', () => ({ db: {} }));
-mock.module('~db/services', () => ({ Conversations: { saveArtifacts } }));
+mock.module(
+	resolve(import.meta.dir, '../../../../~db/services/conversations-service/index.ts'),
+	() => ({ Conversations: { saveArtifacts } }),
+);
 mock.module('../../boxd/boxd', () => ({
 	Boxd: {
 		getMachine: async () => ({ id: 'machine' }),

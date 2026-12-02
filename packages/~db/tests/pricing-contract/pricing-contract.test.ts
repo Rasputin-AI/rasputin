@@ -19,7 +19,11 @@ import {
 } from '~core/constants';
 import { chargeCentsFromCreditUsd, resolveBillingPlan, roundUsd, storageCapBytes } from '~core/lib';
 import { utcMonthStart } from '~utils/date';
-import { openPricingContract, type PricingContract } from './pricing-contract-harness';
+import {
+	openPricingContract,
+	PRICING_CONTRACT_DATABASE_URL,
+	type PricingContract,
+} from './pricing-contract-harness';
 import {
 	stripeInvoiceCreatedEvent,
 	stripeSubscriptionDeletedEvent,
@@ -39,7 +43,7 @@ const APRIL_START = new Date('2026-04-01T00:00:00.000Z');
 const CTX = 'pricing-contract';
 const repoRoot = resolve(import.meta.dir, '../../../..');
 
-let h: PricingContract;
+let h: PricingContract | undefined;
 
 const paid = async (
 	plan: 'pro' | 'scale',
@@ -198,17 +202,18 @@ const insertHourlySamples = async (input: {
 	);
 };
 
-describe('pricing contract', { timeout: 30_000 }, () => {
+describe.skipIf(!PRICING_CONTRACT_DATABASE_URL)('pricing contract', { timeout: 30_000 }, () => {
 	beforeAll(async () => {
 		h = await openPricingContract();
 	});
 
 	beforeEach(async () => {
+		if (!h) throw new Error('pricing contract harness did not start');
 		await h.reset();
 	});
 
 	afterAll(async () => {
-		await h.close();
+		await h?.close();
 	});
 
 	describe('A plan values and entitlements', () => {

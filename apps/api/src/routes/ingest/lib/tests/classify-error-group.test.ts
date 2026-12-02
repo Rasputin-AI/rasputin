@@ -1,14 +1,21 @@
 import { describe, expect, mock, test } from 'bun:test';
+import { resolve } from 'node:path';
 
-mock.module('~integrations/server', () => ({
-	TypeSafeAi: {
-		evaluate: async () => ({
-			answers: {},
-			inputTokens: 0,
-			outputTokens: 0,
-		}),
-	},
-}));
+mock.module(
+	resolve(
+		import.meta.dir,
+		'../../../../../../../packages/~integrations/server/typesafe-ai/typesafe-ai.ts',
+	),
+	() => ({
+		TypeSafeAi: {
+			evaluate: async () => ({
+				answers: {},
+				inputTokens: 0,
+				outputTokens: 0,
+			}),
+		},
+	}),
+);
 
 const { classifyErrorGroup, GroupingClassifyError } = await import(
 	'../error-grouping/semantic/classify-error-group'
