@@ -31,7 +31,7 @@ export const loadWallet = async (
 ): Promise<LoadedWallet | null> => {
 	logger.info('Loading organization usage wallet', contextId, { organizationId });
 
-	await grantIncludedPeriod(trx, organizationId);
+	await grantIncludedPeriod(trx, organizationId, now);
 
 	const organization = await trx
 		.selectFrom(TABLES.Organization)

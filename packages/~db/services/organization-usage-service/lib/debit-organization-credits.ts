@@ -15,6 +15,7 @@ export const debitOrganizationCredits = async (
 		idempotencyKey: string;
 		investigationId?: string | null;
 		conversationMessageId?: string | null;
+		now?: Date;
 	},
 ): Promise<{ ok: true } | { ok: false; code: 'insufficient_usage'; deductedUsd: number }> => {
 	if (!Number.isFinite(input.amountUsd) || input.amountUsd < 0) {
@@ -24,7 +25,7 @@ export const debitOrganizationCredits = async (
 	const amountUsd = roundUsd(input.amountUsd);
 	if (amountUsd <= 0) return { ok: true };
 
-	await grantIncludedPeriod(trx, input.organizationId);
+	await grantIncludedPeriod(trx, input.organizationId, input.now);
 
 	const organization = await trx
 		.selectFrom(TABLES.Organization)

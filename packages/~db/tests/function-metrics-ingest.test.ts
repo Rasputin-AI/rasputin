@@ -642,14 +642,18 @@ describe.skipIf(!url)('function metrics ingest', () => {
 			})
 			.execute();
 
-		const query = FunctionMetrics.resolveListQuery({
-			projectId: PROJECT.list,
-			environment: 'staging',
-			range: '30d',
-			sort: 'calls',
-			q: '',
-			activity: 'all',
-		});
+		const query = FunctionMetrics.resolveListQuery(
+			{
+				projectId: PROJECT.list,
+				environment: 'staging',
+				range: '30d',
+				sort: 'calls',
+				q: '',
+				activity: 'all',
+			},
+			undefined,
+			OBSERVED_AT,
+		);
 		if (!query) throw new Error('window');
 
 		const payload = await FunctionMetrics.list(database, { ...query, organizationId: ORG });
@@ -668,15 +672,19 @@ describe.skipIf(!url)('function metrics ingest', () => {
 		expect(payload.items[1]?.started_calls).toBe('2');
 		expect(payload.items[2]?.started_calls).toBeNull();
 
-		const namedQuery = FunctionMetrics.resolveListQuery({
-			projectId: PROJECT.list,
-			environment: 'staging',
-			range: '30d',
-			sort: 'calls',
-			q: '',
-			named: true,
-			activity: 'all',
-		});
+		const namedQuery = FunctionMetrics.resolveListQuery(
+			{
+				projectId: PROJECT.list,
+				environment: 'staging',
+				range: '30d',
+				sort: 'calls',
+				q: '',
+				named: true,
+				activity: 'all',
+			},
+			undefined,
+			OBSERVED_AT,
+		);
 		if (!namedQuery) throw new Error('window');
 
 		const namedPayload = await FunctionMetrics.list(database, {

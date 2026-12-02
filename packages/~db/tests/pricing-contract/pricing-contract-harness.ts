@@ -410,7 +410,7 @@ export const openPricingContract = async () => {
 		organizationId: string,
 		amountUsd: number,
 		idempotencyKey: string,
-		_now?: Date,
+		now?: Date,
 	) =>
 		database.transaction().execute((trx) =>
 			debitOrganizationCredits(trx, {
@@ -418,6 +418,7 @@ export const openPricingContract = async () => {
 				amountUsd,
 				source: 'llm',
 				idempotencyKey,
+				now,
 			}),
 		);
 
