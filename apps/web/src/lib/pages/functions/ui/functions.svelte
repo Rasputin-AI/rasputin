@@ -14,7 +14,7 @@
 
 	let { projectId }: Props = $props();
 
-	let range = $state<FunctionListRange>('24h');
+	let range = $state<FunctionListRange>('30d');
 	let sort = $state<FunctionListSort>('calls');
 	let selected = $state<FunctionListItem | null>(null);
 	let windowEnd = $state<string>();

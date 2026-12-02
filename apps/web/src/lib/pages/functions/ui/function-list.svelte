@@ -16,10 +16,20 @@
 		sort: FunctionListSort;
 		selected: FunctionListItem | null;
 		onSelect: (item: FunctionListItem) => void;
-		onItemsChange: (items: FunctionListItem[]) => void;
+		onItemsChange?: (items: FunctionListItem[]) => void;
+		unbounded?: boolean;
 	}
 
-	let { loadPage, listKey, filtered, sort, selected, onSelect, onItemsChange }: Props = $props();
+	let {
+		loadPage,
+		listKey,
+		filtered,
+		sort,
+		selected,
+		onSelect,
+		onItemsChange,
+		unbounded = false,
+	}: Props = $props();
 
 	let listEl = $state<HTMLDivElement>();
 	let items = $state<FunctionListItem[]>([]);
@@ -46,15 +56,20 @@
 	};
 </script>
 
-<div bind:this={listEl} class="flex min-h-0 flex-1 flex-col">
+<div bind:this={listEl} class={['flex min-h-0 flex-col', !unbounded && 'flex-1']}>
 	<InfiniteScroll
-		class="no-scrollbar h-full min-h-0 flex-1 overflow-auto [&>:not(table)]:px-6 [&>:not(table)]:py-3"
+		class={[
+			'[&>:not(table)]:px-6 [&>:not(table)]:py-3',
+			!unbounded && 'no-scrollbar h-full min-h-0 flex-1 overflow-auto',
+		]
+			.filter(Boolean)
+			.join(' ')}
 		{loadPage}
 		{listKey}
 		initialLoadingMessage="Loading functions…"
 		onItemsChange={(next: FunctionListItem[]) => {
 			items = next;
-			onItemsChange(next);
+			onItemsChange?.(next);
 		}}
 	>
 		{#snippet children({ items: rows }: { items: FunctionListItem[] })}
@@ -67,7 +82,7 @@
 				</div>
 			{:else}
 				<table class="w-full table-fixed border-separate border-spacing-0">
-					<caption class="sr-only">Functions ordered by {{ calls: 'calls', average: 'average duration' }[sort]}, highest first.</caption>
+					<caption class="sr-only">Functions ordered by {{ calls: 'calls', average: 'average duration', failure: 'failure rate' }[sort]}, highest first.</caption>
 					<thead>
 						<tr class="text-left text-xs text-foreground-lighter">
 							<th scope="col" class="pr-3 pl-6 {headerClass}">Function</th>
@@ -91,8 +106,9 @@
 								scope="col"
 								class="w-[18%] px-3 pr-6 text-right {headerClass}"
 								title="Failure rate"
+								aria-sort={sort === 'failure' ? 'descending' : undefined}
 							>
-								Failed
+								Failed {sort === 'failure' ? '↓' : ''}
 							</th>
 						</tr>
 					</thead>

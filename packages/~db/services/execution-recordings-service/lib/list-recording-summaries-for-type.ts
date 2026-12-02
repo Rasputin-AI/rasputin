@@ -24,6 +24,7 @@ export const listRecordingSummariesForType = async (
 			'request_method',
 			'request_status',
 			'duration_ms',
+			'release',
 		])
 		.where('project_id', '=', input.projectId)
 		.where('organization_id', '=', input.organizationId)

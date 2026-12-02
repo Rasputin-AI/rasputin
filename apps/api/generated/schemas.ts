@@ -1418,6 +1418,7 @@ duration_ms: t.Union([
 t.Number(),
 t.Null()
 ]),
+release: t.String(),
 created_at: t.Date()
 })
 
@@ -1726,7 +1727,8 @@ t.Literal("custom")
 export type FunctionListSort = Static<typeof FunctionListSort>
 export const FunctionListSort = t.Union([
 t.Literal("calls"),
-t.Literal("average")
+t.Literal("average"),
+t.Literal("failure")
 ])
 
 export type FunctionListActivity = Static<typeof FunctionListActivity>

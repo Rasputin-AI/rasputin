@@ -40,7 +40,7 @@
 			<p class="text-sm text-foreground-lighter">No executions yet</p>
 		{:else}
 			<table class="w-full table-fixed border-separate border-spacing-0">
-				<caption class="sr-only">Executions ordered by {{ calls: 'calls', average: 'average duration' }[sort]}, highest first.</caption>
+				<caption class="sr-only">Executions ordered by {{ calls: 'calls', average: 'average duration', failure: 'failure rate' }[sort]}, highest first.</caption>
 				<thead>
 					<tr class="text-left text-xs text-foreground-lighter">
 						<th scope="col" class="pl-3 {headerCellClass}">Name</th>
@@ -64,8 +64,9 @@
 							scope="col"
 							class="w-[14%] px-3 text-right {headerCellClass}"
 							title="Failure rate"
+							aria-sort={sort === 'failure' ? 'descending' : undefined}
 						>
-							Failure
+							Failure {sort === 'failure' ? '↓' : ''}
 						</th>
 						<th scope="col" class="w-32 pr-3 pl-4 text-right {headerCellClass}">Last observed</th>
 					</tr>

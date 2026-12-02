@@ -28,6 +28,7 @@
 	const sortOptions: { value: FunctionListSort; label: string }[] = [
 		{ value: 'calls', label: 'Most calls' },
 		{ value: 'average', label: 'Highest average' },
+		{ value: 'failure', label: 'Highest failure rate' },
 	];
 
 	const openCapture = () => {

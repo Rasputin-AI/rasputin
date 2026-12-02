@@ -18,7 +18,7 @@
 	const lastSeen = $derived(formatExecutionTypeSeenAgo(detail.last_seen_at));
 </script>
 
-<div class="mb-6 flex items-start justify-between gap-4">
+<div class="flex items-start justify-between gap-4">
 	<div class="min-w-0">
 		<h1 class="min-w-0 text-2xl font-medium tracking-tight text-foreground-default">
 			{formatExecutionTypeTitle(detail)}

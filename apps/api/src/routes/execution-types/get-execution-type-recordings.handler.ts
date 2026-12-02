@@ -52,6 +52,7 @@ export const getExecutionTypeRecordingsHandler = new Elysia().use(plugin).get(
 				request_method: row.request_method,
 				request_status: row.request_status,
 				duration_ms: row.duration_ms,
+				release: row.release,
 				created_at: row.created_at,
 			})),
 			next_cursor:

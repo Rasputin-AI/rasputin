@@ -9,24 +9,36 @@
 		hideAnonymous: boolean;
 		range: FunctionListRange;
 		sort: FunctionListSort;
+		heading?: 'page' | 'section';
 	}
 
 	let {
 		search = $bindable(''),
 		hideAnonymous = $bindable(false),
-		range = $bindable<FunctionListRange>('24h'),
+		range = $bindable<FunctionListRange>('30d'),
 		sort = $bindable<FunctionListSort>('calls'),
+		heading = 'page',
 	}: Props = $props();
 
 	const sortOptions = [
 		{ value: 'calls', label: 'Most calls' },
 		{ value: 'average', label: 'Highest average' },
+		{ value: 'failure', label: 'Highest failure rate' },
 	];
 </script>
 
-<div class="shrink-0 border-b border-border-default px-6 pt-6 pb-4">
-	<h1 class="text-2xl font-medium tracking-tight">Functions</h1>
-	<div class="mt-4 flex items-center gap-2">
+<div
+	class={[
+		'shrink-0 border-b border-border-default px-6 pb-4',
+		heading === 'section' ? 'pt-0' : 'pt-6',
+	]}
+>
+	{#if heading === 'section'}
+		<h2 class="text-base font-medium">Functions</h2>
+	{:else}
+		<h1 class="text-2xl font-medium tracking-tight">Functions</h1>
+	{/if}
+	<div class={['mt-4 flex items-center gap-2', heading === 'section' && 'max-w-360']}>
 		<div class="min-w-0 flex-1">
 			<Input
 				sm

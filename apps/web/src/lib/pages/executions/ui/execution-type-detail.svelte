@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { organizationUsage } from '$lib/shared/stores';
-	import type { ExecutionTypeDetail, FunctionListRange, FunctionListSort } from '~core/data-types';
-	import { Dropdown, TabPanel, Tabs } from '~ui/lib/components';
+	import type { ExecutionTypeDetail, FunctionListRange } from '~core/data-types';
+	import { Dropdown } from '~ui/lib/components';
 	import { FUNCTION_RANGE_OPTIONS } from '../../functions/lib/function-range-options';
 	import { cancelExecutionRecordingSession } from '../lib';
 	import { recordingRetentionDays } from '../lib/recording-retention-days';
@@ -11,7 +11,6 @@
 	import ExecutionTypeFunctions from './execution-type-functions.svelte';
 	import ExecutionTypeHeader from './execution-type-header.svelte';
 	import ExecutionTypeOverview from './execution-type-overview.svelte';
-	import { type ExecutionTypeTab, executionTypeTabs } from './execution-type-tabs';
 
 	interface Props {
 		projectId: string;
@@ -35,9 +34,7 @@
 
 	let cancelling = $state(false);
 	let cancelledSessionId = $state<string | null>(null);
-	let activeTab = $state<ExecutionTypeTab>('overview');
 	let range = $state<FunctionListRange>('30d');
-	let sort = $state<FunctionListSort>('average');
 
 	const windowTo = $derived.by(() => {
 		void range;
@@ -45,17 +42,13 @@
 	});
 
 	const session = $derived(detail.session);
+
 	const capturing = $derived(
 		session != null && session.status === 'active' && session.id !== cancelledSessionId,
 	);
+
 	const recordingsListKey = $derived(`${detail.environment}:${detail.execution_key}`);
 	const retentionDays = $derived(recordingRetentionDays($organizationUsage.data));
-	const tabs = $derived(executionTypeTabs(retentionDays));
-
-	const sortOptions: { value: FunctionListSort; label: string }[] = [
-		{ value: 'average', label: 'Highest average' },
-		{ value: 'calls', label: 'Most calls' },
-	];
 
 	const cancel = async () => {
 		if (session?.status !== 'active') return;
@@ -82,56 +75,36 @@
 	});
 </script>
 
-<div class="flex min-w-0 flex-col">
-	<ExecutionTypeHeader {detail} {capturing} {quotaExhausted} {onCapture} />
+<div class="min-w-0">
+	<div class="w-full max-w-360 space-y-6 px-6 pt-6 pb-8">
+		<ExecutionTypeHeader {detail} {capturing} {quotaExhausted} {onCapture} />
 
-	{#if capturing && session}
-		<ExecutionSessionCard
-			seenBySdk={session.seen_by_sdk}
-			receivedCount={session.received_count}
-			requestedCount={session.requested_count}
-			expiresAt={session.expires_at}
-			{cancelling}
-			onCancel={() => void cancel()}
-		/>
-	{/if}
+		{#if capturing && session}
+			<ExecutionSessionCard
+				seenBySdk={session.seen_by_sdk}
+				receivedCount={session.received_count}
+				requestedCount={session.requested_count}
+				expiresAt={session.expires_at}
+				{cancelling}
+				onCancel={() => void cancel()}
+			/>
+		{/if}
 
-	<Tabs
-		value={activeTab}
-		{tabs}
-		variant="underline"
-		ariaLabel="Execution views"
-		onChange={(value: ExecutionTypeTab) => (activeTab = value)}
-	/>
-
-	{#if activeTab !== 'recordings'}
-		<div class="flex flex-wrap items-end gap-3 pt-5">
-			<div class="w-40">
-				<Dropdown sm label="Time range" options={FUNCTION_RANGE_OPTIONS} bind:value={range} />
-			</div>
-			{#if activeTab === 'functions'}
-				<div class="w-44">
-					<Dropdown sm label="Sort by" options={sortOptions} bind:value={sort} />
-				</div>
-			{/if}
+		<div class="w-56">
+			<Dropdown sm prefix="Time range" options={FUNCTION_RANGE_OPTIONS} bind:value={range} />
 		</div>
-	{/if}
 
-	<TabPanel class={activeTab === 'recordings' ? 'pt-5' : 'pt-4'} active={activeTab === 'overview'}>
 		<ExecutionTypeOverview {projectId} {detail} {range} to={windowTo} />
-	</TabPanel>
 
-	<TabPanel class="pt-4" active={activeTab === 'functions'}>
-		<ExecutionTypeFunctions {projectId} {detail} {range} {sort} to={windowTo} />
-	</TabPanel>
-
-	<TabPanel class="pt-5" active={activeTab === 'recordings'}>
 		<ExecutionRecordingList
 			{projectId}
 			executionTypeId={detail.id}
 			listKey={recordingsListKey}
+			{retentionDays}
 			liveStamp={session?.received_count ?? 0}
 			{onOpenRecording}
 		/>
-	</TabPanel>
+	</div>
+
+	<ExecutionTypeFunctions {projectId} {detail} />
 </div>

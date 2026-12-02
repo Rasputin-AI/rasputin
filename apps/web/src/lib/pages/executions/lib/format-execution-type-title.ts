@@ -16,21 +16,6 @@ export const formatExecutionTypeTitle = (item: ExecutionTypeLabel): string => {
 	return item.execution_key;
 };
 
-export const formatExecutionActivityNoun = (kind: RuntimeExecutionKind): string => {
-	switch (kind) {
-		case 'http':
-			return 'endpoint';
-		case 'job':
-		case 'scheduled':
-			return 'job';
-		case 'serverless':
-		case 'interaction':
-		case 'detached':
-		case 'custom':
-			return 'execution';
-	}
-};
-
 export const formatExecutionKindLabel = (kind: RuntimeExecutionKind): string => {
 	switch (kind) {
 		case 'http':

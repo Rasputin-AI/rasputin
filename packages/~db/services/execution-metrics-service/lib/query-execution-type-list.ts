@@ -31,6 +31,7 @@ export type ExecutionTypeListRow = {
 const sortColumns = {
 	calls: 'started_executions',
 	average: 'average_duration_ms',
+	failure: 'failure_rate',
 } as const satisfies Record<FunctionListSort, string>;
 
 const lastSeenAfter = (after: ExecutionTypeListAfter) => {
@@ -71,9 +72,7 @@ const whereAfterCursor = (sort: FunctionListSort, after: ExecutionTypeListAfter)
 	}
 
 	const cursorValue =
-		sort === 'average'
-			? sql`${after.sortValue}::double precision`
-			: sql`${after.sortValue}::numeric`;
+		sort === 'calls' ? sql`${after.sortValue}::numeric` : sql`${after.sortValue}::double precision`;
 
 	return sql<boolean>`
 		${sortValue} < ${cursorValue}
@@ -146,6 +145,9 @@ export const queryExecutionTypeList = async (input: {
 					sql<number | null>`
 						${eb.fn.sum('metrics.duration_sample_sum_us')} / nullif(${eb.fn.sum('metrics.duration_sample_count')}, 0)::double precision / 1000
 					`.as('average_duration_ms'),
+					sql<number | null>`
+						(100 * ${eb.fn.sum('metrics.failed_executions')} / nullif(${eb.fn.sum('metrics.completed_executions')}, 0))::double precision
+					`.as('failure_rate'),
 				])
 				.groupBy('metrics.execution_type_id'),
 		)
@@ -165,9 +167,7 @@ export const queryExecutionTypeList = async (input: {
 			eb.cast<string | null>('totals.started_executions', 'text').as('started_executions'),
 			'totals.average_duration_ms',
 			eb.cast<string | null>('totals.duration_sample_count', 'text').as('duration_sample_count'),
-			sql<number | null>`
-				(100 * ${eb.ref('totals.failed_executions')} / nullif(${eb.ref('totals.completed_executions')}, 0))::double precision
-			`.as('failure_rate'),
+			'totals.failure_rate',
 			sql<string | null>`${sortValue}::text`.as('sort_value'),
 		]);
 

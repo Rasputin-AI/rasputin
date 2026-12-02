@@ -27,7 +27,10 @@ export const formatCreatedOnLabel = (date: Date | string): string => {
 };
 
 export const formatCompactDateTime = (date: Date | string): string => {
-	return dayjs(date).format('D MMM · HH:mm');
+	const value = new Date(date);
+	const day = value.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+	const time = value.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+	return `${day} · ${time}`;
 };
 
 export const formatRelativeCompactTime = (value: Date | string): string => {

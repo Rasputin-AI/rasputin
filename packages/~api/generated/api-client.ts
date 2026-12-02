@@ -7018,7 +7018,7 @@ type ExecutionTypesRoute = {
             query: {
                 q?: string | undefined;
                 cursor?: string | undefined;
-                sort?: "calls" | "average" | undefined;
+                sort?: "calls" | "average" | "failure" | undefined;
                 environment: "local" | "production" | "staging";
             };
         }) => Promise<Treaty.TreatyResponse<{
@@ -7248,6 +7248,7 @@ type ExecutionTypesRoute = {
                             request_method: string | null;
                             request_status: number | null;
                             duration_ms: number | null;
+                            release: string;
                             created_at: Date;
                         }[];
                         next_cursor: string | null;
@@ -7479,6 +7480,7 @@ type ExecutionTypesRoute = {
                             request_method: string | null;
                             request_status: number | null;
                             duration_ms: number | null;
+                            release: string;
                             created_at: Date;
                         }[];
                         next_cursor: string | null;
@@ -7601,7 +7603,7 @@ type ExecutionTypesRoute = {
             query: {
                 q?: string | undefined;
                 cursor?: string | undefined;
-                sort?: "calls" | "average" | undefined;
+                sort?: "calls" | "average" | "failure" | undefined;
                 environment: "local" | "production" | "staging";
             };
         }) => Promise<Treaty.TreatyResponse<{
@@ -7734,7 +7736,7 @@ type FunctionsRoute = {
                 executionTypeId?: string | undefined;
                 environment: "local" | "production" | "staging";
                 range: "1h" | "24h" | "7d" | "30d" | "90d" | "custom";
-                sort: "calls" | "average";
+                sort: "calls" | "average" | "failure";
                 activity: "all" | "observed" | "unobserved";
             };
         }) => Promise<Treaty.TreatyResponse<{
@@ -8193,7 +8195,7 @@ type FunctionsRoute = {
                 executionTypeId?: string | undefined;
                 environment: "local" | "production" | "staging";
                 range: "1h" | "24h" | "7d" | "30d" | "90d" | "custom";
-                sort: "calls" | "average";
+                sort: "calls" | "average" | "failure";
                 activity: "all" | "observed" | "unobserved";
             };
         }) => Promise<Treaty.TreatyResponse<{

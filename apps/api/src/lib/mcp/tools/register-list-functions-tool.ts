@@ -19,7 +19,7 @@ const inputSchema = z.object({
 	sort: z
 		.enum(FUNCTION_LIST_SORTS)
 		.default('calls')
-		.describe('Order by started calls or average duration, highest first.'),
+		.describe('Order by started calls, average duration, or failure rate, highest first.'),
 	activity: z
 		.enum(FUNCTION_LIST_ACTIVITIES)
 		.default('all')

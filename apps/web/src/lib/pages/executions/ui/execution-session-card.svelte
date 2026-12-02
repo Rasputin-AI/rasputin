@@ -25,7 +25,7 @@
 	);
 </script>
 
-<div class="mb-5 rounded-md border border-pill-info-border bg-pill-info-bg px-3 py-2.5">
+<div class="rounded-md border border-pill-info-border bg-pill-info-bg px-3 py-2.5">
 	<div class="flex items-center justify-between gap-3">
 		<div class="min-w-0">
 			<p class="flex items-center gap-2 text-sm font-medium text-pill-info-fg">

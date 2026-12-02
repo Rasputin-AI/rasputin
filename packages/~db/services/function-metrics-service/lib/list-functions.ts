@@ -30,6 +30,7 @@ const functionReleaseKey = sql<string>`
 const sortColumns = {
 	calls: 'started_calls',
 	average: 'average_duration_ms',
+	failure: 'failure_rate',
 } as const satisfies Record<FunctionListSort, string>;
 
 const observedCursorPredicate = (
@@ -41,9 +42,7 @@ const observedCursorPredicate = (
 		(logical_key, release_key) > (${after.logicalKey}, ${after.release})
 	`;
 	const cursorValue =
-		sort === 'average'
-			? sql`${after.sortValue}::double precision`
-			: sql`${after.sortValue}::numeric`;
+		sort === 'calls' ? sql`${after.sortValue}::numeric` : sql`${after.sortValue}::double precision`;
 
 	return sql<boolean>`
 		(${sortValue} < ${cursorValue}
@@ -86,6 +85,9 @@ const selectObservedFunctionRows = async (
 					sql<number | null>`
 						${eb.fn.sum('metrics.duration_sample_sum_us')} / nullif(${eb.fn.sum('metrics.duration_sample_count')}, 0)::double precision / 1000
 					`.as('average_duration_ms'),
+					sql<number | null>`
+						(100 * ${eb.fn.sum('metrics.failed_calls')} / nullif(${eb.fn.sum('metrics.completed_calls')}, 0))::double precision
+					`.as('failure_rate'),
 					eb.fn.sum<string | null>('metrics.duration_sample_count').as('duration_sample_count'),
 					eb.fn.max<Date | null>('metrics.last_observed_at').as('last_observed_at'),
 				])
@@ -129,25 +131,25 @@ const selectObservedFunctionRows = async (
 		.with(
 			(cte) => cte('observed_page').materialized(),
 			(db) => {
-				let page = db.selectFrom('function_statistics').select((eb) => [
-					'logical_key',
-					'identity_kind',
-					'binding_name',
-					'path',
-					'source_range',
-					'last_observed_at',
-					'average_duration_ms',
-					'release_key',
-					eb.fn<string | null>('nullif', ['release_key', eb.val('')]).as('release'),
-					eb.cast<string | null>('duration_sample_count', 'text').as('duration_sample_count'),
-					eb.cast<string | null>('started_calls', 'text').as('started_calls'),
-					eb.cast<string | null>('completed_calls', 'text').as('completed_calls'),
-					eb.cast<string | null>('failed_calls', 'text').as('failed_calls'),
-					sql<number | null>`
-					(100 * ${eb.ref('failed_calls')} / nullif(${eb.ref('completed_calls')}, 0))::double precision
-				`.as('failure_rate'),
-					sql<string | null>`${sortValue}::text`.as('sort_value'),
-				]);
+				let page = db
+					.selectFrom('function_statistics')
+					.select((eb) => [
+						'logical_key',
+						'identity_kind',
+						'binding_name',
+						'path',
+						'source_range',
+						'last_observed_at',
+						'average_duration_ms',
+						'release_key',
+						eb.fn<string | null>('nullif', ['release_key', eb.val('')]).as('release'),
+						eb.cast<string | null>('duration_sample_count', 'text').as('duration_sample_count'),
+						eb.cast<string | null>('started_calls', 'text').as('started_calls'),
+						eb.cast<string | null>('completed_calls', 'text').as('completed_calls'),
+						eb.cast<string | null>('failed_calls', 'text').as('failed_calls'),
+						'failure_rate',
+						sql<string | null>`${sortValue}::text`.as('sort_value'),
+					]);
 
 				if (q) {
 					const search = `%${q.replaceAll(/[\\%_]/g, '\\$&')}%`;

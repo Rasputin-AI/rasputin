@@ -6,7 +6,7 @@
 		ExecutionTypeDetail,
 	} from '~core/data-types';
 	import { LoadingSpinnerSvg } from '~ui/lib/assets';
-	import { Head } from '~ui/lib/components';
+	import { Head, Wrapper } from '~ui/lib/components';
 	import { fetchExecutionType, formatExecutionTypeTitle } from '../lib';
 	import { createdExecutionTypeSession } from '../lib/created-execution-type-session';
 	import ExecutionTypeLoaded from './execution-type-loaded.svelte';
@@ -101,23 +101,21 @@
 
 <Head title={headTitle} description={headDescription} />
 
-<div class="overflow-y-auto">
-	<div class="mx-auto max-w-6xl px-8 py-12">
-		{#if loading}
-			<div class="flex items-center gap-2 py-10 text-sm text-foreground-light">
-				<LoadingSpinnerSvg />
-				<span>Loading execution…</span>
-			</div>
-		{:else if errorMessage}
-			<p class="py-10 text-center text-sm text-error">{errorMessage}</p>
-		{:else if detail && projectId}
-			<ExecutionTypeLoaded
-				{projectId}
-				{detail}
-				onRefresh={refreshDetail}
-				onSessionSeen={markSessionSeen}
-				onCreated={applyCreatedSession}
-			/>
-		{/if}
-	</div>
-</div>
+<Wrapper flush class="overflow-y-auto">
+	{#if loading}
+		<div class="flex items-center gap-2 px-6 py-10 text-sm text-foreground-light">
+			<LoadingSpinnerSvg />
+			<span>Loading execution…</span>
+		</div>
+	{:else if errorMessage}
+		<p class="px-6 py-10 text-center text-sm text-error">{errorMessage}</p>
+	{:else if detail && projectId}
+		<ExecutionTypeLoaded
+			{projectId}
+			{detail}
+			onRefresh={refreshDetail}
+			onSessionSeen={markSessionSeen}
+			onCreated={applyCreatedSession}
+		/>
+	{/if}
+</Wrapper>

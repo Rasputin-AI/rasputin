@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { ExecutionRecordingListItem } from '~core/data-types';
-	import { InfiniteScroll } from '~ui/lib/components';
+	import { InfiniteScroll, Tooltip } from '~ui/lib/components';
 	import { fetchExecutionRecordings } from '../lib/fetch-execution-recordings';
 	import ExecutionRecordingRow from './execution-recording-row.svelte';
 
@@ -8,46 +8,55 @@
 		projectId: string;
 		executionTypeId: string;
 		listKey: string;
+		retentionDays: number;
 		liveStamp?: number;
 		onOpenRecording: (id: string) => void;
 	}
 
-	let { projectId, executionTypeId, listKey, liveStamp, onOpenRecording }: Props = $props();
+	let { projectId, executionTypeId, listKey, retentionDays, liveStamp, onOpenRecording }: Props =
+		$props();
 
 	const headerCellClass =
-		'sticky top-0 z-10 border-b border-border-default bg-background-default pb-2 font-medium';
+		'sticky top-0 z-10 border-b border-border-default bg-background-alternative py-2 font-medium';
 
 	const loadPage = (cursor: string | undefined) =>
 		fetchExecutionRecordings(projectId, executionTypeId, cursor);
 </script>
 
-<InfiniteScroll
-	class="min-h-0"
-	{loadPage}
-	{listKey}
-	{liveStamp}
-	initialLoadingMessage="Loading recordings…"
->
-	{#snippet children({ items }: { items: ExecutionRecordingListItem[] })}
-		{#if items.length === 0}
-			<p class="text-sm text-foreground-lighter">No recordings yet.</p>
-		{:else}
-			<table class="w-full table-fixed border-separate border-spacing-0">
-				<thead>
-					<tr class="text-left text-xs text-foreground-lighter">
-						<th class="w-28 pl-3 {headerCellClass}">Outcome</th>
-						<th class="px-4 {headerCellClass}">Kind</th>
-						<th class="w-20 px-4 {headerCellClass}">Status</th>
-						<th class="w-24 px-4 {headerCellClass}">Duration</th>
-						<th class="w-24 pr-3 pl-4 text-right {headerCellClass}">When</th>
-					</tr>
-				</thead>
-				<tbody class="[&_tr:not(:first-child)_td]:border-t [&_td]:border-border-default">
-					{#each items as recording (recording.id)}
-						<ExecutionRecordingRow {recording} onclick={() => onOpenRecording(recording.id)} />
-					{/each}
-				</tbody>
-			</table>
-		{/if}
-	{/snippet}
-</InfiniteScroll>
+<section class="space-y-3" aria-label="Recordings">
+	<h2 class="flex items-center gap-1.5 text-base font-medium">
+		Recordings
+		<Tooltip content="Recordings get deleted after {retentionDays} days" />
+	</h2>
+	<div class="overflow-hidden rounded-md border border-border-default">
+		<InfiniteScroll
+			class="no-scrollbar max-h-80 overflow-y-auto [&>:not(table)]:px-4 [&>:not(table)]:py-3"
+			{loadPage}
+			{listKey}
+			{liveStamp}
+			initialLoadingMessage="Loading recordings…"
+		>
+			{#snippet children({ items }: { items: ExecutionRecordingListItem[] })}
+				{#if items.length === 0}
+					<p class="text-sm text-foreground-lighter">No recordings yet.</p>
+				{:else}
+					<table class="w-full table-fixed border-separate border-spacing-0">
+						<thead>
+							<tr class="text-left text-xs text-foreground-lighter">
+								<th scope="col" class="pl-4 pr-6 {headerCellClass}">Recorded at</th>
+								<th scope="col" class="w-44 px-6 {headerCellClass}">Release</th>
+								<th scope="col" class="w-32 px-6 text-right {headerCellClass}">Status</th>
+								<th scope="col" class="w-40 pr-4 pl-6 text-right {headerCellClass}">Duration</th>
+							</tr>
+						</thead>
+						<tbody class="[&_tr:not(:first-child)_td]:border-t [&_td]:border-border-default">
+							{#each items as recording (recording.id)}
+								<ExecutionRecordingRow {recording} onclick={() => onOpenRecording(recording.id)} />
+							{/each}
+						</tbody>
+					</table>
+				{/if}
+			{/snippet}
+		</InfiniteScroll>
+	</div>
+</section>

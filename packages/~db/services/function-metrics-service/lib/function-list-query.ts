@@ -81,7 +81,7 @@ export const resolveFunctionListQuery = (
 
 		if (position !== null) {
 			if (after.sort === 'calls' && !/^\d+$/.test(position)) return null;
-			if (after.sort === 'average' && !Number.isFinite(Number(position))) {
+			if (after.sort !== 'calls' && !Number.isFinite(Number(position))) {
 				return null;
 			}
 		}

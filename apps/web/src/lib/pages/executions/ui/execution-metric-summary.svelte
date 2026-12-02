@@ -2,6 +2,7 @@
 	import type { ExecutionMetricSummary } from '~core/data-types';
 	import { Tooltip } from '~ui/lib/components';
 	import {
+		formatFunctionCount,
 		formatFunctionDuration,
 		formatFunctionFailureRate,
 		formatMeasuredExecutionsTooltip,
@@ -17,18 +18,18 @@
 
 	const cards = $derived([
 		{
-			label: 'Average duration',
+			label: 'Calls',
+			value: formatFunctionCount(summary.started_executions),
+			hint: undefined,
+		},
+		{
+			label: 'Average',
 			value: formatFunctionDuration(summary.average_duration_ms),
 			hint: durationHint,
 		},
 		{
-			label: 'p95 ≈',
+			label: 'p95',
 			value: formatFunctionDuration(summary.p95_duration_ms, summary.p95_overflow),
-			hint: durationHint,
-		},
-		{
-			label: 'p99 ≈',
-			value: formatFunctionDuration(summary.p99_duration_ms, summary.p99_overflow),
 			hint: durationHint,
 		},
 		{
@@ -39,9 +40,11 @@
 	]);
 </script>
 
-<dl class="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+<dl class="grid grid-cols-4 gap-2">
 	{#each cards as card (card.label)}
-		<div>
+		<div
+			class="min-w-0 rounded-md border border-border-default bg-background-surface-100 px-3 py-2.5"
+		>
 			<dt class="text-xs text-foreground-lighter">
 				{#if card.hint}
 					<span class="inline-flex items-center gap-1">
@@ -52,7 +55,7 @@
 					{card.label}
 				{/if}
 			</dt>
-			<dd class="mt-1 text-xl tabular-nums">{card.value}</dd>
+			<dd class="mt-1 text-2xl font-medium tracking-tight tabular-nums">{card.value}</dd>
 		</div>
 	{/each}
 </dl>

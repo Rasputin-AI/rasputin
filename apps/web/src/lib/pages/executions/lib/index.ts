@@ -9,7 +9,6 @@ export { fetchExecutionTypes } from './fetch-execution-types';
 export {
 	formatRecordingDuration,
 	formatRecordingStatus,
-	formatRecordingType,
 	formatSessionRemaining,
 } from './format-execution-recording-row';
 export { formatExecutionTypeTitle } from './format-execution-type-title';

@@ -37,6 +37,7 @@ export type ExecutionRecordingListItem = {
 	request_method: string | null;
 	request_status: number | null;
 	duration_ms: number | null;
+	release: string;
 	created_at: Date;
 };
 

@@ -1,6 +1,6 @@
 export const FUNCTION_LIST_PAGE_SIZE = 50;
 export const FUNCTION_LIST_RANGES = ['1h', '24h', '7d', '30d', '90d', 'custom'] as const;
-export const FUNCTION_LIST_SORTS = ['calls', 'average'] as const;
+export const FUNCTION_LIST_SORTS = ['calls', 'average', 'failure'] as const;
 export const FUNCTION_LIST_ACTIVITIES = ['all', 'observed', 'unobserved'] as const;
 
 export const FUNCTION_TIME_WINDOWS = {
