@@ -5,6 +5,7 @@ import {
 	formatFunctionFailureRate,
 	formatMeasuredExecutionsTooltip,
 } from '../../functions/lib/format-function-metrics';
+import { formatFunctionDeploymentTime } from '../../functions/lib/format-function-window';
 import type { ExecutionHistoryBar } from './build-execution-history';
 
 const compactNumber = new Intl.NumberFormat(undefined, {
@@ -22,6 +23,11 @@ export const executionHistoryTooltipRows = (
 	bar: ExecutionHistoryBar,
 	kind: FunctionHistoryKind,
 ): ExecutionHistoryTooltipRow[] => {
+	const deploys = bar.deployments.map((deployment) => ({
+		label: `Deploy ${deployment.release.slice(0, 7)}`,
+		value: formatFunctionDeploymentTime(deployment.first_seen_at),
+	}));
+
 	if (kind === 'calls') {
 		return [
 			{
@@ -29,6 +35,7 @@ export const executionHistoryTooltipRows = (
 				value: bar.value === null ? '—' : compactNumber.format(bar.value),
 			},
 			{ label: 'Total calls', value: formatFunctionCount(bar.bucket.started_executions) },
+			...deploys,
 		];
 	}
 
@@ -45,6 +52,7 @@ export const executionHistoryTooltipRows = (
 				value: formatFunctionDuration(bar.bucket.p95_duration_ms, bar.bucket.p95_overflow),
 			},
 			...(hint ? [{ label: hint, value: '', span: true }] : []),
+			...deploys,
 		];
 	}
 
@@ -52,5 +60,6 @@ export const executionHistoryTooltipRows = (
 		{ label: 'Failure rate', value: formatFunctionFailureRate(bar.bucket.failure_rate) },
 		{ label: 'Failed calls', value: formatFunctionCount(bar.bucket.failed_executions) },
 		{ label: 'Completed calls', value: formatFunctionCount(bar.bucket.completed_executions) },
+		...deploys,
 	];
 };

@@ -7165,6 +7165,11 @@ type ExecutionTypesRoute = {
                             from: Date;
                             to: Date;
                         })[];
+                        deployments: {
+                            id: string;
+                            release: string;
+                            first_seen_at: Date;
+                        }[];
                         from: Date;
                         to: Date;
                         summary: {
@@ -7397,6 +7402,11 @@ type ExecutionTypesRoute = {
                             from: Date;
                             to: Date;
                         })[];
+                        deployments: {
+                            id: string;
+                            release: string;
+                            first_seen_at: Date;
+                        }[];
                         from: Date;
                         to: Date;
                         summary: {

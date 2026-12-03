@@ -1290,6 +1290,11 @@ export type ExecutionTypeMetrics = Static<typeof ExecutionTypeMetrics>
 export const ExecutionTypeMetrics = t.Object({
 summary: ExecutionMetricSummary,
 history: t.Array(ExecutionMetricHistoryBucket),
+deployments: t.Array(t.Object({
+id: t.String(),
+release: t.String(),
+first_seen_at: t.Date()
+})),
 from: t.Date(),
 to: t.Date(),
 bucket_minutes: t.Number()

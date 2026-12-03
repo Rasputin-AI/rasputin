@@ -28,6 +28,7 @@ export type ExecutionFunctionCallsPerExecution = {
 export type ExecutionTypeMetrics = {
 	summary: ExecutionMetricSummary;
 	history: ExecutionMetricHistoryBucket[];
+	deployments: Array<{ id: string; release: string; first_seen_at: Date }>;
 	from: Date;
 	to: Date;
 	bucket_minutes: number;

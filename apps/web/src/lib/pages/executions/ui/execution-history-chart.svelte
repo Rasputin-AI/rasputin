@@ -3,6 +3,7 @@
 	import type { ExecutionTypeMetrics } from '~core/data-types';
 	import { Tabs } from '~ui/lib/components';
 	import {
+		buildFunctionHistoryDeployments,
 		FUNCTION_HISTORY_KINDS,
 		type FunctionHistoryKind,
 		functionHistoryKindLabel,
@@ -25,6 +26,7 @@
 	let { metrics, kind, onKindChange }: Props = $props();
 
 	const chart = $derived(buildExecutionHistoryChart(metrics, kind));
+	const deployments = $derived(buildFunctionHistoryDeployments(metrics));
 	const title = $derived(functionHistoryKindTitle[kind]);
 
 	const tabs = FUNCTION_HISTORY_KINDS.map((value) => ({
@@ -33,6 +35,7 @@
 	}));
 
 	const chartPadding = { top: 8, bottom: 24, left: 40, right: 12 };
+	const plotInset = chartPadding.left + chartPadding.right;
 
 	const barFill: Record<'missing' | 'zero' | 'value', string> = {
 		missing: 'transparent',
@@ -103,7 +106,7 @@
 					motion="none"
 					fadeDuration={0}
 					classes={{ root: 'z-[210]' }}
-					class="rounded-lg border border-border-default bg-background-default px-3 py-2.5 text-xs text-foreground-default shadow-lg"
+					class="rounded-md border border-border-default bg-background-default px-3 py-2.5 text-xs text-foreground-default shadow-lg"
 				>
 					{#snippet children({ data: bar })}
 						<p class="mb-2 text-foreground-lighter">
@@ -123,6 +126,14 @@
 				</LayerChartTooltip.Root>
 			{/snippet}
 		</BarChart>
+		{#each deployments as marker (marker.id)}
+			<div
+				class="pointer-events-none absolute z-10 w-px bg-pill-info-fg"
+				style:left={`calc(${chartPadding.left}px + (100% - ${plotInset}px) * ${marker.t})`}
+				style:top={`${chartPadding.top}px`}
+				style:bottom={`${chartPadding.bottom}px`}
+			></div>
+		{/each}
 		{#if !chart.hasValues}
 			<p
 				class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-foreground-lighter"

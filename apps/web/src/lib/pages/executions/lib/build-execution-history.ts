@@ -9,6 +9,7 @@ export type ExecutionHistoryBar = {
 	value: number | null;
 	barHeight: number;
 	shade: ExecutionHistoryShade;
+	deployments: Array<{ release: string; first_seen_at: Date }>;
 };
 
 type ExecutionHistoryChartModel = {
@@ -56,6 +57,8 @@ export const buildExecutionHistoryChart = (
 ): ExecutionHistoryChartModel => {
 	const values: ExecutionHistoryBar[] = metrics.history.map((bucket) => {
 		const value = metricValue(bucket, kind);
+		const from = new Date(bucket.from).getTime();
+		const to = new Date(bucket.to).getTime();
 
 		return {
 			date: new Date(bucket.from),
@@ -63,6 +66,10 @@ export const buildExecutionHistoryChart = (
 			value,
 			barHeight: 0,
 			shade: shadeFor(value),
+			deployments: metrics.deployments.filter((deployment) => {
+				const at = new Date(deployment.first_seen_at).getTime();
+				return at >= from && at < to;
+			}),
 		};
 	});
 

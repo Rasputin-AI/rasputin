@@ -1,5 +1,7 @@
+import { TABLES } from '~core/constants';
 import type { ExecutionTypeMetrics, FunctionListRange } from '~core/data-types';
 import { resolveFunctionTimeWindow } from '~core/lib/function-metrics/function-time-window';
+import { db } from '~db';
 import { ExecutionMetrics, ExecutionTypes } from '~db/services';
 
 type GetExecutionTypeMetricsInput = {
@@ -41,9 +43,20 @@ export const getExecutionTypeMetrics = async (
 		to: window.to,
 	};
 
-	const [summary, history] = await Promise.all([
+	const [summary, history, deployments] = await Promise.all([
 		ExecutionMetrics.summary(query),
 		ExecutionMetrics.history(query),
+		db
+			.selectFrom(TABLES.Deploy)
+			.select(['id', 'release', 'first_seen_at'])
+			.where('project_id', '=', input.projectId)
+			.where('organization_id', '=', input.organizationId)
+			.where('environment', '=', typeRow.environment)
+			.where('first_seen_at', '>=', window.from)
+			.where('first_seen_at', '<', window.to)
+			.orderBy('first_seen_at')
+			.orderBy('id')
+			.execute(),
 	]);
 
 	if (!summary || !history) return 'not_found';
@@ -51,6 +64,7 @@ export const getExecutionTypeMetrics = async (
 	return {
 		summary,
 		history,
+		deployments,
 		from: window.from,
 		to: window.to,
 		bucket_minutes: window.bucketMinutes,

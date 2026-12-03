@@ -69,9 +69,11 @@ const shadeFor = (value: number | null): FunctionHistoryShade => {
 	return 'value';
 };
 
-export const buildFunctionHistoryDeployments = (
-	detail: FunctionDetail,
-): FunctionHistoryDeploymentMarker[] => {
+export const buildFunctionHistoryDeployments = (detail: {
+	from: Date;
+	to: Date;
+	deployments: Array<{ id: string; first_seen_at: Date }>;
+}): FunctionHistoryDeploymentMarker[] => {
 	const from = new Date(detail.from).getTime();
 	const to = new Date(detail.to).getTime();
 	const span = to - from;
