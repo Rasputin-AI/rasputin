@@ -5,33 +5,20 @@ import { api } from '~api';
 import { ROUTES } from '~core/constants';
 import env from '~env';
 import type { LayoutServerLoad } from './$types';
+import { resolveDocsRedirect } from './resolve-docs-redirect';
 import { resolveWebLayoutRedirect } from './resolve-web-layout-redirect';
 
-const docsPaths = (value: unknown): string[] => {
-	if (typeof value === 'string') return [value];
-	if (typeof value === 'object' && value !== null) {
-		return Object.values(value).flatMap(docsPaths);
-	}
-
-	return [];
-};
-
 export const load: LayoutServerLoad = async ({ request, url }) => {
-	const docsRoot = ROUTES.web.documentation.root;
-
 	if (url.pathname === '/request-access') {
-		redirect(301, `${ROUTES.web.auth}?mode=sign-up`);
+		redirect(302, `${ROUTES.web.auth}?mode=sign-up`);
 	}
 
-	const knownDocsPaths = docsPaths(ROUTES.web.documentation);
+	const docsRedirect = resolveDocsRedirect(url.pathname);
+	if (docsRedirect) {
+		redirect(302, docsRedirect);
+	}
+
 	const pagePath = publicPagePathname(url.pathname);
-
-	if (
-		(pagePath === docsRoot || pagePath.startsWith(`${docsRoot}/`)) &&
-		!knownDocsPaths.includes(pagePath)
-	) {
-		redirect(302, docsRoot);
-	}
 
 	const { data } = await api.users.me.get({
 		headers: { cookie: request.headers.get('cookie') ?? '' },
