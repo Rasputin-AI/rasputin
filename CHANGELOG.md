@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.5.0](https://github.com/Rasputin-AI/rasputin/compare/rasputin-v1.4.0...rasputin-v1.5.0) (2026-12-03)
+
+
+### Features
+
+* add execution type metrics and sorting ([d2107f6](https://github.com/Rasputin-AI/rasputin/commit/d2107f61d5d1185c62ac28c585a97c7ebc6f5a78))
+* add organization access plugin ([a17b355](https://github.com/Rasputin-AI/rasputin/commit/a17b355873dfd57474c68cff405d273dafd4ddc4))
+* added project plugin to centralize access ([50d585c](https://github.com/Rasputin-AI/rasputin/commit/50d585c8f51ab869187dcc6084b0d622175b1ee0))
+* link landing page to GitHub repository ([33547c8](https://github.com/Rasputin-AI/rasputin/commit/33547c8476a2c490cf54354f53e151cc9cffd86e))
+* redesign execution type details ([ff7bfc3](https://github.com/Rasputin-AI/rasputin/commit/ff7bfc3404e377d0d52ec08cfa1076d2a9dbdf1e))
+* redesign function explorer ([a72c972](https://github.com/Rasputin-AI/rasputin/commit/a72c972b34282f7cced2530f8b5b3368024107b8))
+* show deployments in execution history ([aa87e07](https://github.com/Rasputin-AI/rasputin/commit/aa87e0796632b9995c14db690151605d404b160e))
+
+
+### Code Refactoring
+
+* centralize docs redirect handling ([29f0c29](https://github.com/Rasputin-AI/rasputin/commit/29f0c29dc6f2bb85e653bf036934e13d69eee3d4))
+* move MCP queries into API layer ([808430d](https://github.com/Rasputin-AI/rasputin/commit/808430d76b214bff1208bafc15af00e3da7ec397))
+
 ## 1.4.0 (2026-11-28)
 
 
