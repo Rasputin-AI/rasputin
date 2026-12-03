@@ -35,7 +35,7 @@ export const startOpenCodeServer = async (
 	composioMcpUrl?: string | null,
 ): Promise<{ url: string; composioSessionKey: string | null }> => {
 	const callbackOrigin = getCompletionOrigin();
-	const apiKey = await env.vercel.AI_GATEWAY_API_KEY;
+	const apiKey = env.vercel.AI_GATEWAY_API_KEY;
 	if (!apiKey) throw new Error('AI_GATEWAY_API_KEY is not set');
 	const password = await OpenCodeClient.getServerPassword(machineId);
 	const serverUrl = await Boxd.ensureHttpProxy(machineId, 'opencode', SERVER_PORT);

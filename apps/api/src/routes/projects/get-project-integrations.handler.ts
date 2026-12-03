@@ -4,7 +4,7 @@ import {
 	SlackProjectIntegrationSchema,
 } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import { ProjectIntegrations } from '~db/services';
 
 const reqDTO = t.Object({
@@ -17,16 +17,10 @@ const resDTO = t.Object({
 	slackIntegration: t.Union([SlackProjectIntegrationSchema, t.Null()]),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const getProjectIntegrationsHandler = new Elysia().use(plugin).get(
 	'/:projectId/integrations',
-	async ({ session, res, params, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
-		const { projectId } = params;
-
+	async ({ projectId, res, contextId }) => {
 		const [githubIntegration, discordRow, slackRow] = await Promise.all([
 			ProjectIntegrations.getGithubByProjectId(projectId, contextId),
 			ProjectIntegrations.getDiscordByProjectId(projectId, contextId),

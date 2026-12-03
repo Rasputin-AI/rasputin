@@ -6,7 +6,7 @@ import {
 	FunctionListSort,
 } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import { db } from '~db';
 import { FunctionMetrics } from '~db/services';
 
@@ -23,16 +23,13 @@ const reqDTO = t.Object({
 	executionTypeId: t.Optional(t.String({ minLength: 1, maxLength: 200 })),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const getFunctionsHandler = new Elysia().use(plugin).get(
 	'/:projectId',
-	async ({ session, res, params, query }) => {
-		if (!session.activeOrganizationId) return res.badRequest('No organization selected');
-		const organizationId = session.activeOrganizationId;
-
+	async ({ organizationId, projectId, res, query }) => {
 		const input = FunctionMetrics.resolveListQuery(
 			{
-				projectId: params.projectId,
+				projectId,
 				environment: query.environment,
 				range: query.range,
 				sort: query.sort,

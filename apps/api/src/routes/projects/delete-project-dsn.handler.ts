@@ -1,7 +1,7 @@
 import { Elysia, t } from 'elysia';
 import { invalidateDsnAuthProjections } from '@/lib/dsn-auth-cache';
 import { getExecutionRecordingStringCache } from '@/lib/execution-recording-string-cache';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import { TABLES } from '~core/constants';
 import { db } from '~db';
 
@@ -14,16 +14,10 @@ const resDTO = t.Object({
 	success: t.Boolean(),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const deleteProjectDsnHandler = new Elysia().use(plugin).delete(
 	'/:projectId/dsns/:dsnId',
-	async ({ params, session, res }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
-		const projectId = params.projectId;
-
+	async ({ params, projectId, res }) => {
 		const { count } = await db
 			.selectFrom(TABLES.ProjectDsn)
 			.select((eb) => eb.fn.countAll<number>().as('count'))

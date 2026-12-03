@@ -12,7 +12,7 @@ import env from '~env';
 
 // const server = node({
 // 	dsn: 'https://rdn_uJuiZOaxpzz8yNJTBR7t-p2E2KJX5Yw00TAPvSayGQA@api.rasputinai.dev/adcc5db3-0f3d-4b89-b503-e9ebf1be78a4',
-// 	projectApiKey: (await env.rasputinProjects.RASPUTIN_PROJECT_API_SVELTEKIT_KEY) as string,
+// 	projectApiKey: (env.rasputinProjects.RASPUTIN_PROJECT_API_SVELTEKIT_KEY) as string,
 // 	release: process.env.RASPUTIN_RELEASE!,
 // 	environment: env.ENVIRONMENT === 'prod' ? 'production' : 'local',
 // 	enabled: ['prod'].includes(env.ENVIRONMENT),

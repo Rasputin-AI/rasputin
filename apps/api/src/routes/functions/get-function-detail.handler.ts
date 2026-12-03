@@ -1,6 +1,6 @@
 import { Environment, FunctionDetail, FunctionListRange } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import { resolveFunctionTimeWindow } from '~core/lib/function-metrics/function-time-window';
 import { db } from '~db';
 import { FunctionMetrics } from '~db/services';
@@ -19,13 +19,10 @@ const reqParamsDTO = t.Object({
 	logicalKey: t.String({ pattern: '^[0-9a-f]{64}$' }),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const getFunctionDetailHandler = new Elysia().use(plugin).get(
 	'/:projectId/:logicalKey',
-	async ({ session, res, params, query }) => {
-		if (!session.activeOrganizationId) return res.badRequest('No organization selected');
-		const organizationId = session.activeOrganizationId;
-
+	async ({ organizationId, res, params, query }) => {
 		const now = new Date(Math.floor(Date.now() / 60_000) * 60_000);
 		const window = resolveFunctionTimeWindow(query, now);
 

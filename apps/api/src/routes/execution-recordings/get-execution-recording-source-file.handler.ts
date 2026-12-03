@@ -1,20 +1,16 @@
 import { ErrorGroupSourceFileSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import { loadExecutionRecordingSourceFile } from './lib/load-execution-recording-source-file';
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const getExecutionRecordingSourceFileHandler = new Elysia().use(plugin).get(
 	'/:projectId/:recordingId/sourceFile',
-	async ({ session, res, params, query, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, projectId, res, params, query, contextId }) => {
 		const result = await loadExecutionRecordingSourceFile({
 			recordingId: params.recordingId,
-			projectId: params.projectId,
-			organizationId: session.activeOrganizationId,
+			projectId,
+			organizationId,
 			path: query.path,
 			packageName: query.packageName,
 			contextId,

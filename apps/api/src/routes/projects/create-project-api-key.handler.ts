@@ -1,6 +1,6 @@
 import { ProjectApiKeySummary } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import { TABLES } from '~core/constants';
 import { db } from '~db';
 import env from '~env';
@@ -19,21 +19,17 @@ const resDTO = t.Object({
 	apiKey: ProjectApiKeySummary,
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const createProjectApiKeyHandler = new Elysia().use(plugin).post(
 	'/:projectId/apiKeys',
-	async ({ body, params, session, res }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ body, projectId, res }) => {
 		const trimmedName = body.name.trim();
 		if (!trimmedName) {
 			return res.badRequest('API key name is required');
 		}
 
 		const apiKey = `rp_${generateRandomBase64UrlString(32)}`;
-		const pepper = await env.core.HASH_PEPPER;
+		const pepper = env.core.HASH_PEPPER;
 
 		if (!pepper) {
 			return res.serverError('Hash pepper is not set');
@@ -44,7 +40,7 @@ export const createProjectApiKeyHandler = new Elysia().use(plugin).post(
 		const createdApiKey = await db
 			.insertInto(TABLES.ProjectApiKey)
 			.values({
-				project_id: params.projectId,
+				project_id: projectId,
 				api_key_hash,
 				name: trimmedName,
 			})

@@ -1,6 +1,6 @@
 import { ExecutionTypeMetrics, FunctionListRange } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import { getExecutionTypeMetrics } from './lib/get-execution-type-metrics';
 
 const reqQueryDTO = t.Object({
@@ -14,17 +14,13 @@ const reqParamsDTO = t.Object({
 	executionTypeId: t.String(),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const getExecutionTypeMetricsHandler = new Elysia().use(plugin).get(
 	'/:projectId/:executionTypeId/metrics',
-	async ({ session, res, params, query }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, projectId, res, params, query }) => {
 		const metrics = await getExecutionTypeMetrics({
-			organizationId: session.activeOrganizationId,
-			projectId: params.projectId,
+			organizationId,
+			projectId,
 			executionTypeId: params.executionTypeId,
 			range: query.range,
 			from: query.from,

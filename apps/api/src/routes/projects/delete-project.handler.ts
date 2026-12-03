@@ -1,7 +1,7 @@
 import { Elysia, t } from 'elysia';
 import { invalidateDsnAuthProjections } from '@/lib/dsn-auth-cache';
 import { getExecutionRecordingStringCache } from '@/lib/execution-recording-string-cache';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import { TABLES } from '~core/constants';
 import { db } from '~db';
 import { deleteProjectWithWorkspaces } from './lib/delete-project-with-workspaces';
@@ -14,21 +14,17 @@ const resDTO = t.Object({
 	success: t.Boolean(),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const deleteProjectHandler = new Elysia().use(plugin).delete(
 	'/:projectId',
-	async ({ params, session, res, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ projectId, organizationId, res, contextId }) => {
 		const dsns = await db
 			.selectFrom(TABLES.ProjectDsn)
 			.select('public_key')
-			.where('project_id', '=', params.projectId)
+			.where('project_id', '=', projectId)
 			.execute();
 
-		await deleteProjectWithWorkspaces(params.projectId, session.activeOrganizationId, contextId);
+		await deleteProjectWithWorkspaces(projectId, organizationId, contextId);
 
 		await invalidateDsnAuthProjections(
 			dsns.map((row) => row.public_key),

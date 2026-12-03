@@ -1,6 +1,6 @@
 import { ProjectSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import { TABLES } from '~core/constants';
 import { logger } from '~core/logger';
 import { db } from '~db';
@@ -13,23 +13,16 @@ const resDTO = t.Object({
 	project: ProjectSchema,
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const getProjectHandler = new Elysia().use(plugin).get(
 	'/:projectId',
-	async ({ session, res, params, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
-		const { projectId } = params;
-
+	async ({ projectId, res, contextId }) => {
 		logger.info('Getting project', contextId, { projectId });
 
 		const project = await db
 			.selectFrom(TABLES.Project)
 			.selectAll()
 			.where('id', '=', projectId)
-			.where('organization_id', '=', session.activeOrganizationId)
 			.executeTakeFirst();
 
 		if (!project) return res.notFound('Project not found');

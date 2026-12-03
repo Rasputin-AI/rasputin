@@ -34,7 +34,7 @@ export const deleteSlackConnectionHandler = new Elysia().use(plugin).delete(
 		}
 
 		try {
-			const pepper = await env.core.HASH_PEPPER;
+			const pepper = env.core.HASH_PEPPER;
 			if (!pepper) throw new Error('Hash pepper is not set');
 
 			await Slack.revokeBotToken(decryptSensitiveValue(connection.encrypted_bot_token, pepper));

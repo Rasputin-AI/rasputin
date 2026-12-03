@@ -1,6 +1,6 @@
 import { FunctionSourceLocation } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import { db } from '~db';
 import { resolveFunctionRepositoryPath } from './lib/resolve-function-repository-path';
 
@@ -13,13 +13,10 @@ const reqQueryDTO = t.Object({
 	release: t.String({ pattern: '^[0-9a-f]{7,40}$' }),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const getFunctionSourceHandler = new Elysia().use(plugin).get(
 	'/:projectId/:logicalKey/source',
-	async ({ session, res, params, query, contextId }) => {
-		if (!session.activeOrganizationId) return res.badRequest('No organization selected');
-		const organizationId = session.activeOrganizationId;
-
+	async ({ organizationId, res, params, query, contextId }) => {
 		const resolved = await resolveFunctionRepositoryPath(db, {
 			...params,
 			...query,

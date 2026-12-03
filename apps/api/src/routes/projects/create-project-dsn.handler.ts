@@ -1,6 +1,6 @@
 import { ProjectDsnSummary } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import { TABLES } from '~core/constants';
 import { db } from '~db';
 import { generateRandomBase64UrlString } from '~utils/crypto';
@@ -14,15 +14,10 @@ const resDTO = t.Object({
 	dsn: ProjectDsnSummary,
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const createProjectDsnHandler = new Elysia().use(plugin).post(
 	'/:projectId/dsns',
-	async ({ params, session, res }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
-		const projectId = params.projectId;
+	async ({ projectId, res }) => {
 		const publicKey = `rdn_${generateRandomBase64UrlString(32)}`;
 		const created = await db
 			.insertInto(TABLES.ProjectDsn)

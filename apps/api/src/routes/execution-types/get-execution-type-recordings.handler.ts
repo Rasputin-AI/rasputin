@@ -1,6 +1,6 @@
 import { ExecutionRecordingListPayload } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import { EXECUTION_RECORDING_LIST_PAGE_SIZE } from '~core/constants';
 import { parseRuntimeExecutionKind } from '~core/lib';
 import { db } from '~db';
@@ -10,20 +10,13 @@ import {
 	encodeExecutionRecordingListCursor,
 } from './lib/execution-recording-list-cursor';
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const getExecutionTypeRecordingsHandler = new Elysia().use(plugin).get(
 	'/:projectId/:executionTypeId/recordings',
-	async ({ session, res, params, query }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, projectId, res, params, query }) => {
 		const recordingsCursor = query.cursor ? decodeExecutionRecordingListCursor(query.cursor) : null;
 
 		if (query.cursor && !recordingsCursor) return res.badRequest('Invalid cursor');
-
-		const organizationId = session.activeOrganizationId;
-		const projectId = params.projectId;
 
 		const typeRow = await ExecutionTypes.find({
 			projectId,

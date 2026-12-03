@@ -1,6 +1,6 @@
 import { ProjectApiKeySummary, ProjectDsnSummary } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import { TABLES } from '~core/constants';
 import { db } from '~db';
 import { formatProjectDsn } from './lib/format-project-dsn';
@@ -14,16 +14,10 @@ const resDTO = t.Object({
 	apiKeys: t.Array(ProjectApiKeySummary),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const getProjectSettingsHandler = new Elysia().use(plugin).get(
 	'/:projectId/settings',
-	async ({ params, session, res }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
-		const projectId = params.projectId;
-
+	async ({ projectId, res }) => {
 		const [dsnRows, apiKeys] = await Promise.all([
 			db
 				.selectFrom(TABLES.ProjectDsn)

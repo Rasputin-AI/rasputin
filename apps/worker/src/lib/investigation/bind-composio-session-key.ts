@@ -31,7 +31,7 @@ export const readComposioSessionPlaceholder = async (
 };
 
 const bind = async (mcpHost?: string): Promise<void> => {
-	const key = await env.composio.SESSION_API_KEY;
+	const key = env.composio.SESSION_API_KEY;
 	if (!key) throw new Error('COMPOSIO_SESSION_API_KEY is not set');
 
 	// Investigation machines are org-owned but not created as shared; `all` reaches them.

@@ -1,8 +1,6 @@
 import { SlackProjectIntegrationSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
-import { TABLES } from '~core/constants';
-import { db } from '~db';
+import { projectPlugin, res } from '@/plugins';
 import { ProjectIntegrations, SlackInstallations } from '~db/services';
 
 const paramsDTO = t.Object({
@@ -17,28 +15,12 @@ const resDTO = t.Object({
 	slackIntegration: t.Union([SlackProjectIntegrationSchema, t.Null()]),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const patchProjectSlackHandler = new Elysia().use(plugin).patch(
 	'/:projectId/slack',
-	async ({ body, params, session, res, contextId }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) {
-			return res.badRequest('No organization selected');
-		}
-
-		const project = await db
-			.selectFrom(TABLES.Project)
-			.selectAll()
-			.where('id', '=', params.projectId)
-			.where('organization_id', '=', organizationId)
-			.executeTakeFirst();
-
-		if (!project) {
-			return res.notFound('Project not found');
-		}
-
+	async ({ body, projectId, organizationId, res, contextId }) => {
 		if (!body.channel_id) {
-			await ProjectIntegrations.deleteSlackByProjectId(params.projectId, contextId);
+			await ProjectIntegrations.deleteSlackByProjectId(projectId, contextId);
 
 			return res.ok({ slackIntegration: null });
 		}
@@ -55,7 +37,7 @@ export const patchProjectSlackHandler = new Elysia().use(plugin).patch(
 		}
 
 		const slackIntegration = (await ProjectIntegrations.upsertSlack({
-			projectId: params.projectId,
+			projectId,
 			slackInstallationId: connection.id,
 			config: {
 				channel_id: body.channel_id,

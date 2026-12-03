@@ -1,24 +1,17 @@
 import { ExecutionTypeDetail } from '@schemas';
 import { Elysia, t } from 'elysia';
 import { getExecutionRecordingStringCache } from '@/lib/execution-recording-string-cache';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import { executionRecordingSessionSeenKey } from '~core/constants';
 import { parseRuntimeExecutionKind } from '~core/lib';
 import { db } from '~db';
 import { ExecutionRecordingSessions, ExecutionRecordings, ExecutionTypes } from '~db/services';
 import { parseSessionStatus } from './lib/parse-session-status';
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const getExecutionTypeHandler = new Elysia().use(plugin).get(
 	'/:projectId/:executionTypeId',
-	async ({ session, res, params }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
-		const organizationId = session.activeOrganizationId;
-		const projectId = params.projectId;
-
+	async ({ organizationId, projectId, res, params }) => {
 		const typeRow = await ExecutionTypes.find({
 			projectId,
 			organizationId,

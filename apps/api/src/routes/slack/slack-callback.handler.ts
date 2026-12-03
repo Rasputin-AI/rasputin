@@ -79,7 +79,7 @@ export const slackCallbackHandler = new Elysia().use(plugin).get(
 				return;
 			}
 
-			const pepper = await env.core.HASH_PEPPER;
+			const pepper = env.core.HASH_PEPPER;
 			if (!pepper) throw new Error('Hash pepper is not set');
 
 			const encryptedBotToken = encryptSensitiveValue(access.botToken, pepper);

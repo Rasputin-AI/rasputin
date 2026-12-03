@@ -1,8 +1,6 @@
 import { DiscordProjectIntegrationSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
-import { TABLES } from '~core/constants';
-import { db } from '~db';
+import { projectPlugin, res } from '@/plugins';
 import { DiscordGuildConnections, ProjectIntegrations } from '~db/services';
 
 const paramsDTO = t.Object({
@@ -17,28 +15,12 @@ const resDTO = t.Object({
 	discordIntegration: t.Union([DiscordProjectIntegrationSchema, t.Null()]),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const patchProjectDiscordHandler = new Elysia().use(plugin).patch(
 	'/:projectId/discord',
-	async ({ body, params, session, res, contextId }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) {
-			return res.badRequest('No organization selected');
-		}
-
-		const project = await db
-			.selectFrom(TABLES.Project)
-			.selectAll()
-			.where('id', '=', params.projectId)
-			.where('organization_id', '=', organizationId)
-			.executeTakeFirst();
-
-		if (!project) {
-			return res.notFound('Project not found');
-		}
-
+	async ({ body, projectId, organizationId, res, contextId }) => {
 		if (!body.channel_id) {
-			await ProjectIntegrations.deleteDiscordByProjectId(params.projectId, contextId);
+			await ProjectIntegrations.deleteDiscordByProjectId(projectId, contextId);
 
 			return res.ok({ discordIntegration: null });
 		}
@@ -61,7 +43,7 @@ export const patchProjectDiscordHandler = new Elysia().use(plugin).patch(
 		}
 
 		const discordIntegration = (await ProjectIntegrations.upsertDiscord({
-			projectId: params.projectId,
+			projectId,
 			guildId: connection.id,
 			config: {
 				channel_id: body.channel_id,

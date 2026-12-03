@@ -25,7 +25,7 @@ export const createProjectHandler = new Elysia().use(plugin).post(
 			return res.badRequest('No organization selected');
 		}
 
-		const pepper = await env.core.HASH_PEPPER;
+		const pepper = env.core.HASH_PEPPER;
 		if (!pepper) {
 			return res.serverError('Hash pepper is not set');
 		}

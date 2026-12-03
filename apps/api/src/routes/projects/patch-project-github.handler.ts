@@ -1,8 +1,6 @@
 import { GithubProjectIntegrationSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
-import { TABLES } from '~core/constants';
-import { db } from '~db';
+import { projectPlugin, res } from '@/plugins';
 import { GithubInstallations, ProjectIntegrations } from '~db/services';
 
 const paramsDTO = t.Object({
@@ -18,30 +16,14 @@ const resDTO = t.Object({
 	githubIntegration: t.Union([GithubProjectIntegrationSchema, t.Null()]),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const patchProjectGithubHandler = new Elysia().use(plugin).patch(
 	'/:projectId/github',
-	async ({ body, params, session, res, contextId }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) {
-			return res.badRequest('No organization selected');
-		}
-
-		const project = await db
-			.selectFrom(TABLES.Project)
-			.selectAll()
-			.where('id', '=', params.projectId)
-			.where('organization_id', '=', organizationId)
-			.executeTakeFirst();
-
-		if (!project) {
-			return res.notFound('Project not found');
-		}
-
+	async ({ body, projectId, organizationId, res, contextId }) => {
 		const githubRepoFullName = body.github_repo_full_name;
 
 		if (!githubRepoFullName) {
-			await ProjectIntegrations.deleteGithubByProjectId(params.projectId, contextId);
+			await ProjectIntegrations.deleteGithubByProjectId(projectId, contextId);
 
 			return res.ok({ githubIntegration: null });
 		}
@@ -61,7 +43,7 @@ export const patchProjectGithubHandler = new Elysia().use(plugin).patch(
 		}
 
 		const githubIntegration = await ProjectIntegrations.upsertGithub({
-			projectId: params.projectId,
+			projectId,
 			githubInstallationId: installation.id,
 			config: {
 				repo_full_name: githubRepoFullName,

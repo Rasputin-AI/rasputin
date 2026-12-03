@@ -36,7 +36,7 @@ export const projectApiKeyPlugin: {
 				return { message: 'Missing API key' } as const;
 			}
 
-			const pepper = await env.core.HASH_PEPPER;
+			const pepper = env.core.HASH_PEPPER;
 			if (!pepper) {
 				set.status = 500;
 				return { message: 'Hash pepper is not set' } as const;

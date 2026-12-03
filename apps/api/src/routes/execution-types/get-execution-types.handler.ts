@@ -1,9 +1,9 @@
 import { Environment, ExecutionTypeListPayload, FunctionListSort } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import { EXECUTION_TYPE_LIST_PAGE_SIZE } from '~core/constants';
 import { resolveFunctionTimeWindow } from '~core/lib/function-metrics/function-time-window';
-import { ExecutionMetrics, Projects } from '~db/services';
+import { ExecutionMetrics } from '~db/services';
 import { annotateExecutionTypes } from './lib/annotate-execution-types';
 import {
 	decodeExecutionTypeListCursor,
@@ -12,14 +12,10 @@ import {
 
 const LIST_RANGE = '90d' as const;
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const getExecutionTypesHandler = new Elysia().use(plugin).get(
 	'/:projectId',
-	async ({ session, res, params, query, userId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, projectId, res, query }) => {
 		const sort = query.sort ?? 'calls';
 		const cursor = query.cursor ? decodeExecutionTypeListCursor(query.cursor) : null;
 		if (query.cursor && !cursor) return res.badRequest('Invalid cursor');
@@ -29,17 +25,6 @@ export const getExecutionTypesHandler = new Elysia().use(plugin).get(
 		const now = new Date(Math.floor(Date.now() / 60_000) * 60_000);
 		const window = resolveFunctionTimeWindow({ range: LIST_RANGE }, now);
 		if (!window) return res.badRequest('Invalid time window');
-
-		const project = await Projects.findAccessibleForUser({
-			userId,
-			projectId: params.projectId,
-		});
-		if (!project || project.organizationId !== session.activeOrganizationId) {
-			return res.notFound('Project not found');
-		}
-
-		const organizationId = project.organizationId;
-		const projectId = project.id;
 
 		const rows = await ExecutionMetrics.listTypes({
 			organizationId,

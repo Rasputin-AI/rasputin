@@ -1,26 +1,21 @@
 import { ExecutionRecordingSessionPayload } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import { db } from '~db';
 import { ExecutionRecordingSessions } from '~db/services';
 import { bumpExecutionRecordingPolicy } from '~integrations/server';
 import { parseSessionStatus } from '../execution-types/lib/parse-session-status';
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const postExecutionRecordingSessionCancelHandler = new Elysia().use(plugin).post(
 	'/:projectId/:sessionId/cancel',
-	async ({ session, res, params }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, projectId, res, params }) => {
 		const now = new Date();
-		const organizationId = session.activeOrganizationId;
 
 		const updated = await db.transaction().execute(async (trx) =>
 			ExecutionRecordingSessions.cancel(trx, {
 				sessionId: params.sessionId,
-				projectId: params.projectId,
+				projectId,
 				organizationId,
 				now,
 			}),
@@ -28,7 +23,7 @@ export const postExecutionRecordingSessionCancelHandler = new Elysia().use(plugi
 
 		if (!updated) return res.notFound('Session not found');
 		if (updated.status === 'cancelled') {
-			await bumpExecutionRecordingPolicy(params.projectId, updated.environment);
+			await bumpExecutionRecordingPolicy(projectId, updated.environment);
 		}
 
 		return res.ok({

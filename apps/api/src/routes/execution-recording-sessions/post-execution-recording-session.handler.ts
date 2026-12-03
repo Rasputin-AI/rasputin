@@ -5,7 +5,7 @@ import {
 	ExecutionRecorderSessionOverrides,
 } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import {
 	DEFAULT_EXECUTION_RECORDING_COUNT,
 	DEFAULT_EXECUTION_RECORDING_DURATION_MS,
@@ -39,15 +39,10 @@ const reqDTO = t.Object({
 	overrides: t.Optional(ExecutionRecorderSessionOverrides),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const postExecutionRecordingSessionHandler = new Elysia().use(plugin).post(
 	'/:projectId',
-	async ({ session, userId, res, params, body }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, projectId, userId, res, body }) => {
 		const environment = body.environment;
 		const parsed = parseExecutionKey(body.execution_key.trim());
 		if (!parsed || !isRecordableExecutionKind(parsed.kind)) {
@@ -88,7 +83,7 @@ export const postExecutionRecordingSessionHandler = new Elysia().use(plugin).pos
 		try {
 			const created = await db.transaction().execute(async (trx) => {
 				const typeId = await ExecutionTypes.ensure(trx, {
-					projectId: params.projectId,
+					projectId,
 					organizationId,
 					environment,
 					executionKey,
@@ -97,7 +92,7 @@ export const postExecutionRecordingSessionHandler = new Elysia().use(plugin).pos
 
 				const inserted = await ExecutionRecordingSessions.insert(trx, {
 					sessionId,
-					projectId: params.projectId,
+					projectId,
 					organizationId,
 					environment,
 					executionKey,
@@ -126,7 +121,7 @@ export const postExecutionRecordingSessionHandler = new Elysia().use(plugin).pos
 			throw error;
 		}
 
-		await bumpExecutionRecordingPolicy(params.projectId, environment);
+		await bumpExecutionRecordingPolicy(projectId, environment);
 		await enqueueExpireExecutionRecordingSession(sessionId, expiresAt.getTime() - Date.now());
 
 		return res.ok({

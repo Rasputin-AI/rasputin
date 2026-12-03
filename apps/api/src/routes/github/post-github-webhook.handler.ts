@@ -30,7 +30,7 @@ export const postGithubWebhookHandler = new Elysia().post('/webhook', async ({ r
 	const rawBody = await request.text();
 	const signature = request.headers.get('X-Hub-Signature-256');
 	const event = request.headers.get('X-GitHub-Event');
-	const secret = await env.github.GITHUB_WEBHOOK_SECRET;
+	const secret = env.github.GITHUB_WEBHOOK_SECRET;
 	if (!secret || !Github.verifyWebhookSignature(rawBody, signature, secret)) {
 		set.status = 401;
 		return 'invalid request signature';

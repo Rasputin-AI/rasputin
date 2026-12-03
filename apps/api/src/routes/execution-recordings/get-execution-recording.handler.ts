@@ -1,22 +1,18 @@
 import { ExecutionRecordingReplay } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import { db } from '~db';
 import { runtimeExecutionStateSchema } from '~db/schemas';
 import { ExecutionRecordings } from '~db/services';
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const getExecutionRecordingHandler = new Elysia().use(plugin).get(
 	'/:projectId/:recordingId',
-	async ({ session, res, params }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, projectId, res, params }) => {
 		const row = await ExecutionRecordings.findForReplay(db, {
 			recordingId: params.recordingId,
-			projectId: params.projectId,
-			organizationId: session.activeOrganizationId,
+			projectId,
+			organizationId,
 		});
 		if (!row) return res.notFound('Recording not found');
 

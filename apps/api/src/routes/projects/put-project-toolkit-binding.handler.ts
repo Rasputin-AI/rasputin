@@ -1,6 +1,6 @@
 import { ProjectToolkitBindingSummary } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { projectPlugin, res } from '@/plugins';
 import { OrganizationToolkitConnections, ProjectToolkitBindings } from '~db/services';
 
 const reqDTO = t.Object({
@@ -12,15 +12,10 @@ const resDTO = t.Object({
 	binding: ProjectToolkitBindingSummary,
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = projectPlugin;
 export const putProjectToolkitBindingHandler = new Elysia().use(plugin).put(
 	'/:projectId/toolkitBindings/:connectionId',
-	async ({ session, res, params, contextId }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, projectId, res, params, contextId }) => {
 		const connection = await OrganizationToolkitConnections.getById(
 			params.connectionId,
 			organizationId,
@@ -32,7 +27,7 @@ export const putProjectToolkitBindingHandler = new Elysia().use(plugin).put(
 		}
 
 		const binding = await ProjectToolkitBindings.bind({
-			projectId: params.projectId,
+			projectId,
 			connectionId: connection.id,
 			contextId,
 		});
