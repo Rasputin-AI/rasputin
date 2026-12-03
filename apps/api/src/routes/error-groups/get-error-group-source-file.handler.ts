@@ -1,6 +1,6 @@
 import { ErrorGroupSourceFileSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { logger } from '~core/logger';
 import { loadErrorGroupSourceFile } from './lib';
 
@@ -16,14 +16,10 @@ const queryDTO = t.Object({
 
 const resDTO = ErrorGroupSourceFileSchema;
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getErrorGroupSourceFileHandler = new Elysia().use(plugin).get(
 	'/:errorGroupId/sourceFile',
-	async ({ session, res, params, query, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, params, query, contextId }) => {
 		const { errorGroupId } = params;
 
 		logger.info('Fetching error group source file', contextId, {
@@ -35,7 +31,7 @@ export const getErrorGroupSourceFileHandler = new Elysia().use(plugin).get(
 
 		const result = await loadErrorGroupSourceFile({
 			errorGroupId,
-			organizationId: session.activeOrganizationId,
+			organizationId,
 			occurrenceId: query.occurrenceId,
 			path: query.path,
 			packageName: query.packageName,

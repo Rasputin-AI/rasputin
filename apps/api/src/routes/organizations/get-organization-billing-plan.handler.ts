@@ -1,19 +1,13 @@
 import { OrganizationBillingPlanSchema } from '@schemas';
 import { Elysia } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { OrganizationUsage } from '~db/services';
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getOrganizationBillingPlanHandler = new Elysia().use(plugin).get(
 	'/billingPlan',
-	async ({ session, res }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
-		const billingPlan = await OrganizationUsage.getOrganizationBillingPlan(
-			session.activeOrganizationId,
-		);
+	async ({ organizationId, res }) => {
+		const billingPlan = await OrganizationUsage.getOrganizationBillingPlan(organizationId);
 
 		if (!billingPlan) {
 			return res.notFound('Organization not found.');

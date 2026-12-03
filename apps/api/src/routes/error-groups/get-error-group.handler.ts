@@ -1,6 +1,6 @@
 import { Environment, ErrorGroupDetailSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { logger } from '~core/logger';
 import { buildErrorGroupDetail } from './lib';
 
@@ -14,21 +14,17 @@ const queryDTO = t.Object({
 
 const resDTO = ErrorGroupDetailSchema;
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getErrorGroupHandler = new Elysia().use(plugin).get(
 	'/:errorGroupId',
-	async ({ session, res, params, query, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, params, query, contextId }) => {
 		const { errorGroupId } = params;
 
 		logger.info('Fetching error group', contextId, { errorGroupId });
 
 		const detail = await buildErrorGroupDetail(
 			errorGroupId,
-			session.activeOrganizationId,
+			organizationId,
 			query.environment,
 			contextId,
 		);

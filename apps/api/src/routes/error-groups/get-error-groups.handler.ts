@@ -1,6 +1,6 @@
 import { Environment, ErrorGroupListItemSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { TABLES } from '~core/constants';
 import { db } from '~db';
 import {
@@ -21,14 +21,10 @@ const resDTO = t.Object({
 	next_cursor: t.Union([t.String(), t.Null()]),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getErrorGroupsHandler = new Elysia().use(plugin).get(
 	'/',
-	async ({ session, res, query }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, query }) => {
 		const cursor = query.cursor ? decodeErrorGroupListCursor(query.cursor) : null;
 		if (query.cursor && !cursor) {
 			return res.badRequest('Invalid cursor');
@@ -53,7 +49,7 @@ export const getErrorGroupsHandler = new Elysia().use(plugin).get(
 				'error_groups.pending_resolution_type',
 				'error_groups.created_at',
 			])
-			.where('error_groups.organization_id', '=', session.activeOrganizationId)
+			.where('error_groups.organization_id', '=', organizationId)
 			.where('error_groups.resolution_state', '=', 'open')
 			.where('error_groups.classification', '=', 'valid')
 			.where('error_groups.triaged_at', 'is not', null)

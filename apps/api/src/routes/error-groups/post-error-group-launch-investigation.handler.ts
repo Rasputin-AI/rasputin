@@ -1,6 +1,6 @@
 import { Elysia, t } from 'elysia';
 import { runLaunchInvestigation } from '@/lib/investigation-actions';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { TABLES } from '~core/constants';
 import { logger } from '~core/logger';
 import { db } from '~db';
@@ -13,21 +13,17 @@ const resDTO = t.Object({
 	success: t.Boolean(),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const postErrorGroupLaunchInvestigationHandler = new Elysia().use(plugin).post(
 	'/:errorGroupId/launchInvestigation',
-	async ({ session, res, params, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, params, contextId }) => {
 		const { errorGroupId } = params;
 
 		const group = await db
 			.selectFrom(TABLES.ErrorGroup)
 			.select('id')
 			.where('id', '=', errorGroupId)
-			.where('organization_id', '=', session.activeOrganizationId)
+			.where('organization_id', '=', organizationId)
 			.executeTakeFirst();
 
 		if (!group) {

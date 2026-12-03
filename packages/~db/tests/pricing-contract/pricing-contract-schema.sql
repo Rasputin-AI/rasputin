@@ -46,7 +46,8 @@ CREATE TABLE member (
 	"organizationId" text NOT NULL REFERENCES organization(id) ON DELETE CASCADE,
 	"userId" text NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
 	role text NOT NULL,
-	"createdAt" timestamptz NOT NULL DEFAULT now()
+	"createdAt" timestamptz NOT NULL DEFAULT now(),
+	UNIQUE ("userId", "organizationId")
 );
 
 CREATE TABLE subscription (

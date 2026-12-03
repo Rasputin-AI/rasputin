@@ -1,7 +1,7 @@
 import { InvestigationActionResultSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
 import { runManualResolveErrorGroup } from '@/lib/investigation-actions';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { TABLES } from '~core/constants';
 import { logger } from '~core/logger';
 import { db } from '~db';
@@ -12,21 +12,17 @@ const reqDTO = t.Object({
 
 const resDTO = InvestigationActionResultSchema;
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const postErrorGroupManualResolveHandler = new Elysia().use(plugin).post(
 	'/:errorGroupId/manualResolve',
-	async ({ session, res, params, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, params, contextId }) => {
 		const { errorGroupId } = params;
 
 		const group = await db
 			.selectFrom(TABLES.ErrorGroup)
 			.select('id')
 			.where('id', '=', errorGroupId)
-			.where('organization_id', '=', session.activeOrganizationId)
+			.where('organization_id', '=', organizationId)
 			.executeTakeFirst();
 
 		if (!group) {

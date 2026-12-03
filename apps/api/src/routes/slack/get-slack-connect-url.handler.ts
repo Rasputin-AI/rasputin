@@ -1,5 +1,5 @@
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { API_ORIGIN } from '~core/origin';
 import env from '~env';
 import { Slack } from '~integrations/server';
@@ -12,15 +12,10 @@ const resDTO = t.Object({
 	url: t.String(),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getSlackConnectUrlHandler = new Elysia().use(plugin).get(
 	'/connectUrl',
-	async ({ session, userId, query, res }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, userId, query, res }) => {
 		if (!env.features.slack) {
 			return res.badRequest('Slack is not configured');
 		}

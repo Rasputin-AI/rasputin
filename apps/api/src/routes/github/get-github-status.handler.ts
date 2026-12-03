@@ -1,6 +1,6 @@
 import { GithubAccountType } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { logger } from '~core/logger';
 import { GithubInstallations } from '~db/services';
 import { Github } from '~integrations/server';
@@ -17,15 +17,10 @@ const resDTO = t.Object({
 	installations: t.Array(GithubInstallationSummary),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getGithubStatusHandler = new Elysia().use(plugin).get(
 	'/status',
-	async ({ session, res, contextId }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, contextId }) => {
 		const rows = await GithubInstallations.listByOrganizationId(organizationId, contextId);
 		const installations = [];
 

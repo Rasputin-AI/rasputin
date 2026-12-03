@@ -1,6 +1,6 @@
 import { ProjectSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { TABLES } from '~core/constants';
 import { db } from '~db';
 
@@ -15,19 +15,15 @@ const ProjectSummarySchema = t.Object({
 
 const resDTO = t.Array(t.Union([ProjectSchema, ProjectSummarySchema]));
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getProjectsHandler = new Elysia().use(plugin).get(
 	'/',
-	async ({ session, res, query }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, query }) => {
 		if (query.summary) {
 			const projects = await db
 				.selectFrom(TABLES.Project)
 				.select(['id', 'name'])
-				.where('organization_id', '=', session.activeOrganizationId)
+				.where('organization_id', '=', organizationId)
 				.orderBy('name', 'asc')
 				.execute();
 
@@ -37,7 +33,7 @@ export const getProjectsHandler = new Elysia().use(plugin).get(
 		const projects = await db
 			.selectFrom(TABLES.Project)
 			.selectAll()
-			.where('organization_id', '=', session.activeOrganizationId)
+			.where('organization_id', '=', organizationId)
 			.execute();
 
 		return res.ok(projects);

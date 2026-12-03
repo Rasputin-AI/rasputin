@@ -7111,8 +7111,6 @@ type ExecutionTypesRoute = {
                     jsonrpc?: undefined;
                     error?: undefined;
                     id?: undefined;
-                } | {
-                    message: string;
                 };
                 422: {
                     type: "validation";
@@ -7696,8 +7694,6 @@ type ExecutionTypesRoute = {
                     jsonrpc?: undefined;
                     error?: undefined;
                     id?: undefined;
-                } | {
-                    message: string;
                 };
                 422: {
                     type: "validation";

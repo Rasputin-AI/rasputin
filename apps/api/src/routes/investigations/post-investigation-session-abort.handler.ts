@@ -1,5 +1,5 @@
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { logger } from '~core/logger';
 import { Conversations } from '~db/services';
 import { OpenCodeClient } from '~integrations/server';
@@ -13,20 +13,16 @@ const resDTO = t.Object({
 	stopped: t.Literal(true),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const postInvestigationSessionAbortHandler = new Elysia().use(plugin).post(
 	'/:investigationId/session/abort',
-	async ({ session, res, params, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, params, contextId }) => {
 		const { investigationId } = params;
 
 		try {
 			const result = await loadInvestigationWorkspace({
 				investigationId,
-				organizationId: session.activeOrganizationId,
+				organizationId,
 			});
 
 			if (result.status === 'not_found') {

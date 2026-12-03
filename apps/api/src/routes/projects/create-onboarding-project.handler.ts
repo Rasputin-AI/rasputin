@@ -1,6 +1,6 @@
 import { ProjectSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { TABLES } from '~core/constants';
 import { db } from '~db';
 import env from '~env';
@@ -22,13 +22,10 @@ const resDTO = t.Object({
 	dsn: t.String(),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const createOnboardingProjectHandler = new Elysia().use(plugin).post(
 	'/onboarding',
-	async ({ body, session, user, res, contextId }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) return res.badRequest('No organization selected');
-
+	async ({ body, organizationId, user, res, contextId }) => {
 		const name = body.name.trim();
 		if (!name) return res.badRequest('Project name is required');
 

@@ -1,5 +1,5 @@
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { Github } from '~integrations/server';
 
 const reqDTO = t.Object({
@@ -10,15 +10,10 @@ const resDTO = t.Object({
 	url: t.String(),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getGithubInstallUrlHandler = new Elysia().use(plugin).get(
 	'/installUrl',
-	async ({ session, userId, query, res }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, userId, query, res }) => {
 		const state = Github.createGithubConnectState({
 			organizationId,
 			userId,

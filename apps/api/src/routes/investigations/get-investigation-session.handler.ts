@@ -1,6 +1,6 @@
 import { InvestigationSessionSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { loadInvestigationSession } from './lib/load-investigation-session';
 import { loadInvestigationWorkspace } from './lib/load-investigation-workspace';
 
@@ -14,19 +14,15 @@ const reqDTO = t.Object({
 
 const resDTO = InvestigationSessionSchema;
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getInvestigationSessionHandler = new Elysia().use(plugin).get(
 	'/:investigationId/session',
-	async ({ session, res, params, query }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, params, query }) => {
 		const { investigationId } = params;
 
 		const result = await loadInvestigationWorkspace({
 			investigationId,
-			organizationId: session.activeOrganizationId,
+			organizationId,
 		});
 
 		if (result.status === 'not_found') {

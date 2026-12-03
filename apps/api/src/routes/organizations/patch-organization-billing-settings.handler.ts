@@ -1,5 +1,5 @@
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { OrganizationUsage } from '~db/services';
 
 const reqDTO = t.Object({
@@ -10,19 +10,11 @@ const resDTO = t.Object({
 	spendLimitUsd: t.Union([t.Number(), t.Null()]),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const patchOrganizationBillingSettingsHandler = new Elysia().use(plugin).patch(
 	'/billingSettings',
-	async ({ session, userId, body, res, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
-		const usage = await OrganizationUsage.getOrganizationUsage(
-			session.activeOrganizationId,
-			userId,
-			contextId,
-		);
+	async ({ organizationId, userId, body, res, contextId }) => {
+		const usage = await OrganizationUsage.getOrganizationUsage(organizationId, userId, contextId);
 
 		if (!usage) {
 			return res.notFound('Organization not found.');
@@ -33,7 +25,7 @@ export const patchOrganizationBillingSettingsHandler = new Elysia().use(plugin).
 		}
 
 		const result = await OrganizationUsage.setMetricsStorageSpendLimit(
-			session.activeOrganizationId,
+			organizationId,
 			body.spendLimitUsd,
 		);
 

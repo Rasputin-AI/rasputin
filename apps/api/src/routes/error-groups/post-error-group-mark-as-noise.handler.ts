@@ -1,21 +1,13 @@
 import { InvestigationActionResultSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { ErrorGroups } from '~db/services';
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const postErrorGroupMarkAsNoiseHandler = new Elysia().use(plugin).post(
 	'/:errorGroupId/markAsNoise',
-	async ({ session, res, params, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
-		const result = await ErrorGroups.markAsNoise(
-			params.errorGroupId,
-			session.activeOrganizationId,
-			contextId,
-		);
+	async ({ organizationId, res, params, contextId }) => {
+		const result = await ErrorGroups.markAsNoise(params.errorGroupId, organizationId, contextId);
 
 		if (result.status === 'not_found') return res.notFound('Error not found.');
 

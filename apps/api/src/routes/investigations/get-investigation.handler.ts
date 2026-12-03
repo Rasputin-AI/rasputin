@@ -1,6 +1,6 @@
 import { InvestigationDetailSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { TABLES } from '~core/constants';
 import { logger } from '~core/logger';
 import { db } from '~db';
@@ -12,14 +12,10 @@ const reqDTO = t.Object({
 
 const resDTO = InvestigationDetailSchema;
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getInvestigationHandler = new Elysia().use(plugin).get(
 	'/:investigationId',
-	async ({ session, res, params, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, params, contextId }) => {
 		const { investigationId } = params;
 
 		logger.info('Fetching investigation', contextId, { investigationId });
@@ -40,7 +36,7 @@ export const getInvestigationHandler = new Elysia().use(plugin).get(
 				'error_groups.resolution_state',
 			])
 			.where('investigations.id', '=', investigationId)
-			.where('investigations.organization_id', '=', session.activeOrganizationId)
+			.where('investigations.organization_id', '=', organizationId)
 			.executeTakeFirstOrThrow();
 
 		const detail = await buildInvestigationDetail(investigation, contextId);

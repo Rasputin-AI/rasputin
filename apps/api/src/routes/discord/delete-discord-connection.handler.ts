@@ -1,5 +1,5 @@
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { logger } from '~core/logger';
 import { DiscordGuildConnections } from '~db/services';
 import { Discord } from '~integrations/server';
@@ -12,15 +12,10 @@ const resDTO = t.Object({
 	success: t.Boolean(),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const deleteDiscordConnectionHandler = new Elysia().use(plugin).delete(
 	'/connections/:connectionId',
-	async ({ params, session, res, contextId }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ params, organizationId, res, contextId }) => {
 		const connection = await DiscordGuildConnections.getById(
 			params.connectionId,
 			organizationId,

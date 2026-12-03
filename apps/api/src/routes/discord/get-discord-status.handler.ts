@@ -1,6 +1,6 @@
 import { DiscordGuildConnectionSummary } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { logger } from '~core/logger';
 import { DiscordGuildConnections } from '~db/services';
 import { Discord } from '~integrations/server';
@@ -10,15 +10,10 @@ const resDTO = t.Object({
 	connections: t.Array(DiscordGuildConnectionSummary),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getDiscordStatusHandler = new Elysia().use(plugin).get(
 	'/status',
-	async ({ session, res, contextId }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, contextId }) => {
 		const rows = await DiscordGuildConnections.listByOrganizationId(organizationId, contextId);
 		const connections = [];
 

@@ -1,5 +1,5 @@
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { AI_WORK_BLOCK_MESSAGE } from '~core/constants';
 import { logger } from '~core/logger';
 import { Conversations, OrganizationUsage } from '~db/services';
@@ -18,20 +18,16 @@ const resDTO = t.Object({
 	accepted: t.Literal(true),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const postInvestigationSessionMessageHandler = new Elysia().use(plugin).post(
 	'/:investigationId/session/messages',
-	async ({ session, userId, res, params, body, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, userId, res, params, body, contextId }) => {
 		const { investigationId } = params;
 
 		try {
 			const result = await loadInvestigationWorkspace({
 				investigationId,
-				organizationId: session.activeOrganizationId,
+				organizationId,
 			});
 
 			if (result.status === 'not_found') {
@@ -68,10 +64,7 @@ export const postInvestigationSessionMessageHandler = new Elysia().use(plugin).p
 			const { conversationId, machineId } = result.workspace;
 			if (!machineId) return res.conflict('This investigation workspace is closed.');
 
-			const gate = await OrganizationUsage.assertCanStartAiWork(
-				session.activeOrganizationId,
-				contextId,
-			);
+			const gate = await OrganizationUsage.assertCanStartAiWork(organizationId, contextId);
 
 			if (!gate.ok) {
 				return res.paymentRequired({

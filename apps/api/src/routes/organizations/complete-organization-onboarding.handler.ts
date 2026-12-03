@@ -1,5 +1,5 @@
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { TABLES } from '~core/constants';
 import { db } from '~db';
 
@@ -7,13 +7,10 @@ const resDTO = t.Object({
 	completed: t.Boolean(),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const completeOrganizationOnboardingHandler = new Elysia().use(plugin).post(
 	'/completeOnboarding',
-	async ({ session, res }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) return res.badRequest('No organization selected');
-
+	async ({ organizationId, res }) => {
 		await db
 			.updateTable(TABLES.Organization)
 			.set({ onboarding_completed_at: new Date() })

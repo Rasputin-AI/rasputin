@@ -1,6 +1,6 @@
 import { ToolkitCatalogItem } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import env from '~env';
 import { Composio } from '~integrations/server';
 
@@ -14,14 +14,10 @@ const resDTO = t.Object({
 	next_cursor: t.Union([t.String(), t.Null()]),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getToolkitCatalogHandler = new Elysia().use(plugin).get(
 	'/catalog',
-	async ({ session, query, res }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ query, res }) => {
 		if (!env.features.composio) {
 			return res.ok({ items: [], next_cursor: null });
 		}

@@ -1,19 +1,14 @@
 import { OrgIntegrationsSummary } from '@schemas';
 import { Elysia } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { DiscordGuildConnections, GithubInstallations, SlackInstallations } from '~db/services';
 
 const resDTO = OrgIntegrationsSummary;
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const integrationsSummaryHandler = new Elysia().use(plugin).get(
 	'/integrationsSummary',
-	async ({ session, res, contextId }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, contextId }) => {
 		const [githubInstallations, discordConnections, slackInstallations] = await Promise.all([
 			GithubInstallations.listByOrganizationId(organizationId, contextId),
 			DiscordGuildConnections.listByOrganizationId(organizationId, contextId),

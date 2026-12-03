@@ -1,6 +1,6 @@
 import { Elysia, t } from 'elysia';
 import { buildWebUrl } from '@/lib';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { ROUTES, TABLES, USAGE_TOPUP, USAGE_TOPUP_METADATA_TYPE } from '~core/constants';
 import { chargeCentsFromCreditUsd } from '~core/lib';
 import { db } from '~db';
@@ -16,14 +16,10 @@ const resDTO = t.Object({
 	url: t.String(),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const postOrganizationUsageTopupHandler = new Elysia().use(plugin).post(
 	'/usage/topup',
-	async ({ session, userId, body, res, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, userId, body, res, contextId }) => {
 		if (!env.features.stripe || !stripeClient) {
 			return res.badRequest('Billing is not configured');
 		}
@@ -33,11 +29,7 @@ export const postOrganizationUsageTopupHandler = new Elysia().use(plugin).post(
 			return res.badRequest(`Minimum is $${USAGE_TOPUP.minCreditUsd}.`);
 		}
 
-		const usage = await OrganizationUsage.getOrganizationUsage(
-			session.activeOrganizationId,
-			userId,
-			contextId,
-		);
+		const usage = await OrganizationUsage.getOrganizationUsage(organizationId, userId, contextId);
 
 		if (!usage) {
 			return res.notFound('Organization not found.');
@@ -58,7 +50,7 @@ export const postOrganizationUsageTopupHandler = new Elysia().use(plugin).post(
 		const organization = await db
 			.selectFrom(TABLES.Organization)
 			.select('stripeCustomerId')
-			.where('id', '=', session.activeOrganizationId)
+			.where('id', '=', organizationId)
 			.executeTakeFirst();
 
 		if (!organization?.stripeCustomerId) {
@@ -68,7 +60,7 @@ export const postOrganizationUsageTopupHandler = new Elysia().use(plugin).post(
 		const creditCents = Math.round(creditUsd * 100);
 		const feeCents = chargeCentsFromCreditUsd(creditUsd) - creditCents;
 
-		const usageUrl = buildWebUrl(ROUTES.web.dashboard.orgUsage(session.activeOrganizationId));
+		const usageUrl = buildWebUrl(ROUTES.web.dashboard.orgUsage(organizationId));
 		const checkout = await stripeClient.checkout.sessions.create({
 			mode: 'payment',
 			customer: organization.stripeCustomerId,
@@ -101,10 +93,10 @@ export const postOrganizationUsageTopupHandler = new Elysia().use(plugin).post(
 			],
 			metadata: {
 				type: USAGE_TOPUP_METADATA_TYPE,
-				organizationId: session.activeOrganizationId,
+				organizationId,
 				creditUsd: String(creditUsd),
 			},
-			client_reference_id: session.activeOrganizationId,
+			client_reference_id: organizationId,
 		});
 
 		if (!checkout.url) {

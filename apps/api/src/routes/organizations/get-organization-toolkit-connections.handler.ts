@@ -1,6 +1,6 @@
 import { OrganizationToolkitConnectionSummary } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { OrganizationToolkitConnections } from '~db/services';
 import env from '~env';
 import { Composio } from '~integrations/server';
@@ -9,15 +9,10 @@ const resDTO = t.Object({
 	connections: t.Array(OrganizationToolkitConnectionSummary),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getOrganizationToolkitConnectionsHandler = new Elysia().use(plugin).get(
 	'/toolkitConnections',
-	async ({ session, res, contextId }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, contextId }) => {
 		const rows = await OrganizationToolkitConnections.listByOrganizationId(
 			organizationId,
 			contextId,

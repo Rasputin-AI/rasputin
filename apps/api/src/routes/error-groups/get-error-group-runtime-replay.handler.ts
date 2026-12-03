@@ -1,6 +1,6 @@
 import { ErrorGroupRuntimeReplaySchema } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { logger } from '~core/logger';
 import { loadErrorGroupRuntimeReplay } from './lib';
 
@@ -14,14 +14,10 @@ const queryDTO = t.Object({
 
 const resDTO = ErrorGroupRuntimeReplaySchema;
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getErrorGroupRuntimeReplayHandler = new Elysia().use(plugin).get(
 	'/:errorGroupId/runtimeReplay',
-	async ({ session, res, params, query, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, params, query, contextId }) => {
 		const { errorGroupId } = params;
 		const occurrenceId = query.occurrenceId;
 
@@ -32,7 +28,7 @@ export const getErrorGroupRuntimeReplayHandler = new Elysia().use(plugin).get(
 
 		const result = await loadErrorGroupRuntimeReplay({
 			errorGroupId,
-			organizationId: session.activeOrganizationId,
+			organizationId,
 			occurrenceId,
 		});
 

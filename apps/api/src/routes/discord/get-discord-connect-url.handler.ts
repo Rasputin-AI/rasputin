@@ -1,5 +1,5 @@
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { API_ORIGIN } from '~core/origin';
 import env from '~env';
 import { Discord } from '~integrations/server';
@@ -12,15 +12,10 @@ const resDTO = t.Object({
 	url: t.String(),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getDiscordConnectUrlHandler = new Elysia().use(plugin).get(
 	'/connectUrl',
-	async ({ session, userId, query, res }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, userId, query, res }) => {
 		if (!env.features.discord) {
 			return res.badRequest('Discord is not configured');
 		}

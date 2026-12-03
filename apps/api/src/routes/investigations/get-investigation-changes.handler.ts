@@ -1,6 +1,6 @@
 import { InvestigationChangesSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { logger } from '~core/logger';
 import { loadInvestigationChanges } from './lib/load-investigation-changes';
 
@@ -14,20 +14,16 @@ const reqDTO = t.Object({
 
 const resDTO = InvestigationChangesSchema;
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getInvestigationChangesHandler = new Elysia().use(plugin).get(
 	'/:investigationId/changes',
-	async ({ session, res, params, query, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, params, query, contextId }) => {
 		const { investigationId } = params;
 
 		try {
 			const changes = await loadInvestigationChanges({
 				investigationId,
-				organizationId: session.activeOrganizationId,
+				organizationId,
 				revisionId: query.revisionId,
 			});
 

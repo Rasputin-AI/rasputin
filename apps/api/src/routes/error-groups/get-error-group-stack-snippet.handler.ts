@@ -1,6 +1,6 @@
 import { ErrorGroupStackSnippetSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { logger } from '~core/logger';
 import { loadErrorGroupStackSnippet } from './lib';
 
@@ -15,14 +15,10 @@ const queryDTO = t.Object({
 
 const resDTO = ErrorGroupStackSnippetSchema;
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getErrorGroupStackSnippetHandler = new Elysia().use(plugin).get(
 	'/:errorGroupId/stackSnippet',
-	async ({ session, res, params, query, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, params, query, contextId }) => {
 		const frameIndex = Number(query.frameIndex);
 		if (!Number.isInteger(frameIndex) || frameIndex < 0) {
 			return res.badRequest('Invalid frameIndex');
@@ -39,7 +35,7 @@ export const getErrorGroupStackSnippetHandler = new Elysia().use(plugin).get(
 
 		const result = await loadErrorGroupStackSnippet({
 			errorGroupId,
-			organizationId: session.activeOrganizationId,
+			organizationId,
 			occurrenceId,
 			frameIndex,
 			contextId,

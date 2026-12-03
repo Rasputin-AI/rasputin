@@ -3,7 +3,7 @@ import {
 	SetErrorGroupPendingResolutionBodySchema,
 } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { TABLES } from '~core/constants';
 import { logger } from '~core/logger';
 import { db } from '~db';
@@ -17,21 +17,17 @@ const reqDTO = SetErrorGroupPendingResolutionBodySchema;
 
 const resDTO = ErrorGroupPendingResolutionSchema;
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const postErrorGroupPendingResolutionHandler = new Elysia().use(plugin).post(
 	'/:errorGroupId/pendingResolution',
-	async ({ session, res, params, body, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, params, body, contextId }) => {
 		const { errorGroupId } = params;
 
 		const group = await db
 			.selectFrom(TABLES.ErrorGroup)
 			.select('id')
 			.where('id', '=', errorGroupId)
-			.where('organization_id', '=', session.activeOrganizationId)
+			.where('organization_id', '=', organizationId)
 			.executeTakeFirst();
 
 		if (!group) {

@@ -1,5 +1,5 @@
 import { Elysia, t } from 'elysia';
-import { userPlugin } from '@/plugins';
+import { organizationPlugin } from '@/plugins';
 import { logger } from '~core/logger';
 import { loadInvestigationWorkspace } from './lib/load-investigation-workspace';
 import { streamInvestigationSession } from './lib/stream-investigation-session';
@@ -8,21 +8,17 @@ const reqDTO = t.Object({
 	investigationId: t.String(),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 
 export const getInvestigationSessionEventsHandler = new Elysia().use(plugin).get(
 	'/:investigationId/session/events',
-	async ({ session, res, params, request, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, params, request, contextId }) => {
 		const { investigationId } = params;
 
 		try {
 			const result = await loadInvestigationWorkspace({
 				investigationId,
-				organizationId: session.activeOrganizationId,
+				organizationId,
 			});
 
 			if (result.status === 'not_found') {

@@ -1,6 +1,6 @@
 import { Elysia, t } from 'elysia';
 import { compressAndConvertImage } from '@/lib';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { NEON_BUCKETS, TABLES } from '~core/constants';
 import { db } from '~db';
 import { NeonObjectStorage } from '~integrations/server';
@@ -13,13 +13,10 @@ const reqDTO = t.Object({
 
 const resDTO = t.Object({ logo: t.String() });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const postOrganizationLogoHandler = new Elysia().use(plugin).post(
 	'/logo',
-	async ({ session, body, res, contextId }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) return res.badRequest('No organization selected');
-
+	async ({ organizationId, body, res, contextId }) => {
 		const compressed = await compressAndConvertImage(
 			await body.logo.arrayBuffer(),
 			body.logo.name,

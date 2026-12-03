@@ -1,6 +1,6 @@
 import { ProjectSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { TABLES } from '~core/constants';
 import { db } from '~db';
 import env from '~env';
@@ -16,15 +16,10 @@ const resDTO = t.Object({
 	dsn: t.String(),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const createProjectHandler = new Elysia().use(plugin).post(
 	'/',
-	async ({ body, session, res }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ body, organizationId, res }) => {
 		const pepper = env.core.HASH_PEPPER;
 		if (!pepper) {
 			return res.serverError('Hash pepper is not set');

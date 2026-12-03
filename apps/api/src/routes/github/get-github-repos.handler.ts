@@ -1,6 +1,6 @@
 import { GithubInstallationRepo } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { logger } from '~core/logger';
 import { GithubInstallations } from '~db/services';
 import { Github } from '~integrations/server';
@@ -9,15 +9,10 @@ const resDTO = t.Object({
 	repos: t.Array(GithubInstallationRepo),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getGithubReposHandler = new Elysia().use(plugin).get(
 	'/repos',
-	async ({ session, res, contextId }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, contextId }) => {
 		const installations = await GithubInstallations.listByOrganizationId(organizationId, contextId);
 		if (installations.length === 0) {
 			return res.badRequest('GitHub is not connected');

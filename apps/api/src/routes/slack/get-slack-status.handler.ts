@@ -1,6 +1,6 @@
 import { SlackInstallationSummary } from '@schemas';
 import { Elysia, t } from 'elysia';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 import { SlackInstallations } from '~db/services';
 
 const resDTO = t.Object({
@@ -8,15 +8,10 @@ const resDTO = t.Object({
 	connections: t.Array(SlackInstallationSummary),
 });
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const getSlackStatusHandler = new Elysia().use(plugin).get(
 	'/status',
-	async ({ session, res, contextId }) => {
-		const organizationId = session.activeOrganizationId;
-		if (!organizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, contextId }) => {
 		const rows = await SlackInstallations.listByOrganizationId(organizationId, contextId);
 		const connections = rows.map((row) => ({
 			id: row.id,

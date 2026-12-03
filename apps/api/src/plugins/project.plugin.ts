@@ -1,20 +1,21 @@
 import { type Context, Elysia } from 'elysia';
 import type { AnyLocalHook } from 'elysia/types';
+import { TABLES } from '~core/constants';
 import { logger } from '~core/logger';
-import { Projects } from '~db/services';
-import { userPlugin as user } from './user.plugin';
+import { db } from '~db';
+import { organizationPlugin as organization } from './organization.plugin';
 
-const { plugin: userPlugin, guard } = user;
+const { plugin: organizationPlugin, guard } = organization;
 
 const plugin = new Elysia({ name: 'project.plugin' })
-	.use(userPlugin)
-	.decorate('projectId', null as unknown as string)
-	.decorate('organizationId', null as unknown as string);
+	.use(organizationPlugin)
+	.decorate('projectId', null as unknown as string);
 
 type ProjectContext = Context &
 	(typeof plugin)['decorator'] & {
 		params: Record<string, string | undefined>;
 		contextId?: string;
+		organizationId: string;
 	};
 
 export const projectPlugin: {
@@ -27,30 +28,29 @@ export const projectPlugin: {
 			const errorResponse = await guard.beforeHandle(context);
 			if (errorResponse) return errorResponse;
 
-			const { session, userId, set, params, contextId } = context;
-			if (!session.activeOrganizationId) {
-				set.status = 400;
-				return { message: 'No organization selected' } as const;
-			}
-
+			const { organizationId, set, params, contextId } = context;
 			const projectId = params.projectId;
 			const project =
 				typeof projectId === 'string'
-					? await Projects.findAccessibleForUser({ userId, projectId })
+					? await db
+							.selectFrom(TABLES.Project)
+							.select('id')
+							.where('id', '=', projectId)
+							.where('organization_id', '=', organizationId)
+							.executeTakeFirst()
 					: undefined;
 
-			if (!project || project.organizationId !== session.activeOrganizationId) {
+			if (!project) {
 				set.status = 404;
 				return { message: 'Project not found' } as const;
 			}
 
 			context.projectId = project.id;
-			context.organizationId = project.organizationId;
 
 			if (contextId) {
 				logger.populateContext(contextId, {
 					projectId: project.id,
-					organizationId: project.organizationId,
+					organizationId,
 				});
 			}
 		},

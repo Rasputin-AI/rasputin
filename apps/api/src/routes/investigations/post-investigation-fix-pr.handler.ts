@@ -1,7 +1,7 @@
 import { InvestigationActionResultSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
 import { formatPublishFixPrMessage, publishInvestigationFixPr } from '@/lib/investigation-fix-pr';
-import { res, userPlugin } from '@/plugins';
+import { organizationPlugin, res } from '@/plugins';
 
 const paramsDTO = t.Object({
 	investigationId: t.String(),
@@ -11,18 +11,14 @@ const reqDTO = t.Object({ revisionId: t.String({ minLength: 1 }) });
 
 const resDTO = InvestigationActionResultSchema;
 
-const { guard, plugin } = userPlugin;
+const { guard, plugin } = organizationPlugin;
 export const postInvestigationFixPrHandler = new Elysia().use(plugin).post(
 	'/:investigationId/fixPr',
-	async ({ session, res, params, body, contextId }) => {
-		if (!session.activeOrganizationId) {
-			return res.badRequest('No organization selected');
-		}
-
+	async ({ organizationId, res, params, body, contextId }) => {
 		const result = await publishInvestigationFixPr(
 			{
 				investigationId: params.investigationId,
-				organizationId: session.activeOrganizationId,
+				organizationId,
 				revisionId: body.revisionId,
 			},
 			contextId,
