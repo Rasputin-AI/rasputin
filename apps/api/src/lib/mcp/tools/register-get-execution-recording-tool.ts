@@ -6,8 +6,9 @@ import {
 	runtimeExecutionKindSchema,
 	textIdSchema,
 } from '~db/schemas/schema-primitives';
-import { ExecutionRecordings } from '~db/services';
 import type { McpContext } from '../mcp-auth';
+import { getRecording } from '../queries/get-recording';
+import { requireAccessibleProject } from '../require-accessible-project';
 import { runMcpTool } from '../tool-result';
 
 const inputSchema = z.object({
@@ -50,12 +51,15 @@ export const registerGetExecutionRecordingTool = (server: McpServer, context: Mc
 			annotations: { readOnlyHint: true },
 		},
 		async (input) =>
-			runMcpTool(context, 'get_execution_recording', () =>
-				ExecutionRecordings.getForUser({
-					userId: context.userId,
-					projectId: input.projectId,
+			runMcpTool(context, 'get_execution_recording', async () => {
+				const project = await requireAccessibleProject(context.userId, input.projectId);
+				if (!project) return { recording: null, reason: 'not_found' as const };
+
+				return getRecording({
+					organizationId: project.organizationId,
+					projectId: project.id,
 					recordingId: input.recordingId,
-				}),
-			),
+				});
+			}),
 	);
 };

@@ -1,22 +1,22 @@
 import { TABLES } from '~core/constants';
-import { db } from '../../..';
+import { db } from '~db';
 import {
 	type RuntimeExecutionState,
 	runtimeExecutionStateSchema,
-} from '../../../schemas/occurrence-runtime-state-schema';
+} from '~db/schemas/occurrence-runtime-state-schema';
 
-type OccurrenceRuntimeStateForUser = {
+type OccurrenceRuntimeState = {
 	occurrenceId: string;
 	projectId: string;
 	origin: 'server' | 'client';
 	runtimeState: RuntimeExecutionState | null;
 };
 
-export const findOccurrenceRuntimeStateForUser = async (input: {
+export const findOccurrenceRuntimeState = async (input: {
 	userId: string;
 	errorGroupId: string;
 	occurrenceId: string;
-}): Promise<OccurrenceRuntimeStateForUser | null> => {
+}): Promise<OccurrenceRuntimeState | null> => {
 	const row = await db
 		.selectFrom(TABLES.Occurrence)
 		.leftJoin(

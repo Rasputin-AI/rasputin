@@ -1,7 +1,7 @@
 import { TABLES } from '~core/constants';
-import { db } from '../../..';
-import type { ConversationPart } from '../../../schemas';
-import { Conversations } from '../../conversations-service';
+import { db } from '~db';
+import type { ConversationPart } from '~db/schemas';
+import { Conversations } from '~db/services';
 
 const DEFAULT_LIMIT = 50;
 
@@ -57,7 +57,7 @@ const compactParts = (parts: ConversationPart[]) => {
 	};
 };
 
-export const listInvestigationConversationForUser = async (input: {
+export const listInvestigationConversation = async (input: {
 	userId: string;
 	investigationId: string;
 	before?: string;

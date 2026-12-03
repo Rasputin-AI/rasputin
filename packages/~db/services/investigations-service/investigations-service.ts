@@ -7,13 +7,9 @@ import {
 	resolveInvestigationLaunch,
 	routeErrorGroup,
 } from './lib';
-import { getInvestigationForUser } from './lib/get-investigation-for-user';
-import { listInvestigationConversationForUser } from './lib/list-investigation-conversation-for-user';
 import { listInvestigationsByErrorGroupId } from './lib/list-investigations-by-error-group-id';
 
 export class Investigations {
-	static getForUser = getInvestigationForUser;
-	static listConversationForUser = listInvestigationConversationForUser;
 	static async findCompletedInvestigationForErrorGroup(
 		errorGroupId: string,
 	): Promise<CompletedInvestigationForErrorGroup | null> {

@@ -1,5 +1,5 @@
 import { cancelSession } from './lib/cancel-session';
-import { createRecordingSessionForUser } from './lib/create-recording-session-for-user';
+import { createRecordingSession } from './lib/create-recording-session';
 import { deleteEndedSessions } from './lib/delete-ended-sessions';
 import { expireElapsedSessions } from './lib/expire-elapsed-sessions';
 import { expireSessionIfElapsed } from './lib/expire-session-if-elapsed';
@@ -16,7 +16,7 @@ import { sessionAcceptsUpload } from './lib/session-accepts-upload';
 export class ExecutionRecordingSessions {
 	static acceptsUpload = sessionAcceptsUpload;
 	static cancel = cancelSession;
-	static createForUser = createRecordingSessionForUser;
+	static create = createRecordingSession;
 	static deleteEnded = deleteEndedSessions;
 	static expireElapsed = expireElapsedSessions;
 	static expireIfElapsed = expireSessionIfElapsed;

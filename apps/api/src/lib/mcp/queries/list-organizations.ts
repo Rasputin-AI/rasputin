@@ -1,10 +1,10 @@
 import { ROUTES, TABLES } from '~core/constants';
 import { WEB_ORIGIN } from '~core/origin';
-import { db } from '../../..';
+import { db } from '~db';
 
 const DEFAULT_LIMIT = 50;
 
-export const listOrganizationsForUser = async (input: {
+export const listOrganizations = async (input: {
 	userId: string;
 	limit?: number;
 	offset?: number;

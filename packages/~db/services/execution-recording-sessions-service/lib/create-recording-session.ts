@@ -17,23 +17,17 @@ import { db } from '../../..';
 import { isUniqueViolation } from '../../../helpers';
 import type { Environment } from '../../../schemas/schema-primitives';
 import { ExecutionTypes } from '../../execution-types-service/execution-types-service';
-import { Projects } from '../../projects-service/projects-service';
 import { insertSession } from './insert-session';
 
-export const createRecordingSessionForUser = async (input: {
-	userId: string;
+export const createRecordingSession = async (input: {
+	createdBy: string;
 	projectId: string;
+	organizationId: string;
 	environment: Environment;
 	executionKey: string;
 	count?: number;
 	durationMs?: number;
 }) => {
-	const project = await Projects.findAccessibleForUser({
-		userId: input.userId,
-		projectId: input.projectId,
-	});
-	if (!project) return { session: null, reason: 'inaccessible' as const };
-
 	const parsed = parseExecutionKey(input.executionKey.trim());
 	if (!parsed || !isRecordableExecutionKind(parsed.kind)) {
 		return { session: null, reason: 'invalid_execution_key' as const };
@@ -71,8 +65,8 @@ export const createRecordingSessionForUser = async (input: {
 	try {
 		const created = await db.transaction().execute(async (trx) => {
 			const typeId = await ExecutionTypes.ensure(trx, {
-				projectId: project.id,
-				organizationId: project.organizationId,
+				projectId: input.projectId,
+				organizationId: input.organizationId,
 				environment: input.environment,
 				executionKey,
 				parsed: canonical,
@@ -80,14 +74,14 @@ export const createRecordingSessionForUser = async (input: {
 
 			const inserted = await insertSession(trx, {
 				sessionId,
-				projectId: project.id,
-				organizationId: project.organizationId,
+				projectId: input.projectId,
+				organizationId: input.organizationId,
 				environment: input.environment,
 				executionKey,
 				requestedCount: count,
 				expiresAt,
 				overrides: null,
-				createdBy: input.userId,
+				createdBy: input.createdBy,
 				now,
 			});
 
@@ -108,7 +102,7 @@ export const createRecordingSessionForUser = async (input: {
 				status: 'active' as const,
 				requestedCount: count,
 				expiresAt: expiresAt.toISOString(),
-				url: `${WEB_ORIGIN}${ROUTES.web.dashboard.projectExecutionType(project.id, executionTypeId)}`,
+				url: `${WEB_ORIGIN}${ROUTES.web.dashboard.projectExecutionType(input.projectId, executionTypeId)}`,
 			},
 			reason: null,
 		};

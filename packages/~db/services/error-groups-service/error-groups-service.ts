@@ -3,11 +3,7 @@ import { findErrorGroupForOrganization } from './lib/find-error-group-for-organi
 import { findOccurrenceForRuntimeReplay } from './lib/find-occurrence-for-runtime-replay';
 import { findOccurrenceForSourceFile } from './lib/find-occurrence-for-source-file';
 import { findOccurrenceForStackSnippet } from './lib/find-occurrence-for-stack-snippet';
-import { findOccurrenceRuntimeStateForUser } from './lib/find-occurrence-runtime-state-for-user';
-import { getErrorGroupForUser } from './lib/get-error-group-for-user';
 import { listErrorGroupOccurrenceFacts } from './lib/list-error-group-occurrence-facts';
-import { listErrorGroupsForUser } from './lib/list-error-groups-for-user';
-import { listOccurrencesForUser } from './lib/list-occurrences-for-user';
 import {
 	type ManualResolveErrorGroupResult,
 	manualResolveErrorGroup,
@@ -28,10 +24,6 @@ import {
 } from './lib/set-error-group-pending-resolution';
 
 export class ErrorGroups {
-	static listForUser = listErrorGroupsForUser;
-	static getForUser = getErrorGroupForUser;
-	static listOccurrencesForUser = listOccurrencesForUser;
-	static findRuntimeStateForUser = findOccurrenceRuntimeStateForUser;
 	static findForOrganization = findErrorGroupForOrganization;
 	static findOccurrenceForRuntimeReplay = findOccurrenceForRuntimeReplay;
 	static findOccurrenceForSourceFile = findOccurrenceForSourceFile;

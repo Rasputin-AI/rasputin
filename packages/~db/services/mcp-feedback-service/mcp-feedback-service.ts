@@ -1,5 +1,5 @@
-import { createMcpFeedbackForUser } from './lib/create-mcp-feedback-for-user';
+import { createMcpFeedback } from './lib/create-mcp-feedback';
 
 export class McpFeedback {
-	static createForUser = createMcpFeedbackForUser;
+	static create = createMcpFeedback;
 }

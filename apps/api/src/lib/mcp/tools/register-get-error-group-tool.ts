@@ -11,8 +11,8 @@ import {
 } from '~db/schemas/investigation/investigation-enums';
 import { frameResolutionSchema, stackFrameSchema } from '~db/schemas/occurrence-schema';
 import { environmentSchema, resolvedViaSchema, textIdSchema } from '~db/schemas/schema-primitives';
-import { ErrorGroups } from '~db/services';
 import type { McpContext } from '../mcp-auth';
+import { getErrorGroup } from '../queries/get-error-group';
 import { runMcpTool } from '../tool-result';
 
 const inputSchema = z.object({
@@ -76,7 +76,7 @@ export const registerGetErrorGroupTool = (server: McpServer, context: McpContext
 		},
 		async (input) =>
 			runMcpTool(context, 'get_error_group', () =>
-				ErrorGroups.getForUser({
+				getErrorGroup({
 					userId: context.userId,
 					errorGroupId: input.errorGroupId,
 					environment: input.environment,

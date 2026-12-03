@@ -1,10 +1,10 @@
 import { TABLES } from '~core/constants';
-import { db } from '../../..';
-import type { Environment } from '../../../schemas/schema-primitives';
+import { db } from '~db';
+import type { Environment } from '~db/schemas/schema-primitives';
 
 const DEFAULT_LIMIT = 50;
 
-export const listOccurrencesForUser = async (input: {
+export const listOccurrences = async (input: {
 	userId: string;
 	errorGroupId: string;
 	environment: Environment;

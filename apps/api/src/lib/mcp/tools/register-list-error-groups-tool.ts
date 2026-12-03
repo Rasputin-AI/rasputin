@@ -6,8 +6,9 @@ import {
 	resolutionStateSchema,
 } from '~db/schemas/error-group-schema';
 import { environmentSchema, textIdSchema } from '~db/schemas/schema-primitives';
-import { ErrorGroups } from '~db/services';
 import type { McpContext } from '../mcp-auth';
+import { listErrorGroups } from '../queries/list-error-groups';
+import { requireAccessibleProject } from '../require-accessible-project';
 import { runMcpTool } from '../tool-result';
 
 const inputSchema = z.object({
@@ -48,14 +49,17 @@ export const registerListErrorGroupsTool = (server: McpServer, context: McpConte
 			annotations: { readOnlyHint: true },
 		},
 		async (input) =>
-			runMcpTool(context, 'list_error_groups', () =>
-				ErrorGroups.listForUser({
-					userId: context.userId,
-					projectId: input.projectId,
+			runMcpTool(context, 'list_error_groups', async () => {
+				const project = await requireAccessibleProject(context.userId, input.projectId);
+				if (!project) return { errorGroups: [], nextOffset: null };
+
+				return listErrorGroups({
+					organizationId: project.organizationId,
+					projectId: project.id,
 					environment: input.environment,
 					limit: input.limit,
 					offset: input.offset,
-				}),
-			),
+				});
+			}),
 	);
 };

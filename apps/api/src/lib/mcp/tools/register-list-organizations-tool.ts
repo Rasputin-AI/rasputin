@@ -1,8 +1,8 @@
 import { type McpServer, requireScopes } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { MCP_READ_SCOPE } from '~core/constants';
-import { Organizations } from '~db/services';
 import type { McpContext } from '../mcp-auth';
+import { listOrganizations } from '../queries/list-organizations';
 import { runMcpTool } from '../tool-result';
 
 const inputSchema = z.object({
@@ -39,7 +39,7 @@ export const registerListOrganizationsTool = (server: McpServer, context: McpCon
 		},
 		async (input) =>
 			runMcpTool(context, 'list_organizations', () =>
-				Organizations.listForUser({
+				listOrganizations({
 					userId: context.userId,
 					limit: input.limit,
 					offset: input.offset,

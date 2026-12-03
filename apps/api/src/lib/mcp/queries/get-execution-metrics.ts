@@ -7,11 +7,8 @@ import type {
 import { parseRuntimeExecutionKind } from '~core/lib';
 import { resolveFunctionTimeWindow } from '~core/lib/function-metrics/function-time-window';
 import { WEB_ORIGIN } from '~core/origin';
-import type { Environment } from '../../../schemas/schema-primitives';
-import { ExecutionTypes } from '../../execution-types-service/execution-types-service';
-import { Projects } from '../../projects-service/projects-service';
-import { queryExecutionMetricsHistory } from './query-execution-metrics-history';
-import { queryExecutionMetricsSummary } from './query-execution-metrics-summary';
+import type { Environment } from '~db/schemas/schema-primitives';
+import { ExecutionMetrics, ExecutionTypes } from '~db/services';
 
 const compactSummary = (summary: ExecutionMetricSummary) => ({
 	startedExecutions: summary.started_executions,
@@ -34,8 +31,8 @@ const compactHistory = (bucket: ExecutionMetricHistoryBucket) => ({
 	...compactSummary(bucket),
 });
 
-export const getExecutionMetricsForUser = async (input: {
-	userId: string;
+export const getExecutionMetrics = async (input: {
+	organizationId: string;
 	projectId: string;
 	executionTypeId: string;
 	environment: Environment;
@@ -43,15 +40,9 @@ export const getExecutionMetricsForUser = async (input: {
 	from?: string;
 	to?: string;
 }) => {
-	const project = await Projects.findAccessibleForUser({
-		userId: input.userId,
-		projectId: input.projectId,
-	});
-	if (!project) return { metrics: null };
-
 	const typeRow = await ExecutionTypes.find({
-		projectId: project.id,
-		organizationId: project.organizationId,
+		projectId: input.projectId,
+		organizationId: input.organizationId,
 		executionTypeId: input.executionTypeId,
 	});
 	if (!typeRow || typeRow.environment !== input.environment) return { metrics: null };
@@ -62,8 +53,8 @@ export const getExecutionMetricsForUser = async (input: {
 	if (!window) return { metrics: null };
 
 	const query = {
-		organizationId: project.organizationId,
-		projectId: project.id,
+		organizationId: input.organizationId,
+		projectId: input.projectId,
 		environment: typeRow.environment,
 		executionTypeId: typeRow.id,
 		range,
@@ -72,8 +63,8 @@ export const getExecutionMetricsForUser = async (input: {
 	};
 
 	const [summary, history] = await Promise.all([
-		queryExecutionMetricsSummary(query),
-		queryExecutionMetricsHistory(query),
+		ExecutionMetrics.summary(query),
+		ExecutionMetrics.history(query),
 	]);
 	if (!summary || !history) return { metrics: null };
 
@@ -86,7 +77,7 @@ export const getExecutionMetricsForUser = async (input: {
 			httpMethod: typeRow.http_method,
 			route: typeRow.route,
 			name: typeRow.name,
-			url: `${WEB_ORIGIN}${ROUTES.web.dashboard.projectExecutionType(project.id, typeRow.id)}`,
+			url: `${WEB_ORIGIN}${ROUTES.web.dashboard.projectExecutionType(input.projectId, typeRow.id)}`,
 			from: window.from.toISOString(),
 			to: window.to.toISOString(),
 			bucketMinutes: window.bucketMinutes,

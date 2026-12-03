@@ -1,8 +1,6 @@
 import { parseRuntimeExecutionKind } from '~core/lib';
-import { db } from '../../..';
-import { ExecutionTypes } from '../../execution-types-service/execution-types-service';
-import { Projects } from '../../projects-service/projects-service';
-import { listRecordingSummariesForType } from './list-recording-summaries-for-type';
+import { db } from '~db';
+import { ExecutionRecordings, ExecutionTypes } from '~db/services';
 
 const DEFAULT_LIMIT = 50;
 
@@ -21,8 +19,8 @@ const decodeCursor = (cursor: string) => {
 	return { createdAt, id };
 };
 
-export const listRecordingsForUser = async (input: {
-	userId: string;
+export const listRecordings = async (input: {
+	organizationId: string;
 	projectId: string;
 	executionTypeId: string;
 	limit?: number;
@@ -30,26 +28,20 @@ export const listRecordingsForUser = async (input: {
 }) => {
 	const empty = { recordings: [], nextCursor: null };
 
-	const project = await Projects.findAccessibleForUser({
-		userId: input.userId,
-		projectId: input.projectId,
-	});
-	if (!project) return empty;
-
 	const after = input.cursor ? decodeCursor(input.cursor) : null;
 	if (input.cursor && !after) return empty;
 
 	const typeRow = await ExecutionTypes.find({
-		projectId: project.id,
-		organizationId: project.organizationId,
+		projectId: input.projectId,
+		organizationId: input.organizationId,
 		executionTypeId: input.executionTypeId,
 	});
 	if (!typeRow) return empty;
 
 	const limit = input.limit ?? DEFAULT_LIMIT;
-	const rows = await listRecordingSummariesForType(db, {
-		projectId: project.id,
-		organizationId: project.organizationId,
+	const rows = await ExecutionRecordings.listSummariesForType(db, {
+		projectId: input.projectId,
+		organizationId: input.organizationId,
 		environment: typeRow.environment,
 		executionKey: typeRow.execution_key,
 		limit: limit + 1,

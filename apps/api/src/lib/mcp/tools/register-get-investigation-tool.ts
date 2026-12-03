@@ -9,8 +9,8 @@ import {
 } from '~db/schemas/investigation/investigation-enums';
 import { investigationResultSchema } from '~db/schemas/investigation/investigation-result-schema';
 import { textIdSchema } from '~db/schemas/schema-primitives';
-import { Investigations } from '~db/services';
 import type { McpContext } from '../mcp-auth';
+import { getInvestigation } from '../queries/get-investigation';
 import { runMcpTool } from '../tool-result';
 
 const inputSchema = z.object({
@@ -51,7 +51,7 @@ export const registerGetInvestigationTool = (server: McpServer, context: McpCont
 		},
 		async (input) =>
 			runMcpTool(context, 'get_investigation', () =>
-				Investigations.getForUser({
+				getInvestigation({
 					userId: context.userId,
 					investigationId: input.investigationId,
 					contextId: context.contextId,

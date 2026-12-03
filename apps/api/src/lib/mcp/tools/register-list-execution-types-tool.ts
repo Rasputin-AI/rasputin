@@ -6,8 +6,9 @@ import {
 	runtimeExecutionKindSchema,
 	textIdSchema,
 } from '~db/schemas/schema-primitives';
-import { ExecutionTypes } from '~db/services';
 import type { McpContext } from '../mcp-auth';
+import { listExecutionTypes } from '../queries/list-execution-types';
+import { requireAccessibleProject } from '../require-accessible-project';
 import { runMcpTool } from '../tool-result';
 
 const inputSchema = z.object({
@@ -51,15 +52,18 @@ export const registerListExecutionTypesTool = (server: McpServer, context: McpCo
 			annotations: { readOnlyHint: true },
 		},
 		async (input) =>
-			runMcpTool(context, 'list_execution_types', () =>
-				ExecutionTypes.listForUser({
-					userId: context.userId,
-					projectId: input.projectId,
+			runMcpTool(context, 'list_execution_types', async () => {
+				const project = await requireAccessibleProject(context.userId, input.projectId);
+				if (!project) return { executionTypes: [], nextOffset: null };
+
+				return listExecutionTypes({
+					organizationId: project.organizationId,
+					projectId: project.id,
 					environment: input.environment,
 					q: input.q,
 					limit: input.limit,
 					offset: input.offset,
-				}),
-			),
+				});
+			}),
 	);
 };

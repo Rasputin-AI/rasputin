@@ -7,8 +7,9 @@ import {
 	runtimeExecutionKindSchema,
 	textIdSchema,
 } from '~db/schemas/schema-primitives';
-import { FunctionMetrics } from '~db/services';
 import type { McpContext } from '../mcp-auth';
+import { getFunctionMetrics } from '../queries/get-function-metrics';
+import { requireAccessibleProject } from '../require-accessible-project';
 import { runMcpTool } from '../tool-result';
 
 const logicalKeySchema = z
@@ -96,10 +97,13 @@ export const registerGetFunctionMetricsTool = (server: McpServer, context: McpCo
 			annotations: { readOnlyHint: true },
 		},
 		async (input) =>
-			runMcpTool(context, 'get_function_metrics', () =>
-				FunctionMetrics.getForUser({
-					userId: context.userId,
-					projectId: input.projectId,
+			runMcpTool(context, 'get_function_metrics', async () => {
+				const project = await requireAccessibleProject(context.userId, input.projectId);
+				if (!project) return { function: null };
+
+				return getFunctionMetrics({
+					organizationId: project.organizationId,
+					projectId: project.id,
 					logicalKey: input.logicalKey,
 					environment: input.environment,
 					range: input.range,
@@ -107,7 +111,7 @@ export const registerGetFunctionMetricsTool = (server: McpServer, context: McpCo
 					executionTypeId: input.executionTypeId,
 					from: input.from,
 					to: input.to,
-				}),
-			),
+				});
+			}),
 	);
 };

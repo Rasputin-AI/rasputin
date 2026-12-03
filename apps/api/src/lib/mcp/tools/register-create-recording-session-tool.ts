@@ -12,6 +12,7 @@ import { ExecutionRecordingSessions } from '~db/services';
 import { bumpExecutionRecordingPolicy } from '~integrations/server';
 import { enqueueExpireExecutionRecordingSession } from '~queues';
 import type { McpContext } from '../mcp-auth';
+import { requireAccessibleProject } from '../require-accessible-project';
 import { runMcpTool } from '../tool-result';
 
 const inputSchema = z.object({
@@ -71,9 +72,13 @@ export const registerCreateRecordingSessionTool = (server: McpServer, context: M
 		},
 		async (input) =>
 			runMcpTool(context, 'create_recording_session', async () => {
-				const result = await ExecutionRecordingSessions.createForUser({
-					userId: context.userId,
-					projectId: input.projectId,
+				const project = await requireAccessibleProject(context.userId, input.projectId);
+				if (!project) return { session: null, reason: 'inaccessible' as const };
+
+				const result = await ExecutionRecordingSessions.create({
+					createdBy: context.userId,
+					projectId: project.id,
+					organizationId: project.organizationId,
 					environment: input.environment,
 					executionKey: input.executionKey,
 					count: input.count,

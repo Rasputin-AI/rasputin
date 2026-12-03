@@ -4,13 +4,11 @@ import type {
 	FunctionListRange,
 	FunctionListSort,
 } from '~core/data-types';
-import { db } from '../../..';
-import type { Environment } from '../../../schemas/schema-primitives';
-import { Projects } from '../../projects-service/projects-service';
-import { resolveFunctionListQuery } from './function-list-query';
-import { listFunctions } from './list-functions';
+import { db } from '~db';
+import type { Environment } from '~db/schemas/schema-primitives';
+import { FunctionMetrics } from '~db/services';
 
-type FunctionListForUser = {
+type FunctionList = {
 	functions: ReturnType<typeof compactFunction>[];
 	nextCursor: string | null;
 	from: string | null;
@@ -34,8 +32,8 @@ const compactFunction = (item: FunctionListItem) => ({
 	lastObservedAt: item.last_observed_at?.toISOString() ?? null,
 });
 
-export const listFunctionsForUser = async (input: {
-	userId: string;
+export const listFunctions = async (input: {
+	organizationId: string;
 	projectId: string;
 	environment: Environment;
 	range: FunctionListRange;
@@ -47,18 +45,12 @@ export const listFunctionsForUser = async (input: {
 	from?: string;
 	to?: string;
 	cursor?: string;
-}): Promise<FunctionListForUser> => {
-	const empty: FunctionListForUser = { functions: [], nextCursor: null, from: null, to: null };
+}): Promise<FunctionList> => {
+	const empty: FunctionList = { functions: [], nextCursor: null, from: null, to: null };
 
-	const project = await Projects.findAccessibleForUser({
-		userId: input.userId,
-		projectId: input.projectId,
-	});
-	if (!project) return empty;
-
-	const query = resolveFunctionListQuery(
+	const query = FunctionMetrics.resolveListQuery(
 		{
-			projectId: project.id,
+			projectId: input.projectId,
 			environment: input.environment,
 			range: input.range ?? '24h',
 			sort: input.sort ?? 'calls',
@@ -73,7 +65,10 @@ export const listFunctionsForUser = async (input: {
 	);
 	if (!query) return empty;
 
-	const payload = await listFunctions(db, { ...query, organizationId: project.organizationId });
+	const payload = await FunctionMetrics.list(db, {
+		...query,
+		organizationId: input.organizationId,
+	});
 
 	return {
 		functions: payload.items.map(compactFunction),

@@ -1,9 +1,8 @@
 import { TABLES } from '~core/constants';
 import { buildErrorGroupUrl, buildGithubPrUrl, buildInvestigationUrl } from '~core/lib';
-import { db } from '../../..';
-import type { InvestigationResult } from '../../../schemas';
-import { Conversations } from '../../conversations-service';
-import { ProjectIntegrations } from '../../project-integrations-service';
+import { db } from '~db';
+import type { InvestigationResult } from '~db/schemas';
+import { Conversations, ProjectIntegrations } from '~db/services';
 
 const githubRepoFullName = (config: unknown) => {
 	if (typeof config !== 'object' || config === null || Array.isArray(config)) return null;
@@ -21,7 +20,7 @@ const loadInvestigationResult = async (
 	return revisions.report.content.report;
 };
 
-export const getInvestigationForUser = async (input: {
+export const getInvestigation = async (input: {
 	userId: string;
 	investigationId: string;
 	contextId: string;

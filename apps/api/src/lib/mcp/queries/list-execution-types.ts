@@ -2,26 +2,19 @@ import { sql } from 'kysely';
 import { ROUTES, TABLES } from '~core/constants';
 import { parseRuntimeExecutionKind } from '~core/lib';
 import { WEB_ORIGIN } from '~core/origin';
-import { db } from '../../..';
-import type { Environment } from '../../../schemas/schema-primitives';
-import { Projects } from '../../projects-service/projects-service';
+import { db } from '~db';
+import type { Environment } from '~db/schemas/schema-primitives';
 
 const DEFAULT_LIMIT = 50;
 
-export const listExecutionTypesForUser = async (input: {
-	userId: string;
+export const listExecutionTypes = async (input: {
+	organizationId: string;
 	projectId: string;
 	environment: Environment;
 	q?: string;
 	limit?: number;
 	offset?: number;
 }) => {
-	const project = await Projects.findAccessibleForUser({
-		userId: input.userId,
-		projectId: input.projectId,
-	});
-	if (!project) return { executionTypes: [], nextOffset: null };
-
 	const limit = input.limit ?? DEFAULT_LIMIT;
 	const offset = input.offset ?? 0;
 	const search = input.q?.trim();
@@ -38,8 +31,8 @@ export const listExecutionTypesForUser = async (input: {
 			'name',
 			'last_seen_at',
 		])
-		.where('project_id', '=', project.id)
-		.where('organization_id', '=', project.organizationId)
+		.where('project_id', '=', input.projectId)
+		.where('organization_id', '=', input.organizationId)
 		.where('environment', '=', input.environment);
 
 	if (search) {
@@ -67,7 +60,7 @@ export const listExecutionTypesForUser = async (input: {
 			route: row.route,
 			name: row.name,
 			lastSeenAt: row.last_seen_at?.toISOString() ?? null,
-			url: `${WEB_ORIGIN}${ROUTES.web.dashboard.projectExecutionType(project.id, row.id)}`,
+			url: `${WEB_ORIGIN}${ROUTES.web.dashboard.projectExecutionType(input.projectId, row.id)}`,
 		})),
 		nextOffset: hasMore ? offset + page.length : null,
 	};

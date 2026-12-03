@@ -8,7 +8,8 @@ import {
 } from '~core/constants';
 import { textIdSchema } from '~db/schemas/schema-primitives';
 import type { McpContext } from '../mcp-auth';
-import { queryMetricsForUser } from '../metrics/query-metrics-for-user';
+import { queryMetrics } from '../metrics/query-metrics';
+import { requireAccessibleProject } from '../require-accessible-project';
 import { runMcpTool } from '../tool-result';
 
 const inputSchema = z.object({
@@ -42,12 +43,16 @@ export const registerQueryMetricsTool = (server: McpServer, context: McpContext)
 			annotations: { readOnlyHint: true, destructiveHint: false },
 		},
 		async (input) =>
-			runMcpTool(context, 'query_metrics', () =>
-				queryMetricsForUser({
-					userId: context.userId,
-					projectId: input.projectId,
+			runMcpTool(context, 'query_metrics', async () => {
+				const project = await requireAccessibleProject(context.userId, input.projectId);
+				if (!project) {
+					return { rows: [], truncated: false, reason: 'inaccessible' as const, error: null };
+				}
+
+				return queryMetrics({
+					projectId: project.id,
 					sql: input.sql,
-				}),
-			),
+				});
+			}),
 	);
 };

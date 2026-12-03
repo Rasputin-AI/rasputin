@@ -1,11 +1,10 @@
 import { ROUTES, TABLES } from '~core/constants';
 import { WEB_ORIGIN } from '~core/origin';
-// Import client directly so tests can mock this module without loading the real pool.
-import { db } from '../../../client';
+import { db } from '~db';
 
 const DEFAULT_LIMIT = 50;
 
-export const listProjectsForUser = async (input: {
+export const listProjects = async (input: {
 	userId: string;
 	organizationId?: string;
 	limit?: number;

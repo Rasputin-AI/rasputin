@@ -2,8 +2,9 @@ import { type McpServer, requireScopes } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { MCP_READ_SCOPE } from '~core/constants';
 import { runtimeExecutionKindSchema, textIdSchema } from '~db/schemas/schema-primitives';
-import { ExecutionRecordings } from '~db/services';
 import type { McpContext } from '../mcp-auth';
+import { listRecordings } from '../queries/list-recordings';
+import { requireAccessibleProject } from '../require-accessible-project';
 import { runMcpTool } from '../tool-result';
 
 const inputSchema = z.object({
@@ -45,14 +46,17 @@ export const registerListExecutionRecordingsTool = (server: McpServer, context: 
 			annotations: { readOnlyHint: true },
 		},
 		async (input) =>
-			runMcpTool(context, 'list_execution_recordings', () =>
-				ExecutionRecordings.listForUser({
-					userId: context.userId,
-					projectId: input.projectId,
+			runMcpTool(context, 'list_execution_recordings', async () => {
+				const project = await requireAccessibleProject(context.userId, input.projectId);
+				if (!project) return { recordings: [], nextCursor: null };
+
+				return listRecordings({
+					organizationId: project.organizationId,
+					projectId: project.id,
 					executionTypeId: input.executionTypeId,
 					limit: input.limit,
 					cursor: input.cursor,
-				}),
-			),
+				});
+			}),
 	);
 };

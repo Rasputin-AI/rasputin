@@ -1,12 +1,12 @@
 import { TABLES } from '~core/constants';
 import { buildErrorGroupUrl } from '~core/lib';
-import { db } from '../../..';
-import type { Environment } from '../../../schemas/schema-primitives';
+import { db } from '~db';
+import type { Environment } from '~db/schemas/schema-primitives';
 
 const DEFAULT_LIMIT = 50;
 
-export const listErrorGroupsForUser = async (input: {
-	userId: string;
+export const listErrorGroups = async (input: {
+	organizationId: string;
 	projectId: string;
 	environment: Environment;
 	limit?: number;
@@ -31,17 +31,10 @@ export const listErrorGroupsForUser = async (input: {
 			'error_groups.created_at as createdAt',
 		])
 		.where('error_groups.project_id', '=', input.projectId)
+		.where('error_groups.organization_id', '=', input.organizationId)
 		.where('error_groups.resolution_state', '=', 'open')
 		.where('error_groups.classification', '=', 'valid')
 		.where('error_groups.triaged_at', 'is not', null)
-		.where(({ exists, selectFrom }) =>
-			exists(
-				selectFrom(TABLES.Member)
-					.select('id')
-					.whereRef('organizationId', '=', 'error_groups.organization_id')
-					.where('userId', '=', input.userId),
-			),
-		)
 		.where((eb) =>
 			eb.exists(
 				eb

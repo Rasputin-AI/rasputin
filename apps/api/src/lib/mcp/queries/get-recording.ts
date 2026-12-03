@@ -1,11 +1,11 @@
 import { ROUTES, TABLES } from '~core/constants';
 import { parseRuntimeExecutionKind } from '~core/lib';
 import { WEB_ORIGIN } from '~core/origin';
-import { db } from '../../..';
-import { runtimeExecutionStateSchema } from '../../../schemas/occurrence-runtime-state-schema';
+import { db } from '~db';
+import { runtimeExecutionStateSchema } from '~db/schemas';
 
-export const getRecordingForUser = async (input: {
-	userId: string;
+export const getRecording = async (input: {
+	organizationId: string;
 	projectId: string;
 	recordingId: string;
 }) => {
@@ -26,14 +26,7 @@ export const getRecordingForUser = async (input: {
 		])
 		.where('execution_recordings.id', '=', input.recordingId)
 		.where('execution_recordings.project_id', '=', input.projectId)
-		.where(({ exists, selectFrom }) =>
-			exists(
-				selectFrom(TABLES.Member)
-					.select('id')
-					.whereRef('organizationId', '=', 'execution_recordings.organization_id')
-					.where('userId', '=', input.userId),
-			),
-		)
+		.where('execution_recordings.organization_id', '=', input.organizationId)
 		.executeTakeFirst();
 
 	if (!row) return { recording: null, reason: 'not_found' as const };

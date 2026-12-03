@@ -2,8 +2,8 @@ import { type McpServer, requireScopes } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { MCP_READ_SCOPE } from '~core/constants';
 import { textIdSchema } from '~db/schemas/schema-primitives';
-import { Projects } from '~db/services';
 import type { McpContext } from '../mcp-auth';
+import { listProjects } from '../queries/list-projects';
 import { runMcpTool } from '../tool-result';
 
 const inputSchema = z.object({
@@ -42,7 +42,7 @@ export const registerListProjectsTool = (server: McpServer, context: McpContext)
 		},
 		async (input) =>
 			runMcpTool(context, 'list_projects', () =>
-				Projects.listForUser({
+				listProjects({
 					userId: context.userId,
 					organizationId: input.organizationId,
 					limit: input.limit,

@@ -2911,15 +2911,17 @@ describe.skipIf(!PRICING_CONTRACT_DATABASE_URL)('pricing contract', { timeout: 3
 				.execute((trx) => h.recordingQuotaRemaining(trx, org.id, NOW));
 			expect(remaining.remaining).toBe(10);
 			const results = await Promise.all([
-				h.createRecordingSessionForUser({
-					userId: org.userId,
+				h.createRecordingSession({
+					createdBy: org.userId,
+					organizationId: org.id,
 					projectId: org.projectId,
 					environment: 'production',
 					executionKey: 'http:GET:/a',
 					count: 8,
 				}),
-				h.createRecordingSessionForUser({
-					userId: org.userId,
+				h.createRecordingSession({
+					createdBy: org.userId,
+					organizationId: org.id,
 					projectId: org.projectId,
 					environment: 'production',
 					executionKey: 'http:GET:/b',
@@ -2952,8 +2954,9 @@ describe.skipIf(!PRICING_CONTRACT_DATABASE_URL)('pricing contract', { timeout: 3
 				.transaction()
 				.execute((trx) => h.recordingQuotaRemaining(trx, org.id, NOW));
 			expect(afterExpiry.remaining).toBe(10);
-			const created = await h.createRecordingSessionForUser({
-				userId: org.userId,
+			const created = await h.createRecordingSession({
+				createdBy: org.userId,
+				organizationId: org.id,
 				projectId: org.projectId,
 				environment: 'production',
 				executionKey: 'http:GET:/other',

@@ -8,10 +8,9 @@ import type {
 } from '~core/data-types';
 import { resolveFunctionTimeWindow } from '~core/lib/function-metrics/function-time-window';
 import { WEB_ORIGIN } from '~core/origin';
-import { db } from '../../..';
-import type { Environment } from '../../../schemas/schema-primitives';
-import { Projects } from '../../projects-service/projects-service';
-import { getFunctionDetail } from './get-function-detail';
+import { db } from '~db';
+import type { Environment } from '~db/schemas/schema-primitives';
+import { FunctionMetrics } from '~db/services';
 
 const compactSummary = (summary: FunctionMetricSummary) => ({
 	startedCalls: summary.started_calls,
@@ -65,8 +64,8 @@ const compactDetail = (projectId: string, detail: FunctionDetail) => ({
 	history: detail.history.map(compactHistory),
 });
 
-export const getFunctionMetricsForUser = async (input: {
-	userId: string;
+export const getFunctionMetrics = async (input: {
+	organizationId: string;
 	projectId: string;
 	logicalKey: string;
 	environment: Environment;
@@ -76,20 +75,14 @@ export const getFunctionMetricsForUser = async (input: {
 	from?: string;
 	to?: string;
 }) => {
-	const project = await Projects.findAccessibleForUser({
-		userId: input.userId,
-		projectId: input.projectId,
-	});
-	if (!project) return { function: null };
-
 	const range = input.range;
 	const now = new Date(Math.floor(Date.now() / 60_000) * 60_000);
 	const window = resolveFunctionTimeWindow({ range, from: input.from, to: input.to }, now);
 	if (!window) return { function: null };
 
-	const detail = await getFunctionDetail(db, {
-		organizationId: project.organizationId,
-		projectId: project.id,
+	const detail = await FunctionMetrics.getDetail(db, {
+		organizationId: input.organizationId,
+		projectId: input.projectId,
 		logicalKey: input.logicalKey,
 		release: input.release,
 		executionTypeId: input.executionTypeId,
@@ -100,5 +93,5 @@ export const getFunctionMetricsForUser = async (input: {
 	});
 	if (!detail) return { function: null };
 
-	return { function: compactDetail(project.id, detail) };
+	return { function: compactDetail(input.projectId, detail) };
 };

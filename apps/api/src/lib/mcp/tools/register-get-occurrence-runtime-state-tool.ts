@@ -2,8 +2,8 @@ import { type McpServer, requireScopes } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { MCP_READ_SCOPE } from '~core/constants';
 import { textIdSchema } from '~db/schemas/schema-primitives';
-import { ErrorGroups } from '~db/services';
 import type { McpContext } from '../mcp-auth';
+import { findOccurrenceRuntimeState } from '../queries/find-occurrence-runtime-state';
 import { runMcpTool } from '../tool-result';
 
 type RuntimeStateResult = {
@@ -29,7 +29,7 @@ const loadRuntimeState = async (input: {
 	errorGroupId: string;
 	occurrenceId: string;
 }): Promise<RuntimeStateResult> => {
-	const occurrence = await ErrorGroups.findRuntimeStateForUser(input);
+	const occurrence = await findOccurrenceRuntimeState(input);
 	if (!occurrence) return { runtimeState: null, reason: 'occurrence_not_found' };
 	if (!occurrence.runtimeState) {
 		return { runtimeState: null, reason: 'runtime_state_missing' };

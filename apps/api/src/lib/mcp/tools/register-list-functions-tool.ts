@@ -3,8 +3,9 @@ import { z } from 'zod';
 import { FUNCTION_LIST_RANGES, FUNCTION_LIST_SORTS, MCP_READ_SCOPE } from '~core/constants';
 import { FUNCTION_LIST_ACTIVITIES } from '~core/constants/function-explorer';
 import { environmentSchema, textIdSchema } from '~db/schemas/schema-primitives';
-import { FunctionMetrics } from '~db/services';
 import type { McpContext } from '../mcp-auth';
+import { listFunctions } from '../queries/list-functions';
+import { requireAccessibleProject } from '../require-accessible-project';
 import { runMcpTool } from '../tool-result';
 
 const identityKindSchema = z.enum(['stable', 'release_scoped']);
@@ -75,10 +76,13 @@ export const registerListFunctionsTool = (server: McpServer, context: McpContext
 			annotations: { readOnlyHint: true },
 		},
 		async (input) =>
-			runMcpTool(context, 'list_functions', () =>
-				FunctionMetrics.listForUser({
-					userId: context.userId,
-					projectId: input.projectId,
+			runMcpTool(context, 'list_functions', async () => {
+				const project = await requireAccessibleProject(context.userId, input.projectId);
+				if (!project) return { functions: [], nextCursor: null, from: null, to: null };
+
+				return listFunctions({
+					organizationId: project.organizationId,
+					projectId: project.id,
 					environment: input.environment,
 					range: input.range,
 					sort: input.sort,
@@ -89,7 +93,7 @@ export const registerListFunctionsTool = (server: McpServer, context: McpContext
 					from: input.from,
 					to: input.to,
 					cursor: input.cursor,
-				}),
-			),
+				});
+			}),
 	);
 };

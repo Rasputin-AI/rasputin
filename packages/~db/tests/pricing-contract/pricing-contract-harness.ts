@@ -283,8 +283,8 @@ export const openPricingContract = async () => {
 	const { PRUNE_FUNCTION_METRICS_BATCH_LIMIT: metricsPruneBatchLimit } = await import(
 		'../../../../apps/worker/src/lib/retention/retention-config'
 	);
-	const { createRecordingSessionForUser } = await import(
-		'../../services/execution-recording-sessions-service/lib/create-recording-session-for-user'
+	const { createRecordingSession } = await import(
+		'../../services/execution-recording-sessions-service/lib/create-recording-session'
 	);
 	const { getOrCreateInvestigationWorkspace } = await import(
 		'../../../../apps/worker/src/lib/investigation/get-or-create-investigation-workspace'
@@ -801,7 +801,7 @@ export const openPricingContract = async () => {
 		pruneFunctionMetricsRetention,
 		pruneExecutionMetricsRetention,
 		metricsPruneBatchLimit,
-		createRecordingSessionForUser,
+		createRecordingSession,
 		getOrCreateInvestigationWorkspace,
 		TABLES,
 		reset,

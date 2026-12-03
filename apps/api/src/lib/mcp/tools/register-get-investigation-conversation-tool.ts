@@ -6,8 +6,8 @@ import {
 	conversationTodoSchema,
 } from '~db/schemas/conversation-message-schema';
 import { textIdSchema } from '~db/schemas/schema-primitives';
-import { Investigations } from '~db/services';
 import type { McpContext } from '../mcp-auth';
+import { listInvestigationConversation } from '../queries/list-investigation-conversation';
 import { runMcpTool } from '../tool-result';
 
 const inputSchema = z.object({
@@ -72,7 +72,7 @@ export const registerGetInvestigationConversationTool = (
 		},
 		async (input) =>
 			runMcpTool(context, 'get_investigation_conversation', () =>
-				Investigations.listConversationForUser({
+				listInvestigationConversation({
 					userId: context.userId,
 					investigationId: input.investigationId,
 					before: input.before,

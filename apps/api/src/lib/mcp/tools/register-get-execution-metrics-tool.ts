@@ -6,8 +6,9 @@ import {
 	runtimeExecutionKindSchema,
 	textIdSchema,
 } from '~db/schemas/schema-primitives';
-import { ExecutionMetrics } from '~db/services';
 import type { McpContext } from '../mcp-auth';
+import { getExecutionMetrics } from '../queries/get-execution-metrics';
+import { requireAccessibleProject } from '../require-accessible-project';
 import { runMcpTool } from '../tool-result';
 
 const executionMetricSummarySchema = z.object({
@@ -69,16 +70,19 @@ export const registerGetExecutionMetricsTool = (server: McpServer, context: McpC
 			annotations: { readOnlyHint: true },
 		},
 		async (input) =>
-			runMcpTool(context, 'get_execution_metrics', () =>
-				ExecutionMetrics.getForUser({
-					userId: context.userId,
-					projectId: input.projectId,
+			runMcpTool(context, 'get_execution_metrics', async () => {
+				const project = await requireAccessibleProject(context.userId, input.projectId);
+				if (!project) return { metrics: null };
+
+				return getExecutionMetrics({
+					organizationId: project.organizationId,
+					projectId: project.id,
 					executionTypeId: input.executionTypeId,
 					environment: input.environment,
 					range: input.range,
 					from: input.from,
 					to: input.to,
-				}),
-			),
+				});
+			}),
 	);
 };

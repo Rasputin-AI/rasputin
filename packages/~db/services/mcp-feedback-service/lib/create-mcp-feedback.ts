@@ -5,7 +5,7 @@ import type { McpFeedbackKind } from '../../../schemas/mcp-feedback-schema';
 const MAX_PER_WINDOW = 5;
 const WINDOW_MS = 10 * MINUTE_MS;
 
-export const createMcpFeedbackForUser = async (input: {
+export const createMcpFeedback = async (input: {
 	userId: string;
 	clientId: string;
 	kind: McpFeedbackKind;

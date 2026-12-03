@@ -1,6 +1,5 @@
 import { MCP_METRICS_QUERY_TIMEOUT_MS } from '~core/constants';
 import { pool } from '~db';
-import { Projects } from '~db/services';
 import { assertMcpMetricsSql } from './assert-metrics-sql';
 import { createMetricsQueryDeadline } from './metrics-query-deadline';
 import { collectSizedMetricsQueryRows } from './serialize-metrics-query-rows';
@@ -9,7 +8,7 @@ import { sizedMetricsQuerySql } from './sized-metrics-query-sql';
 type QueryMetricsResult = {
 	rows: Record<string, unknown>[];
 	truncated: boolean;
-	reason: 'inaccessible' | 'invalid_sql' | 'query_failed' | 'too_large' | null;
+	reason: 'invalid_sql' | 'query_failed' | 'too_large' | null;
 	error: string | null;
 };
 
@@ -20,20 +19,10 @@ const failed = (reason: 'invalid_sql' | 'query_failed', error: string): QueryMet
 	error,
 });
 
-export const queryMetricsForUser = async (input: {
-	userId: string;
+export const queryMetrics = async (input: {
 	projectId: string;
 	sql: string;
 }): Promise<QueryMetricsResult> => {
-	const project = await Projects.findAccessibleForUser({
-		userId: input.userId,
-		projectId: input.projectId,
-	});
-
-	if (!project) {
-		return { rows: [], truncated: false, reason: 'inaccessible', error: null };
-	}
-
 	const parsed = await assertMcpMetricsSql(input.sql);
 	if (!parsed.ok) return failed('invalid_sql', parsed.error);
 

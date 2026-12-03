@@ -14,7 +14,7 @@ export const submitMcpFeedback = async (input: {
 	suggestedShape?: string;
 	details?: string;
 }): Promise<{ submitted: boolean; reason: 'rate_limited' | null }> => {
-	const result = await McpFeedback.createForUser({
+	const result = await McpFeedback.create({
 		userId: input.userId,
 		clientId: input.clientId,
 		kind: input.kind,

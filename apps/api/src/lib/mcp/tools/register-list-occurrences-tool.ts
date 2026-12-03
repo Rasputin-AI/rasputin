@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { MCP_READ_SCOPE } from '~core/constants';
 import { errorOriginSchema, occurrenceSampleReasonSchema } from '~db/schemas/occurrence-schema';
 import { environmentSchema, textIdSchema } from '~db/schemas/schema-primitives';
-import { ErrorGroups } from '~db/services';
 import type { McpContext } from '../mcp-auth';
+import { listOccurrences } from '../queries/list-occurrences';
 import { runMcpTool } from '../tool-result';
 
 const inputSchema = z.object({
@@ -50,7 +50,7 @@ export const registerListOccurrencesTool = (server: McpServer, context: McpConte
 		},
 		async (input) =>
 			runMcpTool(context, 'list_occurrences', () =>
-				ErrorGroups.listOccurrencesForUser({
+				listOccurrences({
 					userId: context.userId,
 					errorGroupId: input.errorGroupId,
 					environment: input.environment,

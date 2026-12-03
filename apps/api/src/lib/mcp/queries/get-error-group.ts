@@ -6,16 +6,15 @@ import {
 	pickBestErrorGroupStack,
 	readEnvironmentStats,
 } from '~core/lib';
-import { db } from '../../..';
-import { stackFrameSchema } from '../../../schemas/occurrence-schema';
-import type { Environment } from '../../../schemas/schema-primitives';
+import { db } from '~db';
+import { stackFrameSchema } from '~db/schemas/occurrence-schema';
+import type { Environment } from '~db/schemas/schema-primitives';
 
 const occurrenceFramesSchema = z.array(stackFrameSchema);
 
-// Enough recent samples to pick a resolved stack without loading every occurrence.
 const STACK_CANDIDATE_LIMIT = 20;
 
-export const getErrorGroupForUser = async (input: {
+export const getErrorGroup = async (input: {
 	userId: string;
 	errorGroupId: string;
 	environment: Environment;
