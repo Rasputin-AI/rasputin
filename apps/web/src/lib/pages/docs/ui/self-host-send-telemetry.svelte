@@ -16,7 +16,7 @@
 		>SDK setup</a>
 	</p>
 	<p class="mb-4 max-w-2xl leading-relaxed text-foreground-light sm:text-sm">
-		The recommended SDK version for this self-hosted release is <code>1.0.0</code>.
+		The recommended SDK version for this self-hosted release is <code>1.0.2</code>.
 	</p>
 	<p class="mb-4 max-w-2xl leading-relaxed text-foreground-light sm:text-sm">
 		The DSN points the SDK at your server. Use <code>apiUrl</code> for an explicit override.
