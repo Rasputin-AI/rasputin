@@ -11,5 +11,7 @@ export type ErrorGroupListItemSchema = {
 	resolution_state: ResolutionState;
 	resolved_via: ResolvedVia | null;
 	pending_resolution_type: PendingResolutionType | null;
+	occurrence_count: number | null;
+	last_seen_at: Date | null;
 	created_at: Date;
 };

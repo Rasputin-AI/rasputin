@@ -74,7 +74,7 @@
 	>
 		{#snippet children({ items: rows }: { items: FunctionListItem[] })}
 			{#if rows.length === 0}
-				<div class="py-10 text-center">
+				<div class="py-6! text-left">
 					<p class="text-sm text-foreground-light">{filtered ? 'No functions match these filters' : 'No functions yet'}</p>
 					<p class="mt-1 text-xs text-foreground-lighter">
 						{filtered ? 'Try another search or filter.' : 'Functions appear when they are observed in this period.'}

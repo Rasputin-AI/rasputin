@@ -5,15 +5,14 @@
 		InvestigationActionResultSchema,
 	} from '~core/data-types';
 	import { hasErrorGroupPendingResolution, isNoiseErrorGroup, liveErrorGroupEpisode } from '../lib';
-	import {
-		ErrorGroupBarChart,
-		ErrorGroupHeader,
-		ErrorGroupHistory,
-		ErrorGroupLiveInvestigation,
-		ErrorGroupMetadata,
-		ErrorGroupPendingResolutionNotice,
-		ErrorGroupStack,
-	} from '.';
+	import { createErrorGroupReplay } from '../lib/create-error-group-replay.svelte';
+	import ErrorGroupBarChart from './error-group-bar-chart.svelte';
+	import ErrorGroupHeader from './error-group-header.svelte';
+	import ErrorGroupHistory from './error-group-history.svelte';
+	import ErrorGroupLiveInvestigation from './error-group-live-investigation.svelte';
+	import ErrorGroupPendingResolutionNotice from './error-group-pending-resolution-notice.svelte';
+	import ErrorGroupReplay from './error-group-replay.svelte';
+	import ErrorGroupStack from './error-group-stack.svelte';
 
 	interface Props {
 		group: ErrorGroupDetailSchema;
@@ -38,38 +37,44 @@
 	const isNoise = $derived(isNoiseErrorGroup(group));
 	const liveEpisode = $derived(liveErrorGroupEpisode(group));
 	const showPendingResolutionNotice = $derived(hasErrorGroupPendingResolution(group));
+	const replay = createErrorGroupReplay(() => group);
 </script>
 
-<div class="grid grid-cols-[220px_minmax(0,1fr)] gap-12">
-	<aside class="sticky top-8 self-start">
-		<ErrorGroupMetadata {group} />
-	</aside>
-	<div class="flex min-w-0 flex-col gap-10">
-		<ErrorGroupHeader
-			{group}
-			{launching}
-			{onLaunchInvestigation}
-			{onManualResolveSuccess}
-			{onPendingResolutionSuccess}
-			{onMarkAsNoiseSuccess}
-		/>
+<div class="flex min-w-0 flex-col gap-8 pt-6">
+	<ErrorGroupHeader
+		{group}
+		{launching}
+		{onLaunchInvestigation}
+		{onManualResolveSuccess}
+		{onPendingResolutionSuccess}
+		{onMarkAsNoiseSuccess}
+		onViewExecutions={replay.runtimeState ? replay.show : undefined}
+	/>
 
-		{#if showPendingResolutionNotice}
-			<ErrorGroupPendingResolutionNotice {group} />
-		{:else if resolveFeedback}
-			<p class="text-sm text-foreground-light">{resolveFeedback}</p>
-		{/if}
+	{#if showPendingResolutionNotice}
+		<ErrorGroupPendingResolutionNotice {group} />
+	{:else if resolveFeedback}
+		<p class="text-sm text-foreground-light">{resolveFeedback}</p>
+	{/if}
 
-		<ErrorGroupBarChart dailyCounts={group.daily_counts} />
+	<ErrorGroupBarChart dailyCounts={group.daily_counts} />
 
-		{#if liveEpisode}
-			<ErrorGroupLiveInvestigation episode={liveEpisode} />
-		{/if}
+	{#if liveEpisode}
+		<ErrorGroupLiveInvestigation episode={liveEpisode} />
+	{/if}
 
-		<ErrorGroupStack errorGroupId={group.id} stack={group.stack} />
+	<ErrorGroupStack errorGroupId={group.id} stack={group.stack} hasRuntimeReplay={!!replay.runtimeState} />
 
-		{#if !isNoise}
-			<ErrorGroupHistory {group} liveEpisodeId={liveEpisode?.investigation_id ?? null} />
-		{/if}
-	</div>
+	{#if !isNoise}
+		<ErrorGroupHistory {group} liveEpisodeId={liveEpisode?.investigation_id ?? null} />
+	{/if}
 </div>
+
+{#if replay.open && replay.runtimeState && group.stack}
+	<ErrorGroupReplay
+		errorGroupId={group.id}
+		occurrenceId={group.stack.occurrence_id}
+		runtimeState={replay.runtimeState}
+		onClose={replay.close}
+	/>
+{/if}

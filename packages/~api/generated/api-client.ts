@@ -6138,14 +6138,14 @@ type ErrorGroupsRoute = {
                     resolution_state: "open" | "resolved" | "ignored";
                     resolved_via: "ancestry" | "marker" | "pr_ref" | "silence" | "stale" | "manual" | null;
                     pending_resolution_type: "commit" | "next_deploy" | null;
+                    occurrence_count: number;
+                    last_seen_at: Date;
                     culprit: string | null;
                     daily_counts: {
                         [x: string]: number;
                     };
                     error_type: string;
                     first_seen_at: Date;
-                    last_seen_at: Date;
-                    occurrence_count: number;
                     pending_resolution_commit_sha: string | null;
                     pending_resolution_requested_at: Date | null;
                 };
@@ -6884,14 +6884,14 @@ type ErrorGroupsRoute = {
                     resolution_state: "open" | "resolved" | "ignored";
                     resolved_via: "ancestry" | "marker" | "pr_ref" | "silence" | "stale" | "manual" | null;
                     pending_resolution_type: "commit" | "next_deploy" | null;
+                    occurrence_count: number;
+                    last_seen_at: Date;
                     culprit: string | null;
                     daily_counts: {
                         [x: string]: number;
                     };
                     error_type: string;
                     first_seen_at: Date;
-                    last_seen_at: Date;
-                    occurrence_count: number;
                     pending_resolution_commit_sha: string | null;
                     pending_resolution_requested_at: Date | null;
                 };
@@ -6960,6 +6960,8 @@ type ErrorGroupsRoute = {
                         resolution_state: "open" | "resolved" | "ignored";
                         resolved_via: "ancestry" | "marker" | "pr_ref" | "silence" | "stale" | "manual" | null;
                         pending_resolution_type: "commit" | "next_deploy" | null;
+                        occurrence_count: number | null;
+                        last_seen_at: Date | null;
                         created_at: Date;
                     }[];
                     next_cursor: string | null;
@@ -7165,11 +7167,6 @@ type ExecutionTypesRoute = {
                             from: Date;
                             to: Date;
                         })[];
-                        deployments: {
-                            id: string;
-                            release: string;
-                            first_seen_at: Date;
-                        }[];
                         from: Date;
                         to: Date;
                         summary: {
@@ -7186,6 +7183,11 @@ type ExecutionTypesRoute = {
                             p95_overflow: boolean;
                             p99_overflow: boolean;
                         };
+                        deployments: {
+                            id: string;
+                            release: string;
+                            first_seen_at: Date;
+                        }[];
                         bucket_minutes: number;
                     };
                 };
@@ -7247,11 +7249,11 @@ type ExecutionTypesRoute = {
                         items: {
                             id: string;
                             kind: "custom" | "http" | "serverless" | "job" | "scheduled" | "interaction" | "detached";
+                            release: string;
                             outcome: "error" | "success";
                             request_method: string | null;
                             request_status: number | null;
                             duration_ms: number | null;
-                            release: string;
                             created_at: Date;
                         }[];
                         next_cursor: string | null;
@@ -7402,11 +7404,6 @@ type ExecutionTypesRoute = {
                             from: Date;
                             to: Date;
                         })[];
-                        deployments: {
-                            id: string;
-                            release: string;
-                            first_seen_at: Date;
-                        }[];
                         from: Date;
                         to: Date;
                         summary: {
@@ -7423,6 +7420,11 @@ type ExecutionTypesRoute = {
                             p95_overflow: boolean;
                             p99_overflow: boolean;
                         };
+                        deployments: {
+                            id: string;
+                            release: string;
+                            first_seen_at: Date;
+                        }[];
                         bucket_minutes: number;
                     };
                 };
@@ -7484,11 +7486,11 @@ type ExecutionTypesRoute = {
                         items: {
                             id: string;
                             kind: "custom" | "http" | "serverless" | "job" | "scheduled" | "interaction" | "detached";
+                            release: string;
                             outcome: "error" | "success";
                             request_method: string | null;
                             request_status: number | null;
                             duration_ms: number | null;
-                            release: string;
                             created_at: Date;
                         }[];
                         next_cursor: string | null;

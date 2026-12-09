@@ -1,30 +1,27 @@
 <script lang="ts">
 	import type { ErrorGroupDetailSchema, ErrorGroupStackSnippet } from '~core/data-types';
-	import type { RuntimeExecutionState } from '~db/schemas';
-	import { PlayBugSvg } from '~ui/lib/assets';
-	import { Button, Tooltip } from '~ui/lib/components';
+	import { Tooltip } from '~ui/lib/components';
 	import {
 		canFetchErrorGroupStackSnippet,
-		fetchRuntimeReplay,
 		fetchStackSnippet,
 		formatErrorGroupCallChainRows,
 		formatErrorGroupStackFootnote,
 		formatErrorGroupThrowSite,
 	} from '../lib';
-	import { ErrorGroupCallChain, ErrorGroupCodeSnippet, ErrorGroupThrowSite } from '.';
-	import ErrorGroupReplay from './error-group-replay.svelte';
+	import ErrorGroupCallChain from './error-group-call-chain.svelte';
+	import ErrorGroupCodeSnippet from './error-group-code-snippet.svelte';
+	import ErrorGroupThrowSite from './error-group-throw-site.svelte';
 
 	interface Props {
 		errorGroupId: string;
 		stack: ErrorGroupDetailSchema['stack'];
+		hasRuntimeReplay: boolean;
 	}
 
-	let { errorGroupId, stack }: Props = $props();
+	let { errorGroupId, stack, hasRuntimeReplay }: Props = $props();
 
 	let snippet = $state.raw<ErrorGroupStackSnippet | null>(null);
-	let snippetLoading = $state<boolean>(false);
-	let runtimeState = $state.raw<RuntimeExecutionState | null>(null);
-	let debugOpen = $state(false);
+	let snippetLoading = $state(false);
 
 	const throwSite = $derived(stack ? formatErrorGroupThrowSite(stack) : null);
 	const callChain = $derived(
@@ -59,27 +56,6 @@
 			cancelled = true;
 		};
 	});
-
-	$effect(() => {
-		if (!stack) {
-			runtimeState = null;
-			debugOpen = false;
-			return;
-		}
-
-		const occurrenceId = stack.occurrence_id;
-		let cancelled = false;
-		runtimeState = null;
-
-		void fetchRuntimeReplay({ errorGroupId, occurrenceId }).then((response) => {
-			if (cancelled) return;
-			runtimeState = response.runtimeState;
-		});
-
-		return () => {
-			cancelled = true;
-		};
-	});
 </script>
 
 {#if stack}
@@ -87,14 +63,6 @@
 		<div class="flex items-center gap-2">
 			<h2 class="text-sm font-medium text-foreground-default">Where did this happen</h2>
 			<Tooltip content="The exact line that threw, and the call path that led there." />
-			{#if runtimeState}
-				<Button primary sm onclick={() => (debugOpen = true)}>
-					{#snippet icon()}
-						<PlayBugSvg />
-					{/snippet}
-					Debug
-				</Button>
-			{/if}
 		</div>
 
 		{#if throwSite}
@@ -105,20 +73,11 @@
 			<ErrorGroupCodeSnippet {snippet} loading={snippetLoading} />
 		{/if}
 
-		{#if !runtimeState}
+		{#if !hasRuntimeReplay}
 			<ErrorGroupCallChain rows={callChain} />
 			{#if footnote}
 				<p class="text-xs text-foreground-lighter">{footnote}</p>
 			{/if}
 		{/if}
 	</section>
-{/if}
-
-{#if debugOpen && runtimeState && stack}
-	<ErrorGroupReplay
-		{errorGroupId}
-		occurrenceId={stack.occurrence_id}
-		{runtimeState}
-		onClose={() => (debugOpen = false)}
-	/>
 {/if}

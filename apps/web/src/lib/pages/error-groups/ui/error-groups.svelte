@@ -1,71 +1,86 @@
 <script lang="ts">
-	import { selectedEnvironment } from '$lib/shared/stores';
+	import type { Snippet } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
+	import { goto } from '$app/navigation';
+	import { navigating } from '$app/state';
 	import { ROUTES } from '~core/constants';
-	import type { ErrorGroupListItemSchema } from '~core/data-types';
-	import { InfiniteScroll, Wrapper } from '~ui/lib/components';
-	import { fetchErrorGroups } from '../lib';
-	import { ErrorGroupRow } from '.';
+	import type { ErrorGroupListItemSchema } from '~core/data-types/error-group-list-item';
+	import type { Environment } from '~db/schemas/schema-primitives';
+	import { InfiniteScroll } from '~ui/lib/components';
+	import { setErrorGroupListRemoval } from '../lib/error-group-list-removal';
+	import { fetchErrorGroups } from '../lib/fetch-error-groups';
+	import ErrorGroupRow from './error-group-row.svelte';
 
 	interface Props {
 		projectId: string;
+		errorGroupId?: string;
+		environment: Environment;
+		children: Snippet;
 	}
 
-	let { projectId }: Props = $props();
+	let { projectId, errorGroupId, environment, children }: Props = $props();
 
-	const environment = $derived($selectedEnvironment);
-	const listKey = $derived(`${projectId}:${environment}`);
-	const headerCellClass = 'border-b border-border-default pb-2 font-medium';
+	let loadedErrors = $state.raw<ErrorGroupListItemSchema[]>([]);
+
+	const removedIds = new SvelteSet<string>();
+	const visibleErrors = $derived(loadedErrors.filter((error) => !removedIds.has(error.id)));
+
+	setErrorGroupListRemoval((id) => {
+		removedIds.add(id);
+	});
 
 	const loadPage = (cursor: string | undefined = undefined) =>
 		fetchErrorGroups(projectId, { environment, cursor });
+
+	$effect(() => {
+		const firstError = visibleErrors[0];
+		if (!errorGroupId && firstError && !navigating.to) {
+			void goto(ROUTES.web.dashboard.projectErrorGroup(projectId, firstError.id), {
+				replaceState: true,
+				keepFocus: true,
+				noScroll: true,
+			});
+		}
+	});
 </script>
 
-<Wrapper
-  contained
-  class="no-scrollbar flex h-full min-h-0 flex-col pt-12 pb-6"
->
-  <div class="flex w-full flex-col">
-    <div class="mb-5 flex items-center justify-between gap-4">
-      <h1 class="text-2xl font-medium tracking-tight text-foreground-default">
-        Errors
-      </h1>
-    </div>
+<div class="flex min-h-0 flex-1">
+	<nav
+		aria-label="Error groups"
+		class="flex min-h-0 w-2/5 max-w-[19.2rem] shrink-0 flex-col border-r border-border-default bg-background-surface-100 xl:max-w-[21.6rem]"
+	>
+		<h2 class="shrink-0 border-b border-border-default px-4 py-3 text-sm font-medium text-foreground-default">
+			Errors
+		</h2>
+		<div class="min-h-0 flex-1 overflow-y-auto overscroll-contain no-scrollbar">
+			<InfiniteScroll
+				{loadPage}
+				onItemsChange={(items: ErrorGroupListItemSchema[]) => (loadedErrors = items)}
+				initialLoadingMessage="Loading errors…"
+				class="[&>div:first-child]:p-4"
+			>
+				{#snippet children()}
+					{#if visibleErrors.length === 0}
+						<p class="px-4 py-3 text-sm text-foreground-lighter">Nothing needs attention.</p>
+					{:else}
+						<ul>
+							{#each visibleErrors as error (error.id)}
+								<li>
+									<ErrorGroupRow {error} selected={error.id === errorGroupId} />
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				{/snippet}
+			</InfiniteScroll>
+		</div>
+	</nav>
 
-    <InfiniteScroll
-      {loadPage}
-      listKey={listKey}
-      initialLoadingMessage="Loading errors…"
-    >
-		{#snippet children({ items }: { items: ErrorGroupListItemSchema[] })}
-        {#if items.length === 0}
-          <p class="text-sm text-foreground-lighter">
-            Nothing needs attention.
-          </p>
-        {:else}
-          <table class="w-full table-fixed border-separate border-spacing-0">
-            <thead>
-              <tr class="text-left text-xs text-foreground-lighter">
-                <th class="pl-3 {headerCellClass}">Error</th>
-                <th class="w-40 px-4 {headerCellClass}">Status</th>
-                <th class="w-24 pr-3 pl-4 text-right {headerCellClass}">Created</th>
-              </tr>
-            </thead>
-            <tbody
-              class="[&_tr:not(:first-child)_td]:border-t [&_td]:border-border-default"
-            >
-              {#each items as error (error.id)}
-                <!-- svelte-ignore node_invalid_placement_ssr -->
-                <a
-                  class="contents"
-                  href={ROUTES.web.dashboard.projectErrorGroup(projectId, error.id)}
-                >
-                  <ErrorGroupRow {error} />
-                </a>
-              {/each}
-            </tbody>
-          </table>
-        {/if}
-      {/snippet}
-    </InfiniteScroll>
-  </div>
-</Wrapper>
+	{#key errorGroupId}
+		<div class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
+			<div class="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
+				{@render children()}
+			</div>
+		</div>
+	{/key}
+</div>

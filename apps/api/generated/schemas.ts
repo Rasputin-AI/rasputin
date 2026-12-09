@@ -814,6 +814,14 @@ pending_resolution_type: t.Union([
 PendingResolutionType,
 t.Null()
 ]),
+occurrence_count: t.Union([
+t.Number(),
+t.Null()
+]),
+last_seen_at: t.Union([
+t.Date(),
+t.Null()
+]),
 created_at: t.Date()
 })
 

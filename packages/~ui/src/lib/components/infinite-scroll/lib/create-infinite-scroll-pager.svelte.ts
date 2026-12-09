@@ -93,11 +93,12 @@ export const createInfiniteScrollPager = <T>({
 
 	$effect(() => {
 		void getListKey();
-		void loadInitial();
+		// A loader can read route state even when the list key stays the same.
+		void untrack(loadInitial);
 	});
 
 	$effect(() => {
-		if (live.observeStamp(getLiveStamp()) === 'refresh') void refreshLatestPage();
+		if (live.observeStamp(getLiveStamp()) === 'refresh') void untrack(refreshLatestPage);
 	});
 
 	return {

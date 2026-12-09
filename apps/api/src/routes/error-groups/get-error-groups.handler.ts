@@ -2,6 +2,7 @@ import { Environment, ErrorGroupListItemSchema } from '@schemas';
 import { Elysia, t } from 'elysia';
 import { organizationPlugin, res } from '@/plugins';
 import { TABLES } from '~core/constants';
+import { readEnvironmentStats } from '~core/lib/read-environment-stats';
 import { db } from '~db';
 import {
 	decodeErrorGroupListCursor,
@@ -48,6 +49,7 @@ export const getErrorGroupsHandler = new Elysia().use(plugin).get(
 				'error_groups.resolved_via',
 				'error_groups.pending_resolution_type',
 				'error_groups.created_at',
+				'error_groups.environment_stats',
 			])
 			.where('error_groups.organization_id', '=', organizationId)
 			.where('error_groups.resolution_state', '=', 'open')
@@ -89,7 +91,14 @@ export const getErrorGroupsHandler = new Elysia().use(plugin).get(
 		const last = items.at(-1);
 
 		return res.ok({
-			items: items as ErrorGroupListItemSchema[],
+			items: items.map(({ environment_stats, ...item }) => {
+				const stats = readEnvironmentStats(environment_stats, query.environment);
+				return {
+					...item,
+					occurrence_count: stats?.count ?? null,
+					last_seen_at: stats?.last_seen_at ?? null,
+				};
+			}),
 			next_cursor:
 				hasMore && last
 					? encodeErrorGroupListCursor({
