@@ -2909,6 +2909,7 @@ type InvestigationsRoute = {
                 payload: {
                     status: "pending" | "running" | "completed" | "failed";
                     id: string;
+                    project_id: string;
                     github_repo_full_name: string | null;
                     confidence: "low" | "high" | "medium" | null;
                     error_group: {
@@ -3509,6 +3510,7 @@ type InvestigationsRoute = {
                 payload: {
                     status: "pending" | "running" | "completed" | "failed";
                     id: string;
+                    project_id: string;
                     github_repo_full_name: string | null;
                     confidence: "low" | "high" | "medium" | null;
                     error_group: {

@@ -8,7 +8,9 @@ declare global {
 			post?: import('$lib/pages/blog/lib/blog-post').BlogPost;
 			deploymentMode?: import('~env/deployment').DeploymentMode;
 		}
-		// interface PageState {}
+		interface PageState {
+			errorGroupInvestigation?: string | null;
+		}
 		// interface Platform {}
 	}
 }

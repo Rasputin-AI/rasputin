@@ -52,6 +52,7 @@ export const buildInvestigationDetail = async (
 
 	return {
 		id: investigation.id,
+		project_id: investigation.project_id,
 		github_repo_full_name: githubRepoFullName,
 		status: investigation.status,
 		confidence: investigation.confidence,

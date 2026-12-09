@@ -1,16 +1,15 @@
 <script lang="ts">
-	import { ROUTES } from '~core/constants';
 	import type { ErrorGroupHistoryItem } from '~core/data-types';
 	import { ArrowNarrowRightSvg, SearchSparkleSvg } from '~ui/lib/assets';
 	import { formatLiveInvestigation } from '../lib/format-error-group-history';
 
 	interface Props {
 		episode: Extract<ErrorGroupHistoryItem, { kind: 'episode' }>;
+		href: string;
 	}
 
-	let { episode }: Props = $props();
+	let { episode, href }: Props = $props();
 
-	const href = $derived(`${ROUTES.web.dashboard.investigations}/${episode.investigation_id}`);
 	const live = $derived(formatLiveInvestigation(episode, href));
 </script>
 

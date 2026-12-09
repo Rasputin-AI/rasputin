@@ -2103,6 +2103,7 @@ resolution_state: ResolutionState
 export type InvestigationDetailSchema = Static<typeof InvestigationDetailSchema>
 export const InvestigationDetailSchema = t.Object({
 id: t.String(),
+project_id: t.String(),
 github_repo_full_name: t.Union([
 t.String(),
 t.Null()

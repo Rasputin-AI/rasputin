@@ -2,7 +2,6 @@ export { AcceptOrganizationInvite } from './accept-organization-invite';
 export { AuthPage } from './auth';
 export { BlogIndexPage, BlogPostPage } from './blog';
 export { DocumentationPage } from './docs';
-export { InvestigationPage } from './investigation';
 export { LandingPage } from './landing-page';
 export { McpConsentPage } from './mcp-consent';
 export { OnboardingPage } from './onboarding';

@@ -7,6 +7,7 @@ import { message } from './conversation-fixtures';
 
 // Exercise the real rune-backed state without starting a browser or a server.
 const transpiler = new Bun.Transpiler({ loader: 'ts' });
+const scope = { projectId: 'project', errorGroupId: 'error-group' };
 plugin({
 	name: 'investigation-runes',
 	setup(build) {
@@ -24,7 +25,8 @@ test('completion refreshes metadata once from SSE without fetching the session a
 	let investigation = {
 		id: 'live-investigation',
 		status: 'running',
-		error_group: { resolution_state: 'unresolved' },
+		project_id: scope.projectId,
+		error_group: { id: scope.errorGroupId, resolution_state: 'unresolved' },
 	} as unknown as InvestigationDetailSchema;
 	const busy: InvestigationSessionSchema = {
 		conversationId: 'conversation',
@@ -62,7 +64,7 @@ test('completion refreshes metadata once from SSE without fetching the session a
 	}));
 
 	const { createInvestigationPage } = await import('../investigation-page.svelte');
-	const page = createInvestigationPage(investigation.id);
+	const page = createInvestigationPage(investigation.id, scope);
 	try {
 		await page.load();
 		await Promise.resolve();
@@ -93,7 +95,8 @@ test('opening a completed investigation fetches each resource once', async () =>
 	const investigation = {
 		id: 'investigation',
 		status: 'completed',
-		error_group: { resolution_state: 'unresolved' },
+		project_id: scope.projectId,
+		error_group: { id: scope.errorGroupId, resolution_state: 'unresolved' },
 	} as unknown as InvestigationDetailSchema;
 	const fetchMetadata = mock(async () => ({ success: true, investigation }));
 	const fetchSession = mock(async () => ({
@@ -126,7 +129,7 @@ test('opening a completed investigation fetches each resource once', async () =>
 	}));
 
 	const { createInvestigationPage } = await import('../investigation-page.svelte');
-	const page = createInvestigationPage(investigation.id);
+	const page = createInvestigationPage(investigation.id, scope);
 	try {
 		await page.load();
 		await Promise.resolve();
@@ -152,7 +155,8 @@ test('the page waits for both the session and changes before showing the report 
 	const investigation = {
 		id: 'investigation',
 		status: 'completed',
-		error_group: { resolution_state: 'unresolved' },
+		project_id: scope.projectId,
+		error_group: { id: scope.errorGroupId, resolution_state: 'unresolved' },
 	} as unknown as InvestigationDetailSchema;
 	const session = deferred<{
 		session: InvestigationSessionSchema;
@@ -178,7 +182,7 @@ test('the page waits for both the session and changes before showing the report 
 	}));
 
 	const { createInvestigationPage } = await import('../investigation-page.svelte');
-	const page = createInvestigationPage(investigation.id);
+	const page = createInvestigationPage(investigation.id, scope);
 
 	try {
 		expect(page.loading).toBe(true);
@@ -224,7 +228,8 @@ test('publishing uses the reviewed revision and enables updates only after the f
 		fix_pr_number: null,
 		fix_pr_revision_id: null,
 		fix_pr_url: null,
-		error_group: { resolution_state: 'unresolved' },
+		project_id: scope.projectId,
+		error_group: { id: scope.errorGroupId, resolution_state: 'unresolved' },
 	} as unknown as InvestigationDetailSchema;
 	let revisionId = 'fix-one';
 	let readOnly = true;
@@ -270,7 +275,7 @@ test('publishing uses the reviewed revision and enables updates only after the f
 	}));
 
 	const { createInvestigationPage } = await import('../investigation-page.svelte');
-	const page = createInvestigationPage(investigation.id);
+	const page = createInvestigationPage(investigation.id, scope);
 	try {
 		await page.load();
 		await Promise.resolve();

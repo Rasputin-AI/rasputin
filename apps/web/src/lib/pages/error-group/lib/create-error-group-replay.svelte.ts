@@ -6,7 +6,7 @@ export const createErrorGroupReplay = (getGroup: () => ErrorGroupDetailSchema) =
 	const errorGroupId = $derived(getGroup().id);
 	const occurrenceId = $derived(getGroup().stack?.occurrence_id);
 
-    let runtimeState = $state.raw<RuntimeExecutionState | null>(null);
+	let runtimeState = $state.raw<RuntimeExecutionState | null>(null);
 	let open = $state(false);
 
 	$effect(() => {

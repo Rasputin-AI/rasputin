@@ -77,10 +77,8 @@
 	</nav>
 
 	{#key errorGroupId}
-		<div class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
-			<div class="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
-				{@render children()}
-			</div>
+		<div class="flex min-h-0 min-w-0 flex-1 overflow-hidden">
+			{@render children()}
 		</div>
 	{/key}
 </div>

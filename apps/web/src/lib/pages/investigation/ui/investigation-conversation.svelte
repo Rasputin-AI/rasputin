@@ -13,9 +13,10 @@
 		conversation: InvestigationConversation;
 		changes: InvestigationChanges;
 		pullRequest: InvestigationPullRequest;
+		active: boolean;
 	}
 
-	let { investigation, conversation, changes, pullRequest }: Props = $props();
+	let { investigation, conversation, changes, pullRequest, active }: Props = $props();
 
 	let changesOpen = $state(false);
 	let timeline = $state<{
@@ -46,7 +47,7 @@
 	</section>
 
 	<InvestigationChangesPanel
-		open={changesOpen}
+		open={active && changesOpen}
 		{changes}
 		{working}
 		onClose={() => {

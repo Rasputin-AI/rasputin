@@ -164,7 +164,6 @@ export const createInvestigationConversation = (
 		seededFromInvestigation = true;
 		if (!nextInitialRun) return;
 
-		// Session starts before metadata; an already-idle workspace may still be the initial turn.
 		awaitingCompletion = true;
 		if (session?.status.type === 'idle') finishTurn();
 	};

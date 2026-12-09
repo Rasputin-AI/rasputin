@@ -21,6 +21,9 @@ const serverDocs = (
 	security: securityDocs(platform),
 });
 
+const projectErrorGroup = (projectId: string, errorGroupId: string) =>
+	`/dashboard/project/${projectId}/errors/${errorGroupId}`;
+
 export const ROUTES = {
 	web: {
 		root: '/',
@@ -64,8 +67,13 @@ export const ROUTES = {
 				`/dashboard/project/${projectId}/executions/${executionTypeId}`,
 			projectIntegrations: (projectId: string) => `/dashboard/project/${projectId}/integrations`,
 			projectSettings: (projectId: string) => `/dashboard/project/${projectId}/settings`,
-			projectErrorGroup: (projectId: string, errorGroupId: string) =>
-				`/dashboard/project/${projectId}/errors/${errorGroupId}`,
+			projectErrorGroup,
+			projectErrorGroupInvestigation: (
+				projectId: string,
+				errorGroupId: string,
+				investigationId = '',
+			) =>
+				`${projectErrorGroup(projectId, errorGroupId)}?investigation=${encodeURIComponent(investigationId)}`,
 		},
 	},
 };

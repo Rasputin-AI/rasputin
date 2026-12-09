@@ -97,7 +97,10 @@ const toResolvedBeat = (item: HistoryResolved): TimelineBeatEntry => ({
 	node: { variant: 'resolved' },
 });
 
-const collapseBeats = (items: ErrorGroupHistoryItem[]): CollapsedEntry[] => {
+const collapseBeats = (
+	items: ErrorGroupHistoryItem[],
+	investigationHref: (id: string) => string,
+): CollapsedEntry[] => {
 	const entries: CollapsedEntry[] = [];
 	let beatRun: HistoryBeat[] = [];
 
@@ -129,9 +132,7 @@ const collapseBeats = (items: ErrorGroupHistoryItem[]): CollapsedEntry[] => {
 			entries.push({
 				type: 'beat',
 				key: `fix-deployed:${item.investigation_id}:${item.deploy_id}`,
-				href: item.investigation_id
-					? `${ROUTES.web.dashboard.investigations}/${item.investigation_id}`
-					: undefined,
+				href: item.investigation_id ? investigationHref(item.investigation_id) : undefined,
 				label: item.still_occurring ? 'Fix deployed, error still occurring' : 'Fix deployed',
 				when: formatCompactAgo(asDate(item.created_at)),
 				node: { variant: 'info' },
@@ -220,6 +221,7 @@ const formatEpisodeTimelineLabel = (
 const enrichEpisodeEntry = (
 	entry: { type: 'episode'; key: string; episode: HistoryEpisode },
 	liveEpisodeId: string | null,
+	href: string,
 ): TimelineEpisodeEntry => {
 	const { episode } = entry;
 
@@ -228,7 +230,7 @@ const enrichEpisodeEntry = (
 		key: entry.key,
 		label: formatEpisodeTimelineLabel(episode, liveEpisodeId),
 		when: formatUtcShortDate(asDate(episode.created_at)),
-		href: `${ROUTES.web.dashboard.investigations}/${episode.investigation_id}`,
+		href,
 		node: getEpisodeNode(episode, liveEpisodeId),
 	};
 };
@@ -247,11 +249,20 @@ export const buildErrorGroupTimeline = (
 	group: ErrorGroupDetailSchema,
 	liveEpisodeId: string | null = null,
 ): TimelineEntry[] => {
-	const collapsed = collapseBeats(pastErrorGroupHistory(group, liveEpisodeId));
+	const investigationHref = (id: string) =>
+		ROUTES.web.dashboard.projectErrorGroupInvestigation(group.project_id, group.id, id);
+
+	const collapsed = collapseBeats(pastErrorGroupHistory(group, liveEpisodeId), investigationHref);
+
 	const entries: TimelineEntry[] = collapsed.map((entry) => {
 		if (entry.type === 'episode') {
-			return enrichEpisodeEntry(entry, liveEpisodeId);
+			return enrichEpisodeEntry(
+				entry,
+				liveEpisodeId,
+				investigationHref(entry.episode.investigation_id),
+			);
 		}
+
 		return entry;
 	});
 

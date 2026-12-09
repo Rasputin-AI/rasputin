@@ -13,6 +13,7 @@ export type InvestigationDetailGroup = {
 
 export type InvestigationDetailSchema = {
 	id: string;
+	project_id: string;
 	github_repo_full_name: string | null;
 	status: InvestigationStatus;
 	confidence: InvestigationConfidence | null;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ROUTES } from '~core/constants';
 	import type {
 		ErrorGroupDetailSchema,
 		ErrorGroupPendingResolutionSchema,
@@ -16,6 +17,7 @@
 
 	interface Props {
 		group: ErrorGroupDetailSchema;
+		active: boolean;
 		launching: boolean;
 		resolveFeedback: string | null;
 		onLaunchInvestigation: () => void;
@@ -26,6 +28,7 @@
 
 	let {
 		group,
+		active,
 		launching,
 		resolveFeedback,
 		onLaunchInvestigation,
@@ -38,18 +41,24 @@
 	const liveEpisode = $derived(liveErrorGroupEpisode(group));
 	const showPendingResolutionNotice = $derived(hasErrorGroupPendingResolution(group));
 	const replay = createErrorGroupReplay(() => group);
+
+	$effect(() => {
+		if (!active) replay.close();
+	});
 </script>
 
 <div class="flex min-w-0 flex-col gap-8 pt-6">
-	<ErrorGroupHeader
-		{group}
-		{launching}
-		{onLaunchInvestigation}
-		{onManualResolveSuccess}
-		{onPendingResolutionSuccess}
-		{onMarkAsNoiseSuccess}
-		onViewExecutions={replay.runtimeState ? replay.show : undefined}
-	/>
+	{#if active}
+		<ErrorGroupHeader
+			{group}
+			{launching}
+			{onLaunchInvestigation}
+			{onManualResolveSuccess}
+			{onPendingResolutionSuccess}
+			{onMarkAsNoiseSuccess}
+			onViewExecutions={replay.runtimeState ? replay.show : undefined}
+		/>
+	{/if}
 
 	{#if showPendingResolutionNotice}
 		<ErrorGroupPendingResolutionNotice {group} />
@@ -60,7 +69,10 @@
 	<ErrorGroupBarChart dailyCounts={group.daily_counts} />
 
 	{#if liveEpisode}
-		<ErrorGroupLiveInvestigation episode={liveEpisode} />
+		<ErrorGroupLiveInvestigation
+			episode={liveEpisode}
+			href={ROUTES.web.dashboard.projectErrorGroupInvestigation(group.project_id, group.id, liveEpisode.investigation_id)}
+		/>
 	{/if}
 
 	<ErrorGroupStack errorGroupId={group.id} stack={group.stack} hasRuntimeReplay={!!replay.runtimeState} />
@@ -70,7 +82,7 @@
 	{/if}
 </div>
 
-{#if replay.open && replay.runtimeState && group.stack}
+{#if active && replay.open && replay.runtimeState && group.stack}
 	<ErrorGroupReplay
 		errorGroupId={group.id}
 		occurrenceId={group.stack.occurrence_id}

@@ -5,7 +5,10 @@ import { createInvestigationConversation } from './investigation-conversation.sv
 import { createInvestigationPullRequest } from './investigation-pull-request.svelte';
 import { isInitialInvestigation } from './is-initial-investigation';
 
-export const createInvestigationPage = (investigationId: string) => {
+export const createInvestigationPage = (
+	investigationId: string,
+	scope: { projectId: string; errorGroupId: string },
+) => {
 	let investigation = $state.raw<InvestigationDetailSchema | null>(null);
 	let error = $state<string | null>(null);
 	let disposed = false;
@@ -51,15 +54,25 @@ export const createInvestigationPage = (investigationId: string) => {
 	};
 
 	const load = async () => {
-		void conversation.refresh();
-		void changes.refresh();
-
 		try {
 			const next = await fetchInvestigation(investigationId);
 			if (disposed) return;
 
-			if (next.investigation) applyInvestigation(next.investigation);
-			else error = next.errorMessage ?? 'Failed to fetch investigation';
+			if (!next.investigation) {
+				error = next.errorMessage ?? 'Failed to fetch investigation';
+				return;
+			}
+			if (
+				next.investigation.project_id !== scope.projectId ||
+				next.investigation.error_group.id !== scope.errorGroupId
+			) {
+				error = 'Investigation not found for this error.';
+				return;
+			}
+
+			applyInvestigation(next.investigation);
+			void conversation.refresh();
+			void changes.refresh();
 		} catch {
 			if (!disposed) error = 'Failed to fetch investigation';
 		}
