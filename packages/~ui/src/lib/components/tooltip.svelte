@@ -12,9 +12,10 @@
 			helpIcon?: string;
 		};
 		children?: Snippet;
+		label?: string;
 	}
 
-	let { content, classes = {}, children }: Props = $props();
+	let { content, classes = {}, children, label }: Props = $props();
 
 	const tooltipId = `tooltip-${uuidv7()}`;
 
@@ -90,6 +91,7 @@
 	<span
 		bind:this={anchorEl}
 		role="group"
+
 		class={['inline-flex min-w-0 max-w-full cursor-help', classes.container]
 			.filter(Boolean)
 			.join(' ')}
@@ -105,15 +107,23 @@
 		<button
 			bind:this={anchorEl}
 			type="button"
-			class="flex cursor-help items-center justify-center rounded-sm text-foreground-lighter transition-colors hover:text-foreground-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-200"
+			class={[
+				'flex cursor-help items-center justify-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-200',
+				!label && 'text-foreground-lighter transition-colors hover:text-foreground-default',
+			]}
 			aria-describedby={open ? tooltipId : undefined}
 			onmouseenter={show}
 			onmouseleave={hide}
 			onfocus={show}
 			onblur={hide}
+			onclick={label ? show : undefined}
 		>
-			<HelpSvg class="{classes.helpIcon} size-4 shrink-0" />
-			<span class="sr-only">More information</span>
+			{#if label}
+				{label}
+			{:else}
+				<HelpSvg class="{classes.helpIcon} size-4 shrink-0" />
+				<span class="sr-only">More information</span>
+			{/if}
 		</button>
 	</span>
 {/if}

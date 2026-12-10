@@ -2,7 +2,7 @@
 	import { ROUTES } from '~core/constants';
 	import type { ExecutionTypeListItem, FunctionListSort } from '~core/data-types';
 	import type { Environment } from '~db/schemas/schema-primitives';
-	import { InfiniteScroll } from '~ui/lib/components';
+	import { InfiniteScroll, Tooltip } from '~ui/lib/components';
 	import { fetchExecutionTypes } from '../lib';
 	import ExecutionTypeRow from './execution-type-row.svelte';
 
@@ -47,26 +47,32 @@
 						<th
 							scope="col"
 							class="w-[14%] px-3 text-right {headerCellClass}"
-							title="Times this execution was called"
+
 							aria-sort={sort === 'calls' ? 'descending' : undefined}
 						>
-							Calls {sort === 'calls' ? '↓' : ''}
+							<Tooltip label={sort === 'calls' ? 'Calls ↓' : 'Calls'} content="Number of runs started" />
 						</th>
 						<th
 							scope="col"
 							class="w-[16%] px-3 text-right {headerCellClass}"
-							title="Average run duration"
+
 							aria-sort={sort === 'average' ? 'descending' : undefined}
 						>
-							Average {sort === 'average' ? '↓' : ''}
+							<Tooltip
+								label={sort === 'average' ? 'Average ↓' : 'Average'}
+								content="Average time from start to finish"
+							/>
 						</th>
 						<th
 							scope="col"
 							class="w-[14%] px-3 text-right {headerCellClass}"
-							title="Failure rate"
+
 							aria-sort={sort === 'failure' ? 'descending' : undefined}
 						>
-							Failure {sort === 'failure' ? '↓' : ''}
+							<Tooltip
+								label={sort === 'failure' ? 'Failure ↓' : 'Failure'}
+								content="Percent of finished runs that failed"
+							/>
 						</th>
 						<th scope="col" class="w-32 pr-3 pl-4 text-right {headerCellClass}">Last observed</th>
 					</tr>

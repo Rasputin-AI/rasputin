@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import type { FunctionListItem, FunctionListPayload, FunctionListSort } from '~core/data-types';
-	import { InfiniteScroll } from '~ui/lib/components';
+	import { InfiniteScroll, Tooltip } from '~ui/lib/components';
 	import {
 		functionListItemKey,
 		functionListKeyEventDelta,
@@ -89,26 +89,35 @@
 							<th
 								scope="col"
 								class="w-[20%] px-3 text-right {headerClass}"
-								title="Invocations started in the selected window"
+
 								aria-sort={sort === 'calls' ? 'descending' : undefined}
 							>
-								Calls {sort === 'calls' ? '↓' : ''}
+								<Tooltip
+									label={sort === 'calls' ? 'Calls ↓' : 'Calls'}
+									content="Calls started in the selected time range"
+								/>
 							</th>
 							<th
 								scope="col"
 								class="w-[22%] px-3 text-right {headerClass}"
-								title="Average inclusive wall duration"
+
 								aria-sort={sort === 'average' ? 'descending' : undefined}
 							>
-								Average {sort === 'average' ? '↓' : ''}
+								<Tooltip
+									label={sort === 'average' ? 'Average ↓' : 'Average'}
+									content="Average time per call, including nested calls"
+								/>
 							</th>
 							<th
 								scope="col"
 								class="w-[18%] px-3 pr-6 text-right {headerClass}"
-								title="Failure rate"
+
 								aria-sort={sort === 'failure' ? 'descending' : undefined}
 							>
-								Failed {sort === 'failure' ? '↓' : ''}
+								<Tooltip
+									label={sort === 'failure' ? 'Failed ↓' : 'Failed'}
+									content="Percent of finished calls that failed"
+								/>
 							</th>
 						</tr>
 					</thead>

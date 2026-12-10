@@ -88,7 +88,7 @@
 	@media (min-height: 1000px) {
 		.hero-layout {
 			--copy-top: 192px;
-			min-height: max(832px, round(down, 80dvh, 64px));
+			min-height: clamp(832px, round(down, 80dvh, 64px), 896px);
 		}
 	}
 
