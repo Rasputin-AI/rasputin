@@ -9,7 +9,7 @@
 </script>
 
 <header class="scan-header border-b border-border-default">
-	<div class="mx-auto w-full max-w-5xl px-8 pt-28 pb-10 sm:px-5 sm:pt-24">
+	<div class="mx-auto w-full max-w-5xl px-8 pt-28 pb-10 sm:px-5 sm:pt-10 sm:pb-8">
 		<div class="flex items-center gap-4">
 			{#if scan.logo_url}
 				<img

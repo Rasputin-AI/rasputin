@@ -23,7 +23,7 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<a class="contents" href={ROUTES.web.root}>
+<a class="contents sm:hidden" href={ROUTES.web.root}>
 	<img
 		draggable="false"
 		src="/logos/rasputin-logo-transparent-bg-v1.png"

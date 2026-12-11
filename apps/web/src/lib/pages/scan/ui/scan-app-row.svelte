@@ -17,6 +17,22 @@
 	const id = $props.id();
 </script>
 
+{#snippet status()}
+	{#if isSupported(app)}
+		<span
+			class="shrink-0 rounded-pill border border-pill-success-border bg-pill-success-bg px-2.5 py-0.5 text-xs font-medium text-pill-success-fg"
+		>
+			Supported
+		</span>
+	{:else}
+		<span
+			class="shrink-0 rounded-pill border border-pill-neutral-border bg-pill-neutral-bg px-2.5 py-0.5 text-xs font-medium text-pill-neutral-fg"
+		>
+			Not supported
+		</span>
+	{/if}
+{/snippet}
+
 <div>
 	<button
 		type="button"
@@ -40,21 +56,14 @@
 					</span>
 				{/each}
 			</span>
+			<span class="mt-2 hidden sm:block">
+				{@render status()}
+			</span>
 		</span>
 
-		{#if isSupported(app)}
-			<span
-				class="shrink-0 rounded-pill border border-pill-success-border bg-pill-success-bg px-2.5 py-0.5 text-xs font-medium text-pill-success-fg"
-			>
-				Supported
-			</span>
-		{:else}
-			<span
-				class="shrink-0 rounded-pill border border-pill-neutral-border bg-pill-neutral-bg px-2.5 py-0.5 text-xs font-medium text-pill-neutral-fg"
-			>
-				Not supported
-			</span>
-		{/if}
+		<span class="shrink-0 sm:hidden">
+			{@render status()}
+		</span>
 
 		<ChevronRightSvg
 			class="size-4 shrink-0 text-foreground-lighter motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out {open
