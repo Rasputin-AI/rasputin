@@ -72,7 +72,9 @@
 		<p class="mb-4 max-w-2xl leading-relaxed text-foreground-light sm:text-sm">
 			Put
 			<code class="font-mono text-[0.875em]">// @rasputin-ignore-file</code>
-			at the top of a file to skip instrumentation. Nothing in that file is recorded.
+			at the top of a file, followed by a blank line, to skip instrumentation. Nothing in that file is
+			recorded. If you compile with <code class="font-mono text-[0.875em]">tsc</code>, leave
+			<code class="font-mono text-[0.875em]">removeComments</code> off, or the comment is lost.
 		</p>
 		<DocsCodeBlock
 			code={ignoreFileExample}

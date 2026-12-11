@@ -57,7 +57,7 @@ Before changing files, inspect this repository and determine:
 
 1. Which ${sdk} services exist and should use Rasputin.
 2. Whether each relevant service already initializes Rasputin with RasputinInit.
-3. Whether the service compiles TypeScript to JavaScript before it starts, or runs TypeScript directly (for example bun src/app.ts).
+3. How the service is built: bundled (Vite SSR, Rolldown, tsdown, Rollup, esbuild, or tsup), compiled with tsc into one file per source file, or run without a build step (for example bun src/app.ts).
 4. Which runtime starts each service in staging or production (Node, Bun, or both).
 5. Whether automatic instrumentation is supported for that service's runtime and build output.
 
@@ -70,28 +70,35 @@ Hard stop. Rasputin must already be installed:
 
 If the repository contains more than one service, list every service you found and which ones already have RasputinInit. Ask which single service to instrument in this run if it is not clear. Do not configure multiple services in one run unless the user explicitly asks for all of them.
 
-Prefer build-time instrumentation when the service already compiles TypeScript:
+Pick the method from how the service runs in staging or production.
 
+Bundled with Vite (SSR builds), Rolldown, tsdown, or Rollup:
+- Add rasputin() from ${packageName}/bundler to the existing plugins list
+- Rollup: list it first, and keep function and class names if the build minifies
+- tsdown: add workspace packages to deps.alwaysBundle so they are recorded
+
+Bundled with esbuild or tsup:
+- Add rasputin() from ${packageName}/esbuild to plugins (esbuild) or esbuildPlugins (tsup)
+- List it after any other plugin that loads source files
+- tsup: set sourcemap: true, and add workspace packages to noExternal
+
+For both, call rasputin({ release: process.env.RASPUTIN_RELEASE, projectApiKey: process.env.RASPUTIN_PROJECT_API_KEY }) with the same release as RasputinInit, and make sure both variables are set where the service is built. Do not add --import or --preload to a bundled service. If the bundle is started with node --enable-source-maps, tell the developer that Rasputin reports wrong function and package names with that flag, and ask before removing it.
+
+Compiled with tsc into one output file per source file:
 - After the existing compile step, run rasputin-instrument on the compiled output, for example: tsc && rasputin-instrument dist
 - Start the process as usual with no extra flags: node dist/app.js or bun dist/app.js
 - Have TypeScript write .js.map files next to the output so recorded functions still point at the original .ts sources
-- Do not add --import or --preload in production when this path is in place
+- With pnpm and a framework SDK, add @rasputin-ai/node as a dependency, which provides rasputin-instrument
 
-Use --preload or --import only when the service runs TypeScript directly. rasputin-instrument rewrites compiled .js files on disk and does not run against TypeScript source such as bun src/app.ts.
+No build step:
+- Bun, including TypeScript: ${preloadFlag}
+- Node.js, JavaScript files only: ${importFlag}
 
-Bun:
-- ${preloadFlag}
+Use the package that service already imports. Prefer updating existing build and start scripts. Do not introduce tsx, a custom Node loader stack, or a new build tool just to enable instrumentation.
 
-Node:
-- ${importFlag}
+Automatic instrumentation needs Node.js 22.15 or newer, or Bun 1.3 or newer. It is not supported for webpack, Next.js, bun build, tsx, custom Node loader stacks, Node's built-in TypeScript, or serverless and edge runtimes (AWS Lambda, Vercel and Netlify functions, Cloudflare Workers, Deno, and similar). Rasputin needs a long-running Node or Bun process. If a service falls into an unsupported category, make no instrumentation script changes for it. Explain why. For long-running Node or Bun services that cannot use auto-instrumentation, point the developer to execution.createScope() and execution.trace() instead. Do not use execution.run(). That API no longer exists. Do not add a serverless handler wrapper.
 
-Use the package that service already imports. Prefer updating existing build and start scripts. Do not introduce tsx, a custom Node loader stack, or a bundler change just to enable instrumentation.
-
-Automatic instrumentation is supported for TypeScript compiled to multiple JavaScript files (use rasputin-instrument dist after tsc, with adjacent source maps), Bun 1.3.x with directly loaded JavaScript and TypeScript (use --preload), and Node.js 22.15 or newer with unbundled ESM/CJS (use rasputin-instrument, or --import). Node 22 and 24 are the supported LTS lines.
-
-It is not supported for single-file bundles (esbuild, tsup, webpack, Vite SSR, Next.js), tsx, custom Node loader stacks, Node native TypeScript execution, or serverless and edge runtimes (AWS Lambda, Vercel and Netlify functions, Cloudflare Workers, Deno, and similar). Rasputin needs a long-running Node or Bun process. If a service falls into an unsupported category, make no instrumentation script changes for it. Explain why. For unbundled long-running Node or Bun that still cannot use auto-instrumentation, point the developer to execution.createScope() and execution.trace() instead. Do not use execution.run(). That API no longer exists. Do not add a serverless handler wrapper.
-
-If configuration is required, make the smallest possible change. Prefer adding rasputin-instrument to an existing compile step for staging and production. Only change start scripts to --import or --preload when the service runs TypeScript directly. Do not add helper modules, new files, or unrelated changes unless strictly necessary.
+If configuration is required, make the smallest possible change: the plugin in an existing build config, rasputin-instrument after an existing compile step, or --preload or --import on a service with no build step. Do not add helper modules, new files, or unrelated changes unless strictly necessary.
 ${httpScopeNote}
 When showing execution.createScope(), use this pattern on the existing Rasputin client (${clientName} for ${packageName}). scope.run() only enters the recording's async context and returns exactly what the callback returned. It does not wrap, replace, or observe Promises. The caller owns await, observeError, captureException, and finish(). Call scope.captureInput() with the job payload or other input you want retained on failure, including in light adaptive mode:
 

@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { isMobile } from '~utils/platform-info';
 	import { getInstallationConfigurationPrompt } from '../lib';
-	import { getDocsLinkPlatform, getDocsTrackSdkLabel } from '../lib/docs-platform';
+	import { getDocsLinkPlatform, getDocsPath, getDocsTrackSdkLabel } from '../lib/docs-platform';
 	import DocsCopyPromptButton from './docs-copy-prompt-button.svelte';
 	import InstallationChecklist from './installation-checklist.svelte';
 
@@ -28,7 +28,11 @@
 		{/if}
 	</h1>
 	<p class="max-w-xl text-lg leading-relaxed text-foreground-light sm:text-base">
-		{description}
+		{description} Not sure your setup works?
+		<a
+			class="font-medium text-brand-link hover:underline"
+			href={getDocsPath(linkPlatform, 'compatibility')}>Check compatibility</a
+		>.
 	</p>
 	{#if isMobile}
 		<DocsCopyPromptButton

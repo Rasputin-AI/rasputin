@@ -2,12 +2,14 @@ import type { Component } from 'svelte';
 import { publicPagePathname } from '$lib/shared/seo/markdown-alias-path';
 import { ROUTES } from '~core/constants';
 import BasicUsagePage from '../ui/basic-usage.svelte';
+import CompatibilityPage from '../ui/compatibility.svelte';
 import InstallationPage from '../ui/installation.svelte';
 import McpPage from '../ui/mcp.svelte';
 import ReleaseSetupPage from '../ui/release-setup.svelte';
 import RuntimeRecorderPage from '../ui/runtime-recorder.svelte';
-import RuntimeRecorderCompatibilityPage from '../ui/runtime-recorder-compatibility.svelte';
-import RuntimeRecorderSetupPage from '../ui/runtime-recorder-setup-page.svelte';
+import RuntimeRecorderConfigurationPage from '../ui/runtime-recorder-configuration.svelte';
+import RuntimeRecorderExecutionsPage from '../ui/runtime-recorder-executions.svelte';
+import RuntimeRecorderInstrumentPage from '../ui/runtime-recorder-instrument.svelte';
 import SdksPage from '../ui/sdks.svelte';
 import SecurityPage from '../ui/security.svelte';
 import SecurityCompliancePage from '../ui/security-compliance.svelte';
@@ -17,21 +19,22 @@ import SelfHostPage from '../ui/self-host.svelte';
 import SveltekitConfigureReleasesPage from '../ui/sveltekit-configure-releases.svelte';
 import SveltekitInstallationPage from '../ui/sveltekit-installation.svelte';
 import SveltekitRuntimeRecorderPage from '../ui/sveltekit-runtime-recorder.svelte';
-import SveltekitRuntimeRecorderCompatibilityPage from '../ui/sveltekit-runtime-recorder-compatibility.svelte';
-import SveltekitRuntimeRecorderSetupPage from '../ui/sveltekit-runtime-recorder-setup.svelte';
+import SveltekitRuntimeRecorderExecutionsPage from '../ui/sveltekit-runtime-recorder-executions.svelte';
 import SveltekitUsagePage from '../ui/sveltekit-usage.svelte';
 import WelcomePage from '../ui/welcome.svelte';
 import type { DocsArea, DocsPageRole, DocsPlatform, DocsServerPlatform } from './docs-platform';
 import { getDocsPath } from './docs-platform';
 import {
 	BASIC_USAGE_SECTIONS,
+	COMPATIBILITY_SECTIONS,
+	CONFIGURATION_SECTIONS,
 	type DocumentationSection,
+	EXECUTIONS_SECTIONS,
 	INSTALLATION_SECTIONS,
+	INSTRUMENT_SECTIONS,
 	MCP_SECTIONS,
 	RELEASE_SETUP_SECTIONS,
-	RUNTIME_RECORDER_COMPATIBILITY_SECTIONS,
 	RUNTIME_RECORDER_OVERVIEW_SECTIONS,
-	RUNTIME_RECORDER_SETUP_SECTIONS,
 	SDKS_SECTIONS,
 	SECURITY_COMPLIANCE_SECTIONS,
 	SECURITY_DATA_HANDLING_SECTIONS,
@@ -39,7 +42,6 @@ import {
 	SECURITY_REDACTION_SECTIONS,
 	SELF_HOST_SECTIONS,
 	SVELTEKIT_INSTALLATION_SECTIONS,
-	SVELTEKIT_RUNTIME_RECORDER_SETUP_SECTIONS,
 	SVELTEKIT_USAGE_SECTIONS,
 } from './documentation-page-toc';
 
@@ -102,32 +104,42 @@ const SERVER_PAGE_DEFINITIONS: ServerPageDefinition[] = [
 		toc: [
 			RUNTIME_RECORDER_OVERVIEW_SECTIONS.howItWorks,
 			RUNTIME_RECORDER_OVERVIEW_SECTIONS.twoSteps,
-			RUNTIME_RECORDER_OVERVIEW_SECTIONS.whereToGo,
 		],
 		component: RuntimeRecorderPage,
 	},
 	{
-		role: 'runtimeRecorderCompatibility',
-		nav: { sectionId: 'runtime-recorder', label: 'Auto-instrumentation' },
-		toc: [RUNTIME_RECORDER_COMPATIBILITY_SECTIONS.runtimeSupport],
-		component: RuntimeRecorderCompatibilityPage,
+		role: 'runtimeRecorderSetup',
+		nav: { sectionId: 'runtime-recorder', label: 'Instrument your code' },
+		toc: [
+			INSTRUMENT_SECTIONS.bundled,
+			INSTRUMENT_SECTIONS.rolldownAndVite,
+			INSTRUMENT_SECTIONS.esbuildAndTsup,
+			INSTRUMENT_SECTIONS.compiledJavaScript,
+			INSTRUMENT_SECTIONS.noBuildStep,
+		],
+		component: RuntimeRecorderInstrumentPage,
 	},
 	{
-		role: 'runtimeRecorderSetup',
-		nav: { sectionId: 'runtime-recorder', label: 'Instrumentation & executions' },
+		role: 'runtimeRecorderExecutions',
+		nav: { sectionId: 'runtime-recorder', label: 'Executions' },
 		toc: [
-			RUNTIME_RECORDER_SETUP_SECTIONS.automaticInstrumentation,
-			RUNTIME_RECORDER_SETUP_SECTIONS.compiledJavaScript,
-			RUNTIME_RECORDER_SETUP_SECTIONS.runningTypeScriptDirectly,
-			RUNTIME_RECORDER_SETUP_SECTIONS.executions,
-			RUNTIME_RECORDER_SETUP_SECTIONS.httpRequests,
-			RUNTIME_RECORDER_SETUP_SECTIONS.backgroundJobs,
-			RUNTIME_RECORDER_SETUP_SECTIONS.executionLifecycle,
-			RUNTIME_RECORDER_SETUP_SECTIONS.manualInstrumentation,
-			RUNTIME_RECORDER_SETUP_SECTIONS.adaptiveMode,
-			RUNTIME_RECORDER_SETUP_SECTIONS.recorderConfiguration,
+			EXECUTIONS_SECTIONS.kinds,
+			EXECUTIONS_SECTIONS.httpRequests,
+			EXECUTIONS_SECTIONS.backgroundJobs,
+			EXECUTIONS_SECTIONS.executionLifecycle,
+			EXECUTIONS_SECTIONS.manualInstrumentation,
 		],
-		component: RuntimeRecorderSetupPage,
+		component: RuntimeRecorderExecutionsPage,
+	},
+	{
+		role: 'runtimeRecorderConfiguration',
+		nav: { sectionId: 'runtime-recorder', label: 'Configuration' },
+		toc: [
+			CONFIGURATION_SECTIONS.adaptiveMode,
+			CONFIGURATION_SECTIONS.recorderOptions,
+			CONFIGURATION_SECTIONS.sensitiveData,
+		],
+		component: RuntimeRecorderConfigurationPage,
 	},
 ];
 
@@ -216,29 +228,28 @@ const SVELTEKIT_PAGE_DEFINITIONS: ServerPageDefinition[] = [
 		toc: [
 			RUNTIME_RECORDER_OVERVIEW_SECTIONS.howItWorks,
 			RUNTIME_RECORDER_OVERVIEW_SECTIONS.twoSteps,
-			RUNTIME_RECORDER_OVERVIEW_SECTIONS.whereToGo,
 		],
 		component: SveltekitRuntimeRecorderPage,
 	},
 	{
-		role: 'runtimeRecorderCompatibility',
-		nav: { sectionId: 'runtime-recorder', label: 'Auto-instrumentation' },
-		toc: [RUNTIME_RECORDER_COMPATIBILITY_SECTIONS.runtimeSupport],
-		component: SveltekitRuntimeRecorderCompatibilityPage,
+		role: 'runtimeRecorderExecutions',
+		nav: { sectionId: 'runtime-recorder', label: 'Executions' },
+		toc: [
+			EXECUTIONS_SECTIONS.httpRequests,
+			EXECUTIONS_SECTIONS.backgroundJobs,
+			EXECUTIONS_SECTIONS.executionLifecycle,
+		],
+		component: SveltekitRuntimeRecorderExecutionsPage,
 	},
 	{
-		role: 'runtimeRecorderSetup',
-		nav: { sectionId: 'runtime-recorder', label: 'Instrumentation & executions' },
+		role: 'runtimeRecorderConfiguration',
+		nav: { sectionId: 'runtime-recorder', label: 'Configuration' },
 		toc: [
-			SVELTEKIT_RUNTIME_RECORDER_SETUP_SECTIONS.automaticInstrumentation,
-			RUNTIME_RECORDER_SETUP_SECTIONS.executions,
-			RUNTIME_RECORDER_SETUP_SECTIONS.httpRequests,
-			RUNTIME_RECORDER_SETUP_SECTIONS.backgroundJobs,
-			RUNTIME_RECORDER_SETUP_SECTIONS.executionLifecycle,
-			RUNTIME_RECORDER_SETUP_SECTIONS.adaptiveMode,
-			SVELTEKIT_RUNTIME_RECORDER_SETUP_SECTIONS.recorderConfiguration,
+			CONFIGURATION_SECTIONS.adaptiveMode,
+			CONFIGURATION_SECTIONS.recorderOptions,
+			CONFIGURATION_SECTIONS.sensitiveData,
 		],
-		component: SveltekitRuntimeRecorderSetupPage,
+		component: RuntimeRecorderConfigurationPage,
 	},
 ];
 
@@ -303,6 +314,23 @@ export const DOCS_PAGES: DocsPage[] = [
 		platform: 'sveltekit' as const,
 		path: getDocsPath('sveltekit', definition.role),
 	})),
+	// Shared by every SDK, and listed last so it closes the "Get Started" group in the sidebar.
+	{
+		path: ROUTES.web.documentation.sdks.compatibility,
+		area: 'sdks',
+		role: 'compatibility',
+		nav: { sectionId: 'getting-started', label: 'Compatibility' },
+		toc: [
+			COMPATIBILITY_SECTIONS.runtimes,
+			COMPATIBILITY_SECTIONS.frameworks,
+			COMPATIBILITY_SECTIONS.builds,
+			COMPATIBILITY_SECTIONS.knownLimitations,
+			COMPATIBILITY_SECTIONS.copiedFunctions,
+			COMPATIBILITY_SECTIONS.wrongNames,
+			COMPATIBILITY_SECTIONS.missingNames,
+		],
+		component: CompatibilityPage,
+	},
 ];
 
 export const getDocsPage = (pathname: string): DocsPage | undefined => {

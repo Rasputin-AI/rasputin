@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { getDocsPlatformFromPath } from '$lib/pages/docs/lib/docs-platform';
+	import { getDocsSidebarPlatform } from '$lib/pages/docs/lib/docs-sidebar-platform.svelte';
 	import DocsPlatformSwitcher from '$lib/pages/docs/ui/docs-platform-switcher.svelte';
 	import { publicPagePathname } from '$lib/shared/seo/markdown-alias-path';
 	import { getDocumentationNavbarSections } from './documentation-navbar-sections';
@@ -13,8 +13,8 @@
 	let { class: className = '', onNavigate }: Props = $props();
 
 	const currentPath = $derived(publicPagePathname(page.url.pathname));
-	const sections = $derived(getDocumentationNavbarSections(currentPath));
-	const platform = $derived(getDocsPlatformFromPath(currentPath));
+	const platform = $derived(getDocsSidebarPlatform(currentPath));
+	const sections = $derived(getDocumentationNavbarSections(currentPath, platform));
 </script>
 
 <nav

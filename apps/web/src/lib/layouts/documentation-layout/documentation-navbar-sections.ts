@@ -1,6 +1,6 @@
 import type { Component } from 'svelte';
 import { DOCS_PAGES, type DocsNavSectionId } from '$lib/pages/docs/lib/docs-page-catalog';
-import { isDocsNavPageVisible } from '$lib/pages/docs/lib/docs-platform';
+import { type DocsPlatform, isDocsNavPageVisible } from '$lib/pages/docs/lib/docs-platform';
 import { CircleCaretSvg, KeySvg, PlayBugSvg } from '~ui/lib/assets';
 
 type DocumentationNavChild = {
@@ -33,9 +33,12 @@ const DOCS_NAV_SECTION_CHROME: Omit<DocumentationNavSection, 'children'>[] = [
 	},
 ];
 
-export const getDocumentationNavbarSections = (pathname: string): DocumentationNavSection[] => {
+export const getDocumentationNavbarSections = (
+	pathname: string,
+	platform: DocsPlatform | undefined,
+): DocumentationNavSection[] => {
 	const visiblePages = DOCS_PAGES.filter(
-		(docsPage) => docsPage.nav !== undefined && isDocsNavPageVisible(docsPage, pathname),
+		(docsPage) => docsPage.nav !== undefined && isDocsNavPageVisible(docsPage, pathname, platform),
 	);
 
 	return DOCS_NAV_SECTION_CHROME.map((section) => ({

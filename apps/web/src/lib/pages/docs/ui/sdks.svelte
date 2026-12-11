@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ROUTES } from '~core/constants';
 	import { SDKS_SECTIONS } from '../lib';
 	import DocsPlatformPicker from './docs-platform-picker.svelte';
 </script>
@@ -20,4 +21,11 @@
 		{SDKS_SECTIONS.chooseYourSDK.label}
 	</h2>
 	<DocsPlatformPicker />
+	<p class="mt-6 max-w-2xl leading-relaxed text-foreground-light sm:text-sm">
+		Not sure your setup works?
+		<a
+			class="font-medium text-brand-link hover:underline"
+			href={ROUTES.web.documentation.sdks.compatibility}>Check compatibility</a
+		>.
+	</p>
 </section>

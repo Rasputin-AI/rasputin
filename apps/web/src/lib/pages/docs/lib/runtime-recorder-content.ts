@@ -3,14 +3,6 @@ import type { DocsServerPlatform } from './docs-platform';
 export const runtimeRecorderOverviewLead =
 	'Record calls, arguments, and returns inside scoped executions. Rasputin saves that trace when the execution fails, or when you use Capture for the next matching executions.';
 
-const packageName = {
-	node: '@rasputin-ai/node',
-	elysia: '@rasputin-ai/elysia',
-	express: '@rasputin-ai/express',
-	fastify: '@rasputin-ai/fastify',
-	hono: '@rasputin-ai/hono',
-} as const;
-
 const clientName = {
 	node: 'rasputin',
 	elysia: 'client',
@@ -32,128 +24,76 @@ export const deriveClientName = (integration: DocsServerPlatform) => clientName[
 export const deriveRasputinInitBinding = (integration: DocsServerPlatform) =>
 	rasputinInitBinding[integration];
 
-const compiledSupportRow = {
-	environment: 'TypeScript compiled to multiple JavaScript files',
-	support: 'Run rasputin-instrument on dist after tsc. Keep .js.map next to output.',
-};
-
-const unsupportedSupportRows = [
-	{
-		environment: 'Single-file bundles (esbuild, tsup, webpack, Vite SSR, Next.js)',
-		support: 'Not supported. Use execution.trace().',
-	},
-	{
-		environment: 'tsx, custom Node loader stacks, and Node native TypeScript execution',
-		support: 'Automatic instrumentation is not supported.',
-	},
-	{
-		environment:
-			'Serverless and edge runtimes (Lambda, Vercel, Cloudflare Workers, Deno, and similar)',
-		support: 'Not supported. Rasputin needs a long-running Node or Bun process.',
-	},
-];
-
 export const recorderConfigOptions = [
-	{ name: 'enabled', defaultValue: 'true', description: 'Turns runtime-state capture on or off.' },
+	{ name: 'enabled', defaultValue: 'true', description: 'Turns recording on or off.' },
 	{
 		name: 'maxEventsPerExecution',
 		defaultValue: '1500',
-		description: 'Maximum events kept for one execution.',
+		description: 'Most events kept for one execution.',
 	},
 	{
 		name: 'maxCapturedCallsPerFunction',
 		defaultValue: '1',
-		description: 'Detailed successful calls kept before similar calls are summarized.',
+		description: 'Detailed successful calls kept per function. Later ones are summarized.',
 	},
 	{
 		name: 'maxActiveMemoryBytes',
 		defaultValue: '64 MiB',
-		description: 'Maximum recorder memory shared across active executions.',
+		description: 'Most memory the recorder uses across running executions.',
 	},
 	{
 		name: 'maxDepth',
 		defaultValue: '3',
-		description: 'Maximum captured value depth.',
+		description: 'How deep nested values are captured.',
 	},
 	{
 		name: 'maxObjectKeys',
 		defaultValue: '30',
-		description: 'Maximum properties kept from one object.',
+		description: 'Most properties kept from one object.',
 	},
 	{
 		name: 'maxArrayElements',
 		defaultValue: '20',
-		description: 'Maximum items kept from one array, map, or set.',
+		description: 'Most items kept from one array, map, or set.',
 	},
 	{
 		name: 'maxStringLength',
 		defaultValue: '500',
-		description: 'Maximum characters kept from one string.',
+		description: 'Most characters kept from one string.',
 	},
 	{
 		name: 'maxSerializedValueBytes',
 		defaultValue: '16 KiB',
-		description: 'Maximum retained size of one captured value.',
+		description: 'Largest size kept for one value.',
 	},
 	{
 		name: 'redactKeys',
 		defaultValue: '[]',
-		description:
-			'Extra property names copied at init and applied at ingest with the default sensitive names.',
+		description: 'Extra property names to hide, on top of the default ones.',
 	},
 	{
 		name: 'excludeSources',
 		defaultValue: '[]',
-		description: 'Source globs or function-name patterns to exclude.',
+		description: 'File globs or function name patterns to leave out.',
 	},
 	{
 		name: 'alwaysCaptureValues',
 		defaultValue: 'false',
-		description:
-			'Capture arguments and returns on every execution. Default false records calls and timings without values until a qualifying error, then captures values for matching executions for a fixed window.',
+		description: 'Capture arguments and return values on every execution. See adaptive mode.',
 	},
 	{
 		name: 'dynamicFullCaptureDurationMs',
 		defaultValue: '3600000',
 		description:
-			'How long matching executions keep capturing values after the first qualifying error. Default 1 hour. Clamped to 1 second–7 days. Ignored when alwaysCaptureValues is true.',
+			'How long values keep being captured after an error. 1 hour by default, between 1 second and 7 days.',
 	},
 	{
 		name: 'dynamicDurationSampling',
 		defaultValue: 'false',
 		description:
-			'Default false: every eligible function call is timed. True measures durations on a progressive schedule shared by function metrics and lightweight execution recording, per function, direct caller, and execution type, then resets those counters every hour. Call and failure counts are never sampled. Selected sessions, activations, and full capture still record every duration; metric duration statistics follow the same schedule.',
+			'Times a sample of calls instead of every call. Call and failure counts are never sampled. Set it next to executionRecorder, not inside it.',
 	},
 ];
-
-export const recorderSupportNote = {
-	node: 'Tested on Bun 1.3.13 and Node 24.19.0 (22.15+ minimum) as a long-running process. Without auto-instrumentation, use execution.createScope() and execution.trace().',
-	elysia:
-		'Tested on Bun 1.3.13, Node 24.19.0, and Elysia 1.4.28 (22.15+ minimum) as a long-running process. Without auto-instrumentation, use execution.createScope() and execution.trace().',
-	express:
-		'Tested on Bun 1.3.13, Node 24.19.0, and Express 5.1.0 (22.15+ minimum) as a long-running process. Without auto-instrumentation, use execution.createScope() and execution.trace().',
-	fastify:
-		'Tested on Bun 1.3.13, Node 24.19.0, and Fastify 5.12.8 (22.15+ minimum) as a long-running process. Without auto-instrumentation, use execution.createScope() and execution.trace().',
-	hono: 'Tested on Bun 1.3.13, Node 24.19.0, and Hono 4.13.22 (22.15+ minimum) as a long-running process. Without auto-instrumentation, use execution.createScope() and execution.trace().',
-} as const;
-
-export const recorderBuildInstrumentationScripts = `{
-  "scripts": {
-    "build": "tsc && rasputin-instrument dist",
-    "start:node": "node dist/app.js",
-    "start:bun": "bun dist/app.js"
-  }
-}`;
-
-export const deriveRecorderDirectTsScripts = (integration: DocsServerPlatform) => {
-	const pkg = packageName[integration];
-	return `{
-  "scripts": {
-    "start:bun": "bun --preload ${pkg}/instrument/bun src/app.ts",
-    "start:node": "node --import ${pkg}/instrument/node dist/app.js"
-  }
-}`;
-};
 
 export const executionKindRows = [
 	{
@@ -329,41 +269,4 @@ export const deriveRecorderConfigExample = (integration: DocsServerPlatform) => 
   },
   dynamicDurationSampling: false,
 });`;
-};
-
-export const deriveRuntimeSupportRows = (integration: DocsServerPlatform) => {
-	const pkg = packageName[integration];
-	const framework =
-		integration === 'elysia'
-			? 'Elysia 1.4+'
-			: integration === 'express'
-				? 'Express 5'
-				: integration === 'fastify'
-					? 'Fastify 5.12.8+'
-					: integration === 'hono'
-						? 'Hono 4.8+'
-						: undefined;
-	const runtimeRows = framework
-		? [
-				{
-					environment: `${framework} on Bun 1.3.x, running .ts or .js files directly`,
-					support: `Use --preload ${pkg}/instrument/bun.`,
-				},
-				{
-					environment: `${framework} on Node.js 22.15 or newer, unbundled ESM/CJS`,
-					support: `Use rasputin-instrument, or --import ${pkg}/instrument/node. Node 22 and 24 are the supported LTS lines.`,
-				},
-			]
-		: [
-				{
-					environment: 'Bun 1.3.x running .ts or .js files directly',
-					support: `Use --preload ${pkg}/instrument/bun.`,
-				},
-				{
-					environment: 'Node.js 22.15 or newer, unbundled ESM/CJS',
-					support: `Use rasputin-instrument, or --import ${pkg}/instrument/node. Node 22 and 24 are the supported LTS lines.`,
-				},
-			];
-
-	return [compiledSupportRow, ...runtimeRows, ...unsupportedSupportRows];
 };

@@ -3,11 +3,11 @@
 	import { CheckSvg, ChevronDownSvg } from '~ui/lib/assets';
 	import { Popup } from '~ui/lib/components';
 	import { getDocsPage } from '../lib/docs-page-catalog';
+	import { DOCS_PLATFORM_OPTIONS, getDocsPath } from '../lib/docs-platform';
 	import {
-		DOCS_PLATFORM_OPTIONS,
-		getDocsPath,
-		getDocsPlatformFromPath,
-	} from '../lib/docs-platform';
+		getDocsSidebarPlatform,
+		rememberDocsPlatform,
+	} from '../lib/docs-sidebar-platform.svelte';
 
 	interface Props {
 		class?: string;
@@ -18,7 +18,7 @@
 	let open = $state(false);
 	let anchorEl = $state<HTMLDivElement>();
 
-	const platform = $derived(getDocsPlatformFromPath(page.url.pathname));
+	const platform = $derived(getDocsSidebarPlatform(page.url.pathname));
 	const role = $derived(getDocsPage(page.url.pathname)?.role ?? 'installation');
 	const selected = $derived(DOCS_PLATFORM_OPTIONS.find((option) => option.id === platform));
 </script>
@@ -55,7 +55,10 @@
 						href={getDocsPath(option.id, role)}
 						role="option"
 						aria-selected={selectedPlatform}
-						onclick={() => (open = false)}
+						onclick={() => {
+							rememberDocsPlatform(option.id);
+							open = false;
+						}}
 						class={[
 							'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors',
 							selectedPlatform

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { deriveRuntimeSupportRows } from '$lib/pages/docs/lib/runtime-recorder-content';
+import { buildRows } from '$lib/pages/docs/lib/compatibility-content';
 import { ROUTES } from '~core/constants';
 import { negotiateMarkdownAccept } from '../negotiate-markdown-accept';
 
@@ -141,11 +141,10 @@ test('published blog posts convert when the loader finds them', async () => {
 });
 
 test('preserves docs table rows and columns in Markdown', async () => {
-	const rows = deriveRuntimeSupportRows('node');
 	const table = `<table>
-		<thead><tr><th>Environment</th><th>Auto-instrumentation</th></tr></thead>
+		<thead><tr><th>How your app runs</th><th>Setup</th></tr></thead>
 		<tbody>
-			${rows.map((row) => `<tr><td>${row.environment}</td><td>${row.support}</td></tr>`).join('')}
+			${buildRows.map((row) => `<tr><td>${row.name}</td><td>${row.support}</td></tr>`).join('')}
 		</tbody>
 	</table>`;
 	const options = `<table>
@@ -167,36 +166,32 @@ test('preserves docs table rows and columns in Markdown', async () => {
 	const response = await negotiateMarkdownAccept({
 		accept: 'text/markdown',
 		cookie: null,
-		pathname: ROUTES.web.documentation.sdks.node.runtimeRecorder.compatibility,
-		resolve: async () => htmlResponse(htmlPage('Auto-instrumentation support', table + options)),
+		pathname: ROUTES.web.documentation.sdks.compatibility,
+		resolve: async () => htmlResponse(htmlPage('Compatibility', table + options)),
 	});
 	const markdown = await response.text();
 
-	expect(markdown).toContain('| Environment | Auto-instrumentation |');
+	expect(markdown).toContain('| How your app runs | Setup |');
 	expect(markdown).toContain('| --- | --- |');
-	expect(markdown).toContain(
-		'| Node.js 22.15 or newer, unbundled ESM/CJS | Use rasputin-instrument, or --import @rasputin-ai/node/instrument/node. Node 22 and 24 are the supported LTS lines. |',
-	);
-	expect(markdown).toContain(
-		'| Single-file bundles (esbuild, tsup, webpack, Vite SSR, Next.js) | Not supported. Use execution.trace(). |',
-	);
+	expect(markdown).toContain('| Bundled with esbuild or tsup | esbuild plugin |');
+	expect(markdown).toContain('| webpack, Next.js, bun build | Not supported |');
 	expect(markdown).toContain('| Field | Required | What it does |');
 	expect(markdown).toContain('| `dsn` | Required | Public project DSN from project settings. |');
 	expect(markdown).toContain(
 		'| [`release`](/docs/sdks/node/configure-releases) | Required | The Git commit SHA for this deployment. |',
 	);
-	expect(markdown.includes('\nEnvironment\n\nAuto-instrumentation\n')).toBe(false);
+	expect(markdown.includes('\nHow your app runs\n\nSetup\n')).toBe(false);
 });
 
 test('table cells keep literal dollar sequences', async () => {
 	const response = await negotiateMarkdownAccept({
 		accept: 'text/markdown',
 		cookie: null,
-		pathname: ROUTES.web.documentation.sdks.node.runtimeRecorder.compatibility,
+		pathname: ROUTES.web.documentation.sdks.compatibility,
 		resolve: async () =>
 			htmlResponse(
 				htmlPage(
-					'Auto-instrumentation support',
+					'Compatibility',
 					`<table>
 						<thead><tr><th>Pattern</th><th>Meaning</th></tr></thead>
 						<tbody>

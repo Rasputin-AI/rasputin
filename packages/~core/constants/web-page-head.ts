@@ -228,28 +228,31 @@ const runtimeRecorder = {
 };
 
 const runtimeRecorderSetup = {
-	title: 'Instrumentation & executions',
+	title: 'Instrument your code',
 	description:
-		'Enable auto-instrumentation, scope each execution, and tune what the runtime recorder keeps.',
+		'Set up the Rasputin runtime recorder for bundled, compiled, or directly run Node.js and Bun apps.',
 };
 
-const sveltekitRuntimeRecorderSetup = techArticle({
-	title: 'Instrumentation & executions',
+const runtimeRecorderExecutions = {
+	title: 'Executions',
 	description:
-		'Confirm SvelteKit auto-instrumentation, scope non-HTTP executions, and tune the runtime recorder.',
-});
-
-const runtimeRecorderCompatibility = {
-	title: 'Auto-instrumentation support',
-	description:
-		'Which Node.js and Bun runtimes and build setups support Rasputin auto-instrumentation for the runtime recorder.',
+		'Scope requests, jobs, cron runs, and custom work so Rasputin can record what happens inside them.',
 };
 
-const sveltekitRuntimeRecorderCompatibility = techArticle({
-	title: 'Auto-instrumentation support',
+const runtimeRecorderConfiguration = {
+	title: 'Configuration',
 	description:
-		'Which SvelteKit adapters and runtimes support Rasputin auto-instrumentation with the Vite plugin.',
-});
+		'Tune adaptive mode, limits, exclusions, and redaction for the Rasputin runtime recorder.',
+};
+
+const compatibility = techArticle(
+	{
+		title: 'Compatibility',
+		description:
+			'Runtimes, frameworks, and build tools that work with Rasputin, plus known limitations and their fixes.',
+	},
+	{ group: 'sdk' },
+);
 
 const securityOverview = {
 	title: 'Security',
@@ -364,6 +367,7 @@ export const WEB_PAGE_HEAD_BY_PATH: Record<string, PageHead> = Object.fromEntrie
 	[ROUTES.web.documentation.mcp, mcp],
 	[ROUTES.web.documentation.selfHost, selfHost],
 	[sdks.root, docsSdks],
+	[sdks.compatibility, compatibility],
 	[sdks.sveltekit.installation, sveltekitInstallation],
 	[sdks.sveltekit.releaseSetup, sveltekitConfigureReleases],
 	[sdks.sveltekit.basicUsage, sveltekitCaptureErrors],
@@ -376,8 +380,8 @@ export const WEB_PAGE_HEAD_BY_PATH: Record<string, PageHead> = Object.fromEntrie
 				'Record calls inside scoped executions. Saved on failure, or with Capture for the next matching executions.',
 		}),
 	],
-	[sdks.sveltekit.runtimeRecorder.setup, sveltekitRuntimeRecorderSetup],
-	[sdks.sveltekit.runtimeRecorder.compatibility, sveltekitRuntimeRecorderCompatibility],
+	[sdks.sveltekit.runtimeRecorder.executions, techArticle(runtimeRecorderExecutions)],
+	[sdks.sveltekit.runtimeRecorder.configuration, techArticle(runtimeRecorderConfiguration)],
 	...(['node', 'bun', 'elysia', 'express', 'fastify', 'hono'] as const).flatMap((platform) => {
 		const routes = sdks[platform];
 		const installLabel = sdkInstallLabel[platform];
@@ -437,25 +441,14 @@ export const WEB_PAGE_HEAD_BY_PATH: Record<string, PageHead> = Object.fromEntrie
 					nodeRecorderDetail
 						? {
 								group: 'recorder',
-								label: 'Node.js instrumentation and executions',
-								description: 'Configure recorded executions and instrumentation.',
+								label: 'Node.js instrumentation',
+								description: 'Bundler plugins, rasputin-instrument, and runtime flags.',
 							}
 						: undefined,
 				),
 			],
-			[
-				routes.runtimeRecorder.compatibility,
-				techArticle(
-					runtimeRecorderCompatibility,
-					nodeRecorderDetail
-						? {
-								group: 'recorder',
-								label: 'Node.js auto-instrumentation',
-								description: 'Understand automatic instrumentation and compatibility limits.',
-							}
-						: undefined,
-				),
-			],
+			[routes.runtimeRecorder.executions, techArticle(runtimeRecorderExecutions)],
+			[routes.runtimeRecorder.configuration, techArticle(runtimeRecorderConfiguration)],
 			[
 				routes.security.overview,
 				techArticle(

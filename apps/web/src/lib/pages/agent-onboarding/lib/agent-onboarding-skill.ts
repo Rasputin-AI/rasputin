@@ -228,25 +228,29 @@ Node.js / Bun:
 ${deriveCreateScopeExample('node')}
 \`\`\`
 
-If automatic instrumentation is not available (for example a single-file bundle), wrap functions with \`execution.trace()\` inside a scope. Identity is source path and function name; add \`@line:col\` when names collide:
+If automatic instrumentation is not available (for example webpack or Next.js), wrap functions with \`execution.trace()\` inside a scope. Identity is source path and function name; add \`@line:col\` when names collide:
 
 \`\`\`typescript
 ${deriveExecutionTraceExample('node')}
 \`\`\`
 
-Automatic instrumentation support:
+Automatic instrumentation support (Node.js 22.15+ or Bun 1.3+). \`<sdk>\` is the Rasputin package the app already imports, such as \`@rasputin-ai/node\` or \`@rasputin-ai/express\`.
 
-| Environment | Support |
+| How the app runs | Setup |
 | --- | --- |
-| TypeScript compiled to multiple JavaScript files | Run \`rasputin-instrument\` on \`dist\` after \`tsc\`. Keep \`.js.map\` next to output. Start with no extra flags. |
-| Bun 1.3.x running \`.ts\` or \`.js\` directly | \`bun --preload @rasputin-ai/node/instrument/bun\` (Elysia: \`@rasputin-ai/elysia/instrument/bun\`; Express: \`@rasputin-ai/express/instrument/bun\`; Fastify: \`@rasputin-ai/fastify/instrument/bun\`; Hono: \`@rasputin-ai/hono/instrument/bun\`) |
-| Node.js 22.15+ unbundled ESM/CJS | \`rasputin-instrument\`, or \`node --import @rasputin-ai/node/instrument/node\` (Elysia/Express/Fastify/Hono use the same flags on their packages). Node 22 and 24 are the supported LTS lines. |
-| SvelteKit 2 with adapter-node | \`@rasputin-ai/sveltekit/vite\` instruments SSR modules. HTTP is scoped by \`rasputinServerHooks\`. |
-| Single-file bundles (esbuild, tsup, webpack, Vite SSR, Next.js) | Not supported. Use \`execution.trace()\`. |
-| tsx, custom Node loaders, Node native TypeScript execution | Automatic instrumentation is not supported. |
-| Serverless and edge | Not supported. |
+| Bundled with Vite (SSR), Rolldown, tsdown, or Rollup | \`rasputin()\` from \`<sdk>/bundler\` |
+| Bundled with esbuild or tsup | \`rasputin()\` from \`<sdk>/esbuild\`. tsup needs \`sourcemap: true\`. |
+| Compiled with \`tsc\` to one file per source file | \`rasputin-instrument dist\` after \`tsc\` |
+| Bun without a build step | \`bun --preload <sdk>/instrument/bun\` |
+| Node.js without a build step (JavaScript files) | \`node --import <sdk>/instrument/node\` |
+| SvelteKit 2 with adapter-node | \`@rasputin-ai/sveltekit/vite\` |
+| webpack, Next.js, \`bun build\` | Not supported. Use \`execution.trace()\`. |
+| tsx, custom Node loaders, Node's built-in TypeScript | Not supported |
+| Serverless and edge | Not supported |
 
-Prefer build-time \`rasputin-instrument\` in production. Use \`--preload\` / \`--import\` only when the process runs TypeScript directly.
+Full setup, including each bundler's requirements: [Instrument your code](${docsUrl(ROUTES.web.documentation.sdks.node.runtimeRecorder.setup)}).
+
+Prefer a build step in production. Use \`--preload\` / \`--import\` only when there is none.
 
 Adaptive recording is the default: it records calls and timings without values until a qualifying error, then captures values for matching executions for \`dynamicFullCaptureDurationMs\` (default 1 hour). HTTP 4xx responses do not turn on full capture. Set \`alwaysCaptureValues: true\` to capture arguments and returns from the start.
 
@@ -295,6 +299,7 @@ The agent only sees projects the signed-in human can access. Read covers organiz
 
 - [Documentation home](${docsUrl(ROUTES.web.documentation.root)})
 - [MCP](${docsUrl(ROUTES.web.documentation.mcp)})
+- [Compatibility](${docsUrl(ROUTES.web.documentation.sdks.compatibility)})
 - [Node.js install](${docsUrl(ROUTES.web.documentation.sdks.node.installation)})
 - [Node.js releases](${docsUrl(ROUTES.web.documentation.sdks.node.releaseSetup)})
 - [Node.js instrumentation](${docsUrl(ROUTES.web.documentation.sdks.node.runtimeRecorder.setup)})
@@ -304,6 +309,6 @@ The agent only sees projects the signed-in human can access. Read covers organiz
 - [Hono install](${docsUrl(ROUTES.web.documentation.sdks.hono.installation)})
 - [SvelteKit install](${docsUrl(ROUTES.web.documentation.sdks.sveltekit.installation)})
 - [SvelteKit releases](${docsUrl(ROUTES.web.documentation.sdks.sveltekit.releaseSetup)})
-- [SvelteKit instrumentation](${docsUrl(ROUTES.web.documentation.sdks.sveltekit.runtimeRecorder.setup)})
+- [SvelteKit executions](${docsUrl(ROUTES.web.documentation.sdks.sveltekit.runtimeRecorder.executions)})
 - [Redaction](${docsUrl(ROUTES.web.documentation.sdks.node.security.redaction)})
 `;

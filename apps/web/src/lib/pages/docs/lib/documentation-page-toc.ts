@@ -175,74 +175,120 @@ export const RUNTIME_RECORDER_OVERVIEW_SECTIONS = {
 	},
 	twoSteps: {
 		id: 'two-steps',
-		label: 'What you need to set up',
-		depth: 0,
-	},
-	whereToGo: {
-		id: 'where-to-go',
-		label: 'Where to go next',
+		label: 'Set it up',
 		depth: 0,
 	},
 } as const satisfies Record<string, DocumentationSection>;
 
-export const RUNTIME_RECORDER_SETUP_SECTIONS = {
-	automaticInstrumentation: {
-		id: 'enable-automatic-instrumentation',
-		label: 'Enable automatic instrumentation',
+export const INSTRUMENT_SECTIONS = {
+	bundled: {
+		id: 'bundled-apps',
+		label: 'Bundled apps',
 		depth: 0,
+	},
+	rolldownAndVite: {
+		id: 'bundler-plugin',
+		label: 'Vite, Rolldown, tsdown, Rollup',
+		depth: 1,
+	},
+	esbuildAndTsup: {
+		id: 'esbuild-plugin',
+		label: 'esbuild and tsup',
+		depth: 1,
 	},
 	compiledJavaScript: {
 		id: 'instrument-compiled-javascript',
-		label: 'Compiled JavaScript',
-		depth: 1,
+		label: 'Compiled with tsc',
+		depth: 0,
 	},
-	runningTypeScriptDirectly: {
+	noBuildStep: {
 		id: 'instrument-typescript-directly',
-		label: 'Running TypeScript directly',
-		depth: 1,
+		label: 'No build step',
+		depth: 0,
 	},
-	executions: {
-		id: 'executions',
-		label: 'Executions',
+} as const satisfies Record<string, DocumentationSection>;
+
+export const EXECUTIONS_SECTIONS = {
+	kinds: {
+		id: 'kinds',
+		label: 'Kinds of execution',
 		depth: 0,
 	},
 	httpRequests: {
 		id: 'http-requests',
 		label: 'HTTP requests',
-		depth: 1,
+		depth: 0,
 	},
 	backgroundJobs: {
 		id: 'background-jobs',
 		label: 'Background jobs',
-		depth: 1,
+		depth: 0,
 	},
 	executionLifecycle: {
 		id: 'execution-lifecycle',
-		label: 'Errors, finish, and flush',
-		depth: 1,
+		label: 'Errors and finishing',
+		depth: 0,
 	},
 	manualInstrumentation: {
 		id: 'manual-instrumentation',
-		label: 'Manual instrumentation',
+		label: 'Without auto-instrumentation',
 		depth: 0,
 	},
+} as const satisfies Record<string, DocumentationSection>;
+
+export const CONFIGURATION_SECTIONS = {
 	adaptiveMode: {
 		id: 'adaptive-mode',
 		label: 'Adaptive mode',
 		depth: 0,
 	},
-	recorderConfiguration: {
+	recorderOptions: {
 		id: 'recorder-configuration',
-		label: 'Configuration',
+		label: 'Options',
+		depth: 0,
+	},
+	sensitiveData: {
+		id: 'sensitive-data',
+		label: 'Sensitive data',
 		depth: 0,
 	},
 } as const satisfies Record<string, DocumentationSection>;
 
-export const RUNTIME_RECORDER_COMPATIBILITY_SECTIONS = {
-	runtimeSupport: {
-		id: 'runtime-support',
-		label: 'Where auto-instrumentation works',
+export const COMPATIBILITY_SECTIONS = {
+	runtimes: {
+		id: 'runtimes',
+		label: 'Runtimes',
 		depth: 0,
+	},
+	frameworks: {
+		id: 'frameworks',
+		label: 'Frameworks',
+		depth: 0,
+	},
+	builds: {
+		id: 'builds',
+		label: 'Builds and start commands',
+		depth: 0,
+	},
+	knownLimitations: {
+		id: 'known-limitations',
+		label: 'Known limitations',
+		depth: 0,
+	},
+	copiedFunctions: {
+		id: 'copied-functions',
+		label: 'Runtime error: __rasputinRun__ is not defined',
+		depth: 1,
+	},
+	wrongNames: {
+		id: 'wrong-names',
+		label: 'Wrong function or package names',
+		depth: 1,
+	},
+	missingNames: {
+		id: 'missing-names',
+		label: 'Missing package or class names',
+		depth: 1,
 	},
 } as const satisfies Record<string, DocumentationSection>;
 
@@ -288,19 +334,6 @@ export const SVELTEKIT_USAGE_SECTIONS = {
 	serverOptions: {
 		id: 'server-options',
 		label: 'Server options',
-		depth: 0,
-	},
-} as const satisfies Record<string, DocumentationSection>;
-
-export const SVELTEKIT_RUNTIME_RECORDER_SETUP_SECTIONS = {
-	automaticInstrumentation: {
-		id: 'enable-automatic-instrumentation',
-		label: 'Enable automatic instrumentation',
-		depth: 0,
-	},
-	recorderConfiguration: {
-		id: 'recorder-configuration',
-		label: 'Configuration',
 		depth: 0,
 	},
 } as const satisfies Record<string, DocumentationSection>;

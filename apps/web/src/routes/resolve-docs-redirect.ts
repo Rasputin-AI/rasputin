@@ -5,7 +5,7 @@ const docsRoot = ROUTES.web.documentation.root;
 const sdksRoot = ROUTES.web.documentation.sdks.root;
 const sdkRoutes = ROUTES.web.documentation.sdks;
 
-type SdkPlatform = Exclude<keyof typeof sdkRoutes, 'root'>;
+type SdkPlatform = Exclude<keyof typeof sdkRoutes, 'root' | 'compatibility'>;
 
 const listDocsPaths = (value: unknown): string[] => {
 	if (typeof value === 'string') return [value];
@@ -19,7 +19,21 @@ const listDocsPaths = (value: unknown): string[] => {
 const knownDocsPaths = new Set(listDocsPaths(ROUTES.web.documentation));
 
 const isSdkPlatform = (value: string): value is SdkPlatform =>
-	value !== 'root' && value in sdkRoutes;
+	value !== 'root' && value !== 'compatibility' && value in sdkRoutes;
+
+/** Pages that were replaced, so links and search results to them still land somewhere useful. */
+const findReplacementPath = (path: string): string | undefined => {
+	if (path === `${sdksRoot}/sveltekit/runtime-recorder/setup`) {
+		return sdkRoutes.sveltekit.runtimeRecorder.executions;
+	}
+
+	const [platform, ...segments] = path.slice(`${sdksRoot}/`.length).split('/');
+	if (isSdkPlatform(platform) && segments.join('/') === 'runtime-recorder/compatibility') {
+		return sdkRoutes.compatibility;
+	}
+
+	return undefined;
+};
 
 export const resolveDocsRedirect = (pathname: string): string | null => {
 	const normalized = publicPagePathname(pathname);
@@ -39,8 +53,16 @@ export const resolveDocsRedirect = (pathname: string): string | null => {
 		return sdksRoot;
 	}
 
+	if (first === 'sdks') {
+		const replacement = findReplacementPath(path);
+		if (replacement) return replacement;
+	}
+
 	if (isSdkPlatform(first)) {
 		const prefixed = [docsRoot, 'sdks', first, ...segments].join('/');
+		const replacement = findReplacementPath(prefixed);
+		if (replacement) return replacement;
+
 		if (knownDocsPaths.has(prefixed)) {
 			return prefixed;
 		}

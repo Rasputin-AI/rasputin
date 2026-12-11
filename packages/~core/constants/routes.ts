@@ -7,7 +7,7 @@ const securityDocs = (
 	compliance: `/docs/sdks/${platform}/security/compliance`,
 });
 
-const serverDocs = (
+const sdkDocs = (
 	platform: 'node' | 'bun' | 'elysia' | 'express' | 'fastify' | 'hono' | 'sveltekit',
 ) => ({
 	installation: `/docs/sdks/${platform}/installation`,
@@ -15,11 +15,24 @@ const serverDocs = (
 	basicUsage: `/docs/sdks/${platform}/basic-usage`,
 	runtimeRecorder: {
 		overview: `/docs/sdks/${platform}/runtime-recorder`,
-		setup: `/docs/sdks/${platform}/runtime-recorder/setup`,
-		compatibility: `/docs/sdks/${platform}/runtime-recorder/compatibility`,
+		executions: `/docs/sdks/${platform}/runtime-recorder/executions`,
+		configuration: `/docs/sdks/${platform}/runtime-recorder/configuration`,
 	},
 	security: securityDocs(platform),
 });
+
+/** SDKs that also have an "Instrument your code" page. SvelteKit does that during installation. */
+const serverDocs = (platform: 'node' | 'bun' | 'elysia' | 'express' | 'fastify' | 'hono') => {
+	const docs = sdkDocs(platform);
+
+	return {
+		...docs,
+		runtimeRecorder: {
+			...docs.runtimeRecorder,
+			setup: `/docs/sdks/${platform}/runtime-recorder/setup`,
+		},
+	};
+};
 
 const projectErrorGroup = (projectId: string, errorGroupId: string) =>
 	`/dashboard/project/${projectId}/errors/${errorGroupId}`;
@@ -44,13 +57,14 @@ export const ROUTES = {
 			selfHost: '/docs/self-host',
 			sdks: {
 				root: '/docs/sdks',
+				compatibility: '/docs/sdks/compatibility',
 				node: serverDocs('node'),
 				bun: serverDocs('bun'),
 				elysia: serverDocs('elysia'),
 				express: serverDocs('express'),
 				fastify: serverDocs('fastify'),
 				hono: serverDocs('hono'),
-				sveltekit: serverDocs('sveltekit'),
+				sveltekit: sdkDocs('sveltekit'),
 			},
 		},
 		dashboard: {

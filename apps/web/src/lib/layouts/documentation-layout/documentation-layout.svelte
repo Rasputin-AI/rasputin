@@ -2,6 +2,10 @@
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { getDocsPlatformFromPath } from '$lib/pages/docs/lib/docs-platform';
+	import {
+		getDocsSidebarPlatform,
+		rememberDocsPlatform,
+	} from '$lib/pages/docs/lib/docs-sidebar-platform.svelte';
 	import DocsAreaSwitcher from '$lib/pages/docs/ui/docs-area-switcher.svelte';
 	import { user } from '$lib/shared/stores';
 	import { ThemeSwitcher } from '$lib/shared/theme-switcher';
@@ -22,7 +26,12 @@
 	let popupOpen = $state<boolean>(false);
 	let mobileNavOpen = $state(false);
 
-	const showSidebar = $derived(getDocsPlatformFromPath(page.url.pathname) !== undefined);
+	const showSidebar = $derived(getDocsSidebarPlatform(page.url.pathname) !== undefined);
+
+	$effect(() => {
+		const platform = getDocsPlatformFromPath(page.url.pathname);
+		if (platform) rememberDocsPlatform(platform);
+	});
 </script>
 
 <div class="documentation-layout fixed inset-0 flex flex-col">

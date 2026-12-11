@@ -20,76 +20,46 @@
 		{RUNTIME_RECORDER_OVERVIEW_SECTIONS.howItWorks.label}
 	</h2>
 	<p class="mb-4 max-w-2xl leading-relaxed text-foreground-light sm:text-sm">
-		An <strong class="font-medium text-foreground-default">execution</strong> is one scoped run of
-		work. Each HTTP request is one execution; scope other entrypoints with
-		<code class="font-mono text-[0.875em]">execution.createScope()</code> the same way. Rasputin
-		records function calls, arguments, return values, and exceptions inside that scope.
+		An <strong class="font-medium text-foreground-default">execution</strong> is one run of work: an
+		HTTP request, a background job, a scheduled run, or any custom work you define. Rasputin records which functions ran inside it, how they nest, and how long
+		they took. Once an error has appeared, matching executions also keep arguments and return values.
 	</p>
 	<p class="mb-4 max-w-2xl leading-relaxed text-foreground-light sm:text-sm">
-		When the execution fails, Rasputin attaches that recording to the error. To record healthy runs
-		too, open <strong class="font-medium text-foreground-default">Executions</strong>, use
-		<strong class="font-medium text-foreground-default">Capture</strong>, and save the next matching
-		executions.
-	</p>
-	<p class="mb-4 max-w-2xl leading-relaxed text-foreground-light sm:text-sm">
-		The <code class="font-mono text-[0.875em]">@rasputin-ai/sveltekit/vite</code> plugin instruments
-		SSR modules at build time.
+		When an execution fails, its recording is attached to the error. To record healthy ones, open
+		<strong class="font-medium text-foreground-default">Executions</strong> in your dashboard and
+		choose <strong class="font-medium text-foreground-default">Capture</strong>.
 	</p>
 	<p class="max-w-2xl leading-relaxed text-foreground-light sm:text-sm">
-		The recorder needs a long-running Node process with adapter-node. It is not built for
-		adapter-vercel, adapter-netlify, Cloudflare, or other serverless and edge adapters.
+		Production needs adapter-node.
+		<a
+			class="font-medium text-brand-link hover:underline"
+			href={getDocsPath('sveltekit', 'compatibility')}>Check compatibility</a
+		>.
 	</p>
 </section>
 
-<section class="mb-12" aria-labelledby={RUNTIME_RECORDER_OVERVIEW_SECTIONS.twoSteps.id}>
+<section aria-labelledby={RUNTIME_RECORDER_OVERVIEW_SECTIONS.twoSteps.id}>
 	<h2
 		id={RUNTIME_RECORDER_OVERVIEW_SECTIONS.twoSteps.id}
 		class="mb-2 text-xl font-medium tracking-[-0.02em] sm:text-lg"
 	>
 		{RUNTIME_RECORDER_OVERVIEW_SECTIONS.twoSteps.label}
 	</h2>
-	<p class="mb-4 max-w-2xl leading-relaxed text-foreground-light sm:text-sm">
-		If you followed Installation, both pieces are already in place:
+	<p class="max-w-2xl leading-relaxed text-foreground-light sm:text-sm">
+		If you followed
+		<a
+			class="font-medium text-brand-link hover:underline"
+			href={getDocsPath('sveltekit', 'installation')}>Installation</a
+		>, you're done. The Vite plugin instruments your server code, and
+		<code class="font-mono text-[0.875em]">rasputinServerHooks</code> scopes each request. You can
+		also
+		<a
+			class="font-medium text-brand-link hover:underline"
+			href={getDocsPath('sveltekit', 'runtimeRecorderExecutions')}>scope jobs, cron runs, and custom work</a
+		>, or
+		<a
+			class="font-medium text-brand-link hover:underline"
+			href={getDocsPath('sveltekit', 'runtimeRecorderConfiguration')}>tune the recorder</a
+		>.
 	</p>
-	<div class="flex flex-col gap-4">
-		<div class="py-1">
-			<p class="mb-1 font-medium">1. Instrument functions</p>
-			<p class="m-0 text-sm leading-relaxed text-foreground-light">
-				The <code class="font-mono text-[0.875em]">@rasputin-ai/sveltekit/vite</code> plugin
-				instruments SSR modules.
-			</p>
-		</div>
-		<div class="pt-1">
-			<p class="mb-1 font-medium">2. Scope an execution</p>
-			<p class="m-0 text-sm leading-relaxed text-foreground-light">
-				<code class="font-mono text-[0.875em]">rasputinServerHooks</code> creates one execution per
-				HTTP request. Recorded state stays inside that execution.
-			</p>
-		</div>
-	</div>
-</section>
-
-<section aria-labelledby={RUNTIME_RECORDER_OVERVIEW_SECTIONS.whereToGo.id}>
-	<h2
-		id={RUNTIME_RECORDER_OVERVIEW_SECTIONS.whereToGo.id}
-		class="mb-2 text-xl font-medium tracking-[-0.02em] sm:text-lg"
-	>
-		{RUNTIME_RECORDER_OVERVIEW_SECTIONS.whereToGo.label}
-	</h2>
-	<ol
-		class="m-0 max-w-2xl list-decimal space-y-3 pl-5 leading-relaxed text-foreground-light sm:text-sm"
-	>
-		<li>
-			Check <a
-				class="font-medium text-brand-link hover:underline"
-				href={getDocsPath('sveltekit', 'runtimeRecorderCompatibility')}
-			>auto-instrumentation support</a> for adapter-node and your Node runtime.
-		</li>
-		<li>
-			Follow <a
-				class="font-medium text-brand-link hover:underline"
-				href={getDocsPath('sveltekit', 'runtimeRecorderSetup')}
-			>Instrumentation &amp; executions</a> for non-HTTP work and recorder tuning.
-		</li>
-	</ol>
 </section>

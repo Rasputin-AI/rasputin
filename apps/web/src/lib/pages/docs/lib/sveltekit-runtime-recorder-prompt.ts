@@ -3,7 +3,7 @@ import { publicSiteUrl } from './public-site-url';
 
 export const sveltekitRuntimeRecorderPrompt = `Set up Rasputin runtime recording for this SvelteKit app with the smallest safe change.
 
-The Vite plugin instruments SSR modules. rasputinServerHooks scopes each HTTP request. Read this guide before editing: ${publicSiteUrl(ROUTES.web.documentation.sdks.sveltekit.runtimeRecorder.setup)}
+The Vite plugin instruments SSR modules. rasputinServerHooks scopes each HTTP request. Read this guide before editing: ${publicSiteUrl(ROUTES.web.documentation.sdks.sveltekit.runtimeRecorder.configuration)}
 
 Before changing files, inspect this repository and determine:
 

@@ -13,8 +13,10 @@ export type DocsPageRole =
 	| 'configureBuilds'
 	| 'usage'
 	| 'runtimeRecorderOverview'
-	| 'runtimeRecorderCompatibility'
 	| 'runtimeRecorderSetup'
+	| 'runtimeRecorderExecutions'
+	| 'runtimeRecorderConfiguration'
+	| 'compatibility'
 	| 'mcp'
 	| 'selfHost'
 	| 'security'
@@ -147,6 +149,7 @@ export const getDocsLinkPlatform = (pathname: string): DocsPlatform => {
 export const isDocsNavPageVisible = (
 	page: { area: DocsArea; platform?: DocsPlatform },
 	pathname: string,
+	sidebarPlatform: DocsPlatform | undefined,
 ): boolean => {
 	if (page.area !== getDocsAreaFromPath(pathname)) {
 		return false;
@@ -156,7 +159,7 @@ export const isDocsNavPageVisible = (
 		return true;
 	}
 
-	return page.platform === getDocsPlatformFromPath(pathname);
+	return page.platform === sidebarPlatform;
 };
 
 export const getDocsTrackSdkLabel = (platform: DocsPlatform): string => {
@@ -217,6 +220,10 @@ export const getDocsPath = (platform: DocsPlatform, role: DocsPageRole): string 
 		return ROUTES.web.documentation.selfHost;
 	}
 
+	if (role === 'compatibility') {
+		return ROUTES.web.documentation.sdks.compatibility;
+	}
+
 	const securityPath = securityPathForRole(platform, role);
 	if (securityPath) {
 		return securityPath;
@@ -236,12 +243,17 @@ export const getDocsPath = (platform: DocsPlatform, role: DocsPageRole): string 
 		return docs.runtimeRecorder.overview;
 	}
 
-	if (role === 'runtimeRecorderCompatibility') {
-		return docs.runtimeRecorder.compatibility;
+	if (role === 'runtimeRecorderExecutions') {
+		return docs.runtimeRecorder.executions;
 	}
 
-	if (role === 'runtimeRecorderSetup') {
-		return docs.runtimeRecorder.setup;
+	if (role === 'runtimeRecorderConfiguration') {
+		return docs.runtimeRecorder.configuration;
+	}
+
+	// SvelteKit adds its Vite plugin during installation, so it has no page of its own for this.
+	if (role === 'runtimeRecorderSetup' && platform !== 'sveltekit') {
+		return ROUTES.web.documentation.sdks[platform].runtimeRecorder.setup;
 	}
 
 	return docs.installation;
