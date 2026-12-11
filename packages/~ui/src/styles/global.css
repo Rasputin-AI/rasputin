@@ -1,3 +1,7 @@
+/* Fixed layer order. Without it the production build can hoist a library's `@layer components`
+   ahead of Tailwind's own order, so components lose to base (e.g. LayerChart's hover highlight). */
+@layer theme, base, components, utilities;
+
 /* Figtree (primary sans) + Source Code Pro (developer labels) */
 @import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500&family=Source+Code+Pro:wght@400&display=swap");
 
