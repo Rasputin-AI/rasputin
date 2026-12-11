@@ -23,4 +23,5 @@ dist/
 
 # Development tools
 dev-tools/playground
+dev-tools/repo-scan/repo-scan-results/
 .tmp-prune-*

@@ -26,6 +26,7 @@
 		"gen:api-types": "bun run dev-tools/generate-api-types.ts",
 		"gen:eden-client": "bun --max-heap-size=8192 run dev-tools/generate-eden-client-types.ts",
 		"gen:types": "bun run dev-tools/generate-db-types.ts && bun run dev-tools/generate-api-types.ts && bun run gen:eden-client",
+		"repo:scan": "bun run dev-tools/repo-scan.ts",
 		"org:llm-spend": "bun run dev-tools/org-llm-spend.ts",
 		"fetch:opencode-session": "bun run dev-tools/fetch-opencode-investigation-session.ts",
 		"retry:instrumentation-manifest": "bun run dev-tools/retry-instrumentation-manifest-sources.ts",

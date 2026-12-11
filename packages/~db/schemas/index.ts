@@ -137,6 +137,12 @@ export type {
 	SlackProjectIntegrationSchema,
 } from './project-integration-schema';
 export type { ProjectSchema } from './project-schema';
+export {
+	type RepoScanReport,
+	type RepoScanSchema,
+	type RepoScanVerdict,
+	repoScanReportSchema,
+} from './repo-scan-schema';
 export type { Environment, RuntimeExecutionKind } from './schema-primitives';
 export type { SdkInstanceSchema } from './sdk-instance-schema';
 export type { SessionSchema } from './session-schema';

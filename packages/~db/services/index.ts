@@ -21,5 +21,6 @@ export { Organizations } from './organizations-service';
 export { ProjectIntegrations } from './project-integrations-service';
 export { ProjectToolkitBindings } from './project-toolkit-bindings-service';
 export { Projects } from './projects-service';
+export { RepoScans } from './repo-scans-service/repo-scans-service';
 export { SlackInstallations } from './slack-installations-service';
 export { SourceFiles } from './source-files-service';

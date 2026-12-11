@@ -1035,6 +1035,20 @@ export interface SchemaMigrations {
   version: string;
 }
 
+export interface RepoScans {
+  commit_sha: string;
+  created_at: Generated<Timestamp>;
+  id: Generated<string>;
+  name: string;
+  published_at: Timestamp | null;
+  report: Json;
+  repository: string;
+  scanned_at: Timestamp;
+  sdk_version: string;
+  slug: string;
+  updated_at: Generated<Timestamp>;
+}
+
 export interface SdkInstances {
   capabilities: Generated<string[]>;
   environment: Environment;
@@ -1205,6 +1219,7 @@ export interface DB {
   project_integration: ProjectIntegration;
   project_toolkit_binding: ProjectToolkitBinding;
   schema_migrations: SchemaMigrations;
+  repo_scans: RepoScans;
   sdk_instances: SdkInstances;
   session: Session;
   slack_alert_threads: SlackAlertThreads;

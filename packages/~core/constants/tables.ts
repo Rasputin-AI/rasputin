@@ -52,6 +52,7 @@ export const TABLES = {
 	ProjectDsn: 'project_dsns',
 	ProjectIntegration: 'project_integration',
 	ProjectToolkitBinding: 'project_toolkit_binding',
+	RepoScan: 'repo_scans',
 	SlackAlertThread: 'slack_alert_threads',
 	SlackInstallation: 'slack_installations',
 	SourceFile: 'source_files',

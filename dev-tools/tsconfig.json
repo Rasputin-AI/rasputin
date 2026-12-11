@@ -11,8 +11,9 @@
 			"~env": ["../packages/~env/index.ts"],
 			"dotenv": ["../packages/~env/node_modules/dotenv"],
 			"~integrations/server": ["../packages/~integrations/server/index.ts"],
-			"kysely": ["../packages/~db/node_modules/kysely"]
+			"kysely": ["../packages/~db/node_modules/kysely"],
+			"zod": ["../packages/~db/node_modules/zod"]
 		}
 	},
-	"include": ["./*.ts"]
+	"include": ["./**/*.ts"]
 }
