@@ -46,10 +46,19 @@ const repoScanAppSchema = z.object({
 	deployment: factSchema(z.enum(['long_running', 'serverless'])).nullable(),
 	observability: z.array(factSchema(z.string().min(1))),
 	sourceRoots: z.array(z.string().min(1)),
+	/** Written for a coding agent. They end up in the setup prompt for this app. */
+	agentNotes: z.array(z.string().min(1)).default([]),
 	setup: z
 		.object({
 			integration: z.enum(['node', 'elysia', 'express', 'fastify', 'hono', 'sveltekit']),
-			method: z.enum(['bun_preload', 'node_preload', 'compiled_output', 'vite_plugin']),
+			method: z.enum([
+				'bun_preload',
+				'node_preload',
+				'compiled_output',
+				'vite_plugin',
+				'bundler_plugin',
+				'esbuild_plugin',
+			]),
 		})
 		.nullable(),
 	functions: z
@@ -75,6 +84,8 @@ const repoScanSchema = z.object({
 	/** Public page path segment: the organization's website domain, such as `trigger.dev`. */
 	slug: repoScanSlugSchema,
 	name: z.string().min(1),
+	/** Optional image shown beside the name. Set by hand, and kept when the repository is rescanned. */
+	logo_url: z.string().nullable(),
 	/** GitHub `owner/repo`. */
 	repository: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
 	commit_sha: gitShaSchema,

@@ -12,9 +12,8 @@ const buildApp = (repoDir: string, app: AppFacts): ReportApp => {
 	const files = listSourceFiles(repoDir, app.sourceRoots);
 	const hasTypeScript = files.some((file) => /\.[cm]?tsx?$/.test(file));
 
-	const { verdict, findings, setup } = assessApp(app, { hasTypeScript });
-	const { caveats: _, ...described } = app;
-	const reportApp: ReportApp = { ...described, verdict, findings, setup, functions: null };
+	const { verdict, findings, setup, agentNotes } = assessApp(app, { hasTypeScript });
+	const reportApp: ReportApp = { ...app, agentNotes, verdict, findings, setup, functions: null };
 
 	// Counts are only shown for apps Rasputin supports, where they mean something.
 	if (verdict !== 'supported') {

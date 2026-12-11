@@ -26,6 +26,8 @@ const isDocsPath = (pathname: string) =>
 const isBlogPath = (pathname: string) =>
 	pathname === ROUTES.web.blog || pathname.startsWith(`${ROUTES.web.blog}/`);
 
+const isScanPath = (pathname: string) => pathname.startsWith('/scan/');
+
 const requiresSession = (pathname: string) =>
 	isDashboardPath(pathname) ||
 	pathname === ROUTES.web.onboarding ||
@@ -39,7 +41,8 @@ const isPublicPath = (pathname: string) =>
 	pathname === ROUTES.web.agentOnboarding ||
 	isInviteAcceptPath(pathname) ||
 	isDocsPath(pathname) ||
-	isBlogPath(pathname);
+	isBlogPath(pathname) ||
+	isScanPath(pathname);
 
 const orgHome = (organizationId: string) => ROUTES.web.dashboard.org(organizationId);
 

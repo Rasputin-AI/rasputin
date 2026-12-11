@@ -2765,6 +2765,218 @@ posthog: t.Boolean(),
 dogfooding: t.Boolean()
 })
 
+export type RepoScanReport = Static<typeof RepoScanReport>
+export const RepoScanReport = t.Object({
+version: t.Literal(1),
+monorepo: t.Boolean(),
+packageManager: t.Union([
+t.Object({
+value: t.Union([
+t.Literal("bun"),
+t.Literal("npm"),
+t.Literal("pnpm"),
+t.Literal("yarn")
+]),
+source: t.Union([
+t.Literal("inferred"),
+t.Literal("detected")
+]),
+evidence: t.Array(t.Object({
+file: t.String(),
+line: t.Optional(t.Union([
+t.Number(),
+t.Undefined()
+]))
+}))
+}),
+t.Null()
+]),
+apps: t.Array(t.Object({
+name: t.String(),
+path: t.String(),
+verdict: t.Union([
+t.Literal("supported"),
+t.Literal("not_supported"),
+t.Literal("unclear")
+]),
+findings: t.Array(t.Object({
+severity: t.Union([
+t.Literal("blocker"),
+t.Literal("caveat")
+]),
+message: t.String()
+})),
+runtime: t.Union([
+t.Object({
+value: t.Object({
+name: t.String(),
+version: t.Union([
+t.String(),
+t.Null()
+])
+}),
+source: t.Union([
+t.Literal("inferred"),
+t.Literal("detected")
+]),
+evidence: t.Array(t.Object({
+file: t.String(),
+line: t.Optional(t.Union([
+t.Number(),
+t.Undefined()
+]))
+}))
+}),
+t.Null()
+]),
+frameworks: t.Array(t.Object({
+value: t.Object({
+name: t.String(),
+version: t.Union([
+t.String(),
+t.Null()
+])
+}),
+source: t.Union([
+t.Literal("inferred"),
+t.Literal("detected")
+]),
+evidence: t.Array(t.Object({
+file: t.String(),
+line: t.Optional(t.Union([
+t.Number(),
+t.Undefined()
+]))
+}))
+})),
+startCommand: t.Union([
+t.Object({
+value: t.String(),
+source: t.Union([
+t.Literal("inferred"),
+t.Literal("detected")
+]),
+evidence: t.Array(t.Object({
+file: t.String(),
+line: t.Optional(t.Union([
+t.Number(),
+t.Undefined()
+]))
+}))
+}),
+t.Null()
+]),
+build: t.Union([
+t.Object({
+value: t.Object({
+tool: t.String(),
+output: t.Union([
+t.Literal("source"),
+t.Literal("unbundled"),
+t.Literal("bundled")
+])
+}),
+source: t.Union([
+t.Literal("inferred"),
+t.Literal("detected")
+]),
+evidence: t.Array(t.Object({
+file: t.String(),
+line: t.Optional(t.Union([
+t.Number(),
+t.Undefined()
+]))
+}))
+}),
+t.Null()
+]),
+deployment: t.Union([
+t.Object({
+value: t.Union([
+t.Literal("serverless"),
+t.Literal("long_running")
+]),
+source: t.Union([
+t.Literal("inferred"),
+t.Literal("detected")
+]),
+evidence: t.Array(t.Object({
+file: t.String(),
+line: t.Optional(t.Union([
+t.Number(),
+t.Undefined()
+]))
+}))
+}),
+t.Null()
+]),
+observability: t.Array(t.Object({
+value: t.String(),
+source: t.Union([
+t.Literal("inferred"),
+t.Literal("detected")
+]),
+evidence: t.Array(t.Object({
+file: t.String(),
+line: t.Optional(t.Union([
+t.Number(),
+t.Undefined()
+]))
+}))
+})),
+sourceRoots: t.Array(t.String()),
+agentNotes: t.Array(t.String()),
+setup: t.Union([
+t.Object({
+integration: t.Union([
+t.Literal("node"),
+t.Literal("elysia"),
+t.Literal("express"),
+t.Literal("fastify"),
+t.Literal("hono"),
+t.Literal("sveltekit")
+]),
+method: t.Union([
+t.Literal("bun_preload"),
+t.Literal("node_preload"),
+t.Literal("compiled_output"),
+t.Literal("vite_plugin"),
+t.Literal("bundler_plugin"),
+t.Literal("esbuild_plugin")
+])
+}),
+t.Null()
+]),
+functions: t.Union([
+t.Object({
+total: t.Number(),
+instrumentable: t.Number(),
+skippedByReason: t.Record(t.String(), t.Number())
+}),
+t.Null()
+])
+}))
+})
+
+export type RepoScanPage = Static<typeof RepoScanPage>
+export const RepoScanPage = t.Object({
+slug: t.String(),
+name: t.String(),
+logo_url: t.Union([
+t.String(),
+t.Null()
+]),
+repository: t.String(),
+commit_sha: t.String(),
+sdk_version: t.String(),
+scanned_at: t.Date(),
+published_at: t.Union([
+t.Date(),
+t.Null()
+]),
+report: RepoScanReport
+})
+
 export type SlackInstallationSummary = Static<typeof SlackInstallationSummary>
 export const SlackInstallationSummary = t.Object({
 id: t.String(),
@@ -6323,6 +6535,225 @@ id: t.String(),
 project_id: t.String(),
 organization_toolkit_connection_id: t.String(),
 created_at: t.Date()
+})
+
+export type RepoScanVerdict = Static<typeof RepoScanVerdict>
+export const RepoScanVerdict = t.Union([
+t.Literal("supported"),
+t.Literal("not_supported"),
+t.Literal("unclear")
+])
+
+export type RepoScanSchema = Static<typeof RepoScanSchema>
+export const RepoScanSchema = t.Object({
+id: t.String(),
+slug: t.String(),
+name: t.String(),
+logo_url: t.Union([
+t.String(),
+t.Null()
+]),
+repository: t.String(),
+commit_sha: t.String(),
+sdk_version: t.String(),
+report: t.Object({
+version: t.Literal(1),
+monorepo: t.Boolean(),
+packageManager: t.Union([
+t.Object({
+value: t.Union([
+t.Literal("bun"),
+t.Literal("npm"),
+t.Literal("pnpm"),
+t.Literal("yarn")
+]),
+source: t.Union([
+t.Literal("inferred"),
+t.Literal("detected")
+]),
+evidence: t.Array(t.Object({
+file: t.String(),
+line: t.Optional(t.Union([
+t.Number(),
+t.Undefined()
+]))
+}))
+}),
+t.Null()
+]),
+apps: t.Array(t.Object({
+name: t.String(),
+path: t.String(),
+verdict: t.Union([
+t.Literal("supported"),
+t.Literal("not_supported"),
+t.Literal("unclear")
+]),
+findings: t.Array(t.Object({
+severity: t.Union([
+t.Literal("blocker"),
+t.Literal("caveat")
+]),
+message: t.String()
+})),
+runtime: t.Union([
+t.Object({
+value: t.Object({
+name: t.String(),
+version: t.Union([
+t.String(),
+t.Null()
+])
+}),
+source: t.Union([
+t.Literal("inferred"),
+t.Literal("detected")
+]),
+evidence: t.Array(t.Object({
+file: t.String(),
+line: t.Optional(t.Union([
+t.Number(),
+t.Undefined()
+]))
+}))
+}),
+t.Null()
+]),
+frameworks: t.Array(t.Object({
+value: t.Object({
+name: t.String(),
+version: t.Union([
+t.String(),
+t.Null()
+])
+}),
+source: t.Union([
+t.Literal("inferred"),
+t.Literal("detected")
+]),
+evidence: t.Array(t.Object({
+file: t.String(),
+line: t.Optional(t.Union([
+t.Number(),
+t.Undefined()
+]))
+}))
+})),
+startCommand: t.Union([
+t.Object({
+value: t.String(),
+source: t.Union([
+t.Literal("inferred"),
+t.Literal("detected")
+]),
+evidence: t.Array(t.Object({
+file: t.String(),
+line: t.Optional(t.Union([
+t.Number(),
+t.Undefined()
+]))
+}))
+}),
+t.Null()
+]),
+build: t.Union([
+t.Object({
+value: t.Object({
+tool: t.String(),
+output: t.Union([
+t.Literal("source"),
+t.Literal("unbundled"),
+t.Literal("bundled")
+])
+}),
+source: t.Union([
+t.Literal("inferred"),
+t.Literal("detected")
+]),
+evidence: t.Array(t.Object({
+file: t.String(),
+line: t.Optional(t.Union([
+t.Number(),
+t.Undefined()
+]))
+}))
+}),
+t.Null()
+]),
+deployment: t.Union([
+t.Object({
+value: t.Union([
+t.Literal("serverless"),
+t.Literal("long_running")
+]),
+source: t.Union([
+t.Literal("inferred"),
+t.Literal("detected")
+]),
+evidence: t.Array(t.Object({
+file: t.String(),
+line: t.Optional(t.Union([
+t.Number(),
+t.Undefined()
+]))
+}))
+}),
+t.Null()
+]),
+observability: t.Array(t.Object({
+value: t.String(),
+source: t.Union([
+t.Literal("inferred"),
+t.Literal("detected")
+]),
+evidence: t.Array(t.Object({
+file: t.String(),
+line: t.Optional(t.Union([
+t.Number(),
+t.Undefined()
+]))
+}))
+})),
+sourceRoots: t.Array(t.String()),
+agentNotes: t.Array(t.String()),
+setup: t.Union([
+t.Object({
+integration: t.Union([
+t.Literal("node"),
+t.Literal("elysia"),
+t.Literal("express"),
+t.Literal("fastify"),
+t.Literal("hono"),
+t.Literal("sveltekit")
+]),
+method: t.Union([
+t.Literal("bun_preload"),
+t.Literal("node_preload"),
+t.Literal("compiled_output"),
+t.Literal("vite_plugin"),
+t.Literal("bundler_plugin"),
+t.Literal("esbuild_plugin")
+])
+}),
+t.Null()
+]),
+functions: t.Union([
+t.Object({
+total: t.Number(),
+instrumentable: t.Number(),
+skippedByReason: t.Record(t.String(), t.Number())
+}),
+t.Null()
+])
+}))
+}),
+scanned_at: t.Date(),
+published_at: t.Union([
+t.Date(),
+t.Null()
+]),
+created_at: t.Date(),
+updated_at: t.Date()
 })
 
 export type DeployResolvedVia = Static<typeof DeployResolvedVia>

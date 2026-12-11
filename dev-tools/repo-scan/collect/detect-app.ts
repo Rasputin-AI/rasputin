@@ -183,7 +183,7 @@ export const detectApp = (
 	return {
 		name: manifest.name ?? directory,
 		path: directory,
-		caveats: [],
+		agentNotes: [],
 		runtime: detectRuntime(reader, directory, manifest),
 		frameworks,
 		startCommand: detectStartCommand(reader, directory, manifest),

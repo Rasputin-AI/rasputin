@@ -23,6 +23,7 @@ import {
 	oauthWellKnownRoute,
 	organizationsRoute,
 	projectsRoute,
+	repoScansRoute,
 	slackRoute,
 	toolkitsRoute,
 	usersRoute,
@@ -58,6 +59,7 @@ const app = new Elysia()
 	.use(debugRoute)
 	.use(instrumentationManifestRoute)
 	.use(miscellaneousRoute)
+	.use(repoScansRoute)
 	.use(mcpConsentRoute)
 	.use(mcpRoute)
 	.use(oauthWellKnownRoute)

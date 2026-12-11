@@ -10692,5 +10692,316 @@ type MiscellaneousRoute = {
     };
 };
 
-export type ApiClient = UsersRoute & ProjectsRoute & InvestigationsRoute & GithubRoute & DiscordRoute & SlackRoute & ToolkitsRoute & ErrorGroupsRoute & ExecutionTypesRoute & FunctionsRoute & ExecutionRecordingsRoute & ExecutionRecordingSessionsRoute & OrganizationsRoute & IngestRoute & DeployRoute & InstrumentationManifestRoute & McpConsentRoute & MiscellaneousRoute;
+type RepoScansRoute = {
+    repoScans: ((params: {
+        slug: string | number;
+    }) => {
+        get: ((options?: {
+            fetch?: RequestInit | undefined;
+            throwHttpError?: boolean | undefined;
+            headers?: Record<string, unknown> | undefined;
+            query?: Record<string, unknown> | undefined;
+        } | undefined) => Promise<Treaty.TreatyResponse<{
+            200: {
+                status: "success";
+                payload: {
+                    name: string;
+                    slug: string;
+                    logo_url: string | null;
+                    repository: string;
+                    commit_sha: string;
+                    sdk_version: string;
+                    scanned_at: Date;
+                    published_at: Date | null;
+                    report: {
+                        version: 1;
+                        monorepo: boolean;
+                        packageManager: {
+                            value: "bun" | "npm" | "pnpm" | "yarn";
+                            source: "inferred" | "detected";
+                            evidence: {
+                                line?: number | undefined;
+                                file: string;
+                            }[];
+                        } | null;
+                        apps: {
+                            name: string;
+                            path: string;
+                            verdict: "supported" | "not_supported" | "unclear";
+                            findings: {
+                                message: string;
+                                severity: "blocker" | "caveat";
+                            }[];
+                            runtime: {
+                                value: {
+                                    name: string;
+                                    version: string | null;
+                                };
+                                source: "inferred" | "detected";
+                                evidence: {
+                                    line?: number | undefined;
+                                    file: string;
+                                }[];
+                            } | null;
+                            frameworks: {
+                                value: {
+                                    name: string;
+                                    version: string | null;
+                                };
+                                source: "inferred" | "detected";
+                                evidence: {
+                                    line?: number | undefined;
+                                    file: string;
+                                }[];
+                            }[];
+                            startCommand: {
+                                value: string;
+                                source: "inferred" | "detected";
+                                evidence: {
+                                    line?: number | undefined;
+                                    file: string;
+                                }[];
+                            } | null;
+                            build: {
+                                value: {
+                                    tool: string;
+                                    output: "source" | "unbundled" | "bundled";
+                                };
+                                source: "inferred" | "detected";
+                                evidence: {
+                                    line?: number | undefined;
+                                    file: string;
+                                }[];
+                            } | null;
+                            deployment: {
+                                value: "serverless" | "long_running";
+                                source: "inferred" | "detected";
+                                evidence: {
+                                    line?: number | undefined;
+                                    file: string;
+                                }[];
+                            } | null;
+                            observability: {
+                                value: string;
+                                source: "inferred" | "detected";
+                                evidence: {
+                                    line?: number | undefined;
+                                    file: string;
+                                }[];
+                            }[];
+                            sourceRoots: string[];
+                            agentNotes: string[];
+                            setup: {
+                                integration: "node" | "elysia" | "express" | "fastify" | "hono" | "sveltekit";
+                                method: "bun_preload" | "node_preload" | "compiled_output" | "vite_plugin" | "bundler_plugin" | "esbuild_plugin";
+                            } | null;
+                            functions: {
+                                total: number;
+                                instrumentable: number;
+                                skippedByReason: {
+                                    [x: string]: number;
+                                };
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+            400: {
+                message?: string | undefined;
+            };
+            401: {
+                message?: string | undefined;
+            };
+            402: {
+                message: string;
+                code: "insufficient_usage";
+            };
+            403: {
+                message?: string | undefined;
+            };
+            404: {
+                message?: string | undefined;
+            };
+            409: {
+                message?: string | undefined;
+            };
+            500: {
+                message?: string | undefined;
+            };
+            503: {
+                message?: string | undefined;
+            };
+            429: {
+                message?: string | undefined;
+            };
+            422: {
+                type: "validation";
+                on: string;
+                summary?: string;
+                message?: string;
+                found?: unknown;
+                property?: string;
+                expected?: string;
+            };
+        }>>) & {
+            '~path': string;
+        };
+        '~path': string;
+    } & {
+        get: ((options?: {
+            fetch?: RequestInit | undefined;
+            throwHttpError?: boolean | undefined;
+            headers?: Record<string, unknown> | undefined;
+            query?: Record<string, unknown> | undefined;
+        } | undefined) => Promise<Treaty.TreatyResponse<{
+            200: {
+                status: "success";
+                payload: {
+                    name: string;
+                    slug: string;
+                    logo_url: string | null;
+                    repository: string;
+                    commit_sha: string;
+                    sdk_version: string;
+                    scanned_at: Date;
+                    published_at: Date | null;
+                    report: {
+                        version: 1;
+                        monorepo: boolean;
+                        packageManager: {
+                            value: "bun" | "npm" | "pnpm" | "yarn";
+                            source: "inferred" | "detected";
+                            evidence: {
+                                line?: number | undefined;
+                                file: string;
+                            }[];
+                        } | null;
+                        apps: {
+                            name: string;
+                            path: string;
+                            verdict: "supported" | "not_supported" | "unclear";
+                            findings: {
+                                message: string;
+                                severity: "blocker" | "caveat";
+                            }[];
+                            runtime: {
+                                value: {
+                                    name: string;
+                                    version: string | null;
+                                };
+                                source: "inferred" | "detected";
+                                evidence: {
+                                    line?: number | undefined;
+                                    file: string;
+                                }[];
+                            } | null;
+                            frameworks: {
+                                value: {
+                                    name: string;
+                                    version: string | null;
+                                };
+                                source: "inferred" | "detected";
+                                evidence: {
+                                    line?: number | undefined;
+                                    file: string;
+                                }[];
+                            }[];
+                            startCommand: {
+                                value: string;
+                                source: "inferred" | "detected";
+                                evidence: {
+                                    line?: number | undefined;
+                                    file: string;
+                                }[];
+                            } | null;
+                            build: {
+                                value: {
+                                    tool: string;
+                                    output: "source" | "unbundled" | "bundled";
+                                };
+                                source: "inferred" | "detected";
+                                evidence: {
+                                    line?: number | undefined;
+                                    file: string;
+                                }[];
+                            } | null;
+                            deployment: {
+                                value: "serverless" | "long_running";
+                                source: "inferred" | "detected";
+                                evidence: {
+                                    line?: number | undefined;
+                                    file: string;
+                                }[];
+                            } | null;
+                            observability: {
+                                value: string;
+                                source: "inferred" | "detected";
+                                evidence: {
+                                    line?: number | undefined;
+                                    file: string;
+                                }[];
+                            }[];
+                            sourceRoots: string[];
+                            agentNotes: string[];
+                            setup: {
+                                integration: "node" | "elysia" | "express" | "fastify" | "hono" | "sveltekit";
+                                method: "bun_preload" | "node_preload" | "compiled_output" | "vite_plugin" | "bundler_plugin" | "esbuild_plugin";
+                            } | null;
+                            functions: {
+                                total: number;
+                                instrumentable: number;
+                                skippedByReason: {
+                                    [x: string]: number;
+                                };
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+            400: {
+                message?: string | undefined;
+            };
+            401: {
+                message?: string | undefined;
+            };
+            402: {
+                message: string;
+                code: "insufficient_usage";
+            };
+            403: {
+                message?: string | undefined;
+            };
+            404: {
+                message?: string | undefined;
+            };
+            409: {
+                message?: string | undefined;
+            };
+            500: {
+                message?: string | undefined;
+            };
+            503: {
+                message?: string | undefined;
+            };
+            429: {
+                message?: string | undefined;
+            };
+            422: {
+                type: "validation";
+                on: string;
+                summary?: string;
+                message?: string;
+                found?: unknown;
+                property?: string;
+                expected?: string;
+            };
+        }>>) & {
+            '~path': string;
+        };
+    }) & {} & {
+        '~path': string;
+    };
+};
+
+export type ApiClient = UsersRoute & ProjectsRoute & InvestigationsRoute & GithubRoute & DiscordRoute & SlackRoute & ToolkitsRoute & ErrorGroupsRoute & ExecutionTypesRoute & FunctionsRoute & ExecutionRecordingsRoute & ExecutionRecordingSessionsRoute & OrganizationsRoute & IngestRoute & DeployRoute & InstrumentationManifestRoute & McpConsentRoute & MiscellaneousRoute & RepoScansRoute;
 

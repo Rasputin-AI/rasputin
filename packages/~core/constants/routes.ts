@@ -48,6 +48,7 @@ export const ROUTES = {
 		termsOfService: '/terms-of-service',
 		blog: '/blog',
 		blogPost: (slug: string) => `/blog/${slug}`,
+		scan: (slug: string) => `/scan/${slug}`,
 		onboarding: '/onboarding',
 		acceptInvitation: '/accept-organization-invite',
 		agentOnboarding: '/agent-onboarding/SKILL.md',

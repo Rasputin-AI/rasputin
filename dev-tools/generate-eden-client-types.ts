@@ -26,6 +26,7 @@ const ROUTES = [
 	['InstrumentationManifestRoute', 'instrumentationManifestRoute'],
 	['McpConsentRoute', 'mcpConsentRoute'],
 	['MiscellaneousRoute', 'miscellaneousRoute'],
+	['RepoScansRoute', 'repoScansRoute'],
 ] as const;
 
 const PRINT_FLAGS =

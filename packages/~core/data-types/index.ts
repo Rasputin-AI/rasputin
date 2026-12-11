@@ -92,6 +92,7 @@ export type { ProjectDsnSummary } from './project-dsn-summary';
 export type { ProjectSettings } from './project-settings';
 export type { ProjectToolkitBindingSummary } from './project-toolkit-binding-summary';
 export type { PublicFeatures } from './public-features';
+export type { RepoScanPage } from './repo-scan-page';
 export type { SlackInstallationSummary } from './slack-installation-summary';
 export type { ToolkitCapabilities } from './toolkit-capabilities';
 export type { ToolkitCatalogItem } from './toolkit-catalog-item';

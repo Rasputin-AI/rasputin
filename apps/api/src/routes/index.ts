@@ -16,6 +16,7 @@ export { miscellaneousRoute } from './miscellaneous';
 export { oauthWellKnownRoute } from './oauth-well-known';
 export { organizationsRoute } from './organizations';
 export { projectsRoute } from './projects';
+export { repoScansRoute } from './repo-scans';
 export { slackRoute } from './slack';
 export { toolkitsRoute } from './toolkits';
 export { usersRoute } from './users';

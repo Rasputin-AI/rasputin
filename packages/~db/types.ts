@@ -1039,6 +1039,7 @@ export interface RepoScans {
   commit_sha: string;
   created_at: Generated<Timestamp>;
   id: Generated<string>;
+  logo_url: string | null;
   name: string;
   published_at: Timestamp | null;
   report: Json;

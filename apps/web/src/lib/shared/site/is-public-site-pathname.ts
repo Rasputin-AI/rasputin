@@ -15,6 +15,7 @@ export const isPublicSitePathname = (pathname: string): boolean => {
 		path === ROUTES.web.termsOfService ||
 		isUnder(path, ROUTES.web.blog) ||
 		isUnder(path, ROUTES.web.documentation.root) ||
+		isUnder(path, '/scan') ||
 		path === '/sitemap.xml' ||
 		path === '/llms.txt'
 	);

@@ -10,6 +10,7 @@ export { default as BookSvg } from './book-svg.svelte';
 export { default as BugSvg } from './bug-svg.svelte';
 export { default as BuildingSvg } from './building-svg.svelte';
 export { default as BuildingsSvg } from './buildings-svg.svelte';
+export { default as CalendarSvg } from './calendar-svg.svelte';
 export { default as CancelSvg } from './cancel-svg.svelte';
 export { default as ChartBarSvg } from './chart-bar-svg.svelte';
 export { default as CheckSvg } from './check-svg.svelte';

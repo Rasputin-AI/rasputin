@@ -9,8 +9,11 @@ type ReportApp = RepoScanReport['apps'][number];
 type Finding = ReportApp['findings'][number];
 type Setup = NonNullable<ReportApp['setup']>;
 
-/** `unknowns` are facts a verdict depends on that the scan does not have. */
-type Notes = { blockers: string[]; unknowns: string[]; caveats: string[] };
+/**
+ * `unknowns` are facts a verdict depends on that the scan does not have.
+ * `agentNotes` are for the coding agent that sets the app up, not for the page.
+ */
+type Notes = { blockers: string[]; unknowns: string[]; agentNotes: string[] };
 
 const ADAPTERS = [
 	{ integration: 'express', range: '>=5.0.0 <6.0.0' },
@@ -18,6 +21,16 @@ const ADAPTERS = [
 	{ integration: 'hono', range: '>=4.8.0 <5.0.0' },
 	{ integration: 'elysia', range: '>=1.4.0 <2.0.0' },
 ] as const;
+
+/** Bundlers Rasputin has a plugin for, by the tool name the facts use. */
+const BUNDLER_METHODS = new Map<string, Setup['method']>([
+	['vite', 'bundler_plugin'],
+	['rolldown', 'bundler_plugin'],
+	['tsdown', 'bundler_plugin'],
+	['rollup', 'bundler_plugin'],
+	['esbuild', 'esbuild_plugin'],
+	['tsup', 'esbuild_plugin'],
+]);
 
 const FRAMEWORKS_WITHOUT_ADAPTER = ['remix', 'nestjs', 'koa'];
 
@@ -57,7 +70,7 @@ const checkNodeVersion = (version: string | null, notes: Notes): void => {
 	}
 
 	if (Number(major) === 22 && minor === undefined) {
-		notes.caveats.push('Node.js 22 must be 22.15 or newer.');
+		notes.agentNotes.push('Node.js 22 must be 22.15 or newer.');
 	}
 };
 
@@ -105,11 +118,13 @@ const checkBuild = (app: AppFacts, notes: Notes): void => {
 
 	const { tool, output } = app.build.value;
 
-	if (output === 'bundled' && !usesSvelteKit(app)) {
-		notes.blockers.push(
-			`The production build (${tool}) is bundled. Only SvelteKit bundles are supported.`,
-		);
+	if (output !== 'bundled' || usesSvelteKit(app) || BUNDLER_METHODS.has(tool)) {
+		return;
 	}
+
+	notes.blockers.push(
+		`The production build is bundled with ${tool}, which has no Rasputin plugin.`,
+	);
 };
 
 const checkSvelteVersion = (app: AppFacts, notes: Notes): void => {
@@ -167,7 +182,7 @@ const chooseIntegration = (app: AppFacts, notes: Notes): Setup['integration'] =>
 			return integration;
 		}
 
-		notes.caveats.push(
+		notes.agentNotes.push(
 			`The ${integration} adapter needs ${range}; this app declares ${version ?? 'an unknown version'}. Use @rasputin-ai/node and scope executions manually.`,
 		);
 	}
@@ -178,7 +193,7 @@ const chooseIntegration = (app: AppFacts, notes: Notes): Setup['integration'] =>
 const noteMissingAdapters = (app: AppFacts, notes: Notes): void => {
 	for (const name of FRAMEWORKS_WITHOUT_ADAPTER) {
 		if (findFramework(app, name)) {
-			notes.caveats.push(`There is no ${name} adapter, so executions are scoped manually.`);
+			notes.agentNotes.push(`There is no ${name} adapter, so executions are scoped manually.`);
 		}
 	}
 };
@@ -188,8 +203,15 @@ const chooseMethod = (app: AppFacts): Setup['method'] => {
 		return 'vite_plugin';
 	}
 
-	if (app.build?.value.output === 'unbundled') {
+	const build = app.build?.value;
+
+	if (build?.output === 'unbundled') {
 		return 'compiled_output';
+	}
+
+	if (build?.output === 'bundled') {
+		// checkBuild blocks bundlers without a plugin, so a supported app has one.
+		return BUNDLER_METHODS.get(build.tool) as Setup['method'];
 	}
 
 	if (app.runtime?.value.name === 'bun') {
@@ -219,13 +241,11 @@ const toFindings = (notes: Notes): Finding[] => {
 		message: `The scan could not determine ${what}.`,
 	}));
 
-	const caveats = notes.caveats.map((message) => ({ severity: 'caveat' as const, message }));
-
-	return [...blockers, ...unknowns, ...caveats];
+	return [...blockers, ...unknowns];
 };
 
 export const assessApp = (app: AppFacts, options: { hasTypeScript: boolean }) => {
-	const notes: Notes = { blockers: [], unknowns: [], caveats: [] };
+	const notes: Notes = { blockers: [], unknowns: [], agentNotes: [] };
 
 	checkRuntime(app, notes);
 	checkDeployment(app, notes);
@@ -243,11 +263,10 @@ export const assessApp = (app: AppFacts, options: { hasTypeScript: boolean }) =>
 		setup = { integration, method: chooseMethod(app) };
 	}
 
-	if (setup?.method === 'compiled_output') {
-		notes.caveats.push('Keep the .js.map files next to the output.');
-	}
-
-	notes.caveats.push(...app.caveats);
-
-	return { verdict, findings: toFindings(notes), setup };
+	return {
+		verdict,
+		findings: toFindings(notes),
+		setup,
+		agentNotes: [...notes.agentNotes, ...app.agentNotes],
+	};
 };

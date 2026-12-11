@@ -2,9 +2,12 @@ import { z } from 'zod';
 import { repoScanReportSchema } from '../../packages/~db/schemas/repo-scan-schema';
 
 /** The report's facts, before the tool adds verdicts, setup and function counts. */
-const appFactsSchema = repoScanReportSchema.shape.apps.element
-	.omit({ verdict: true, findings: true, setup: true, functions: true })
-	.extend({ caveats: z.array(z.string().min(1)) });
+const appFactsSchema = repoScanReportSchema.shape.apps.element.omit({
+	verdict: true,
+	findings: true,
+	setup: true,
+	functions: true,
+});
 
 export const factsSchema = repoScanReportSchema
 	.pick({ monorepo: true, packageManager: true })

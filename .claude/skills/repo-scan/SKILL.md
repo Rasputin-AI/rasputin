@@ -25,11 +25,11 @@ Facts describe **production**, not local development.
 
 - `apps`: remove packages that are not deployed backends (docs, examples, test harnesses, libraries) and add any that are missing.
 - `startCommand`: what production actually runs. Check Dockerfiles, entrypoint scripts and deploy config, not only `scripts.start`.
-- `build.output`: `source` (runs the files as written), `unbundled` (one output file per source file) or `bundled`. Follow the build script and its config to find out.
+- `build.output`: `source` (runs the files as written), `unbundled` (one output file per source file) or `bundled`. Follow the build script and its config to find out. For `bundled`, set `build.tool` to the bundler itself in lowercase, such as `tsdown`, not the script that calls it.
 - `deployment`: `long_running` or `serverless`.
 - `runtime`: the version production uses.
 - `sourceRoots`: repository-relative folders holding that app's own source.
-- `caveats`: anything a reader should know that the rules cannot see, such as workspace packages that need instrumenting separately. These appear on a public page, so keep them factual.
+- `agentNotes`: anything a coding agent setting up this one app should know that the rules cannot see, such as a Docker build stage that needs the release and project API key, or workspace packages that are bundled in. They go into the app's setup prompt on a public page, so keep them factual. Write each as a short instruction to the agent.
 - `slug`: the company's website domain.
 
 Every fact you add or change needs `"source": "inferred"` and evidence (`file`, and `line` where possible) that you have read. Leave a fact `null` if you cannot establish it. Do not guess, and do not edit verdicts: `dev-tools/repo-scan/assess-app.ts` decides them.
