@@ -26,7 +26,7 @@
 	<p class="mb-4 max-w-2xl leading-relaxed text-foreground-light sm:text-sm">
 		An <strong class="font-medium text-foreground-default">execution</strong> is one run of work: an
 		HTTP request, a background job, a scheduled run, or any custom work you define. Rasputin records which functions ran inside it, how they nest,
-		and how long they took. Once an error has appeared, matching executions also keep arguments and
+		and how long they took (sampled by default). Once an error has appeared, matching executions also keep arguments and
 		return values.
 	</p>
 	<p class="mb-4 max-w-2xl leading-relaxed text-foreground-light sm:text-sm">

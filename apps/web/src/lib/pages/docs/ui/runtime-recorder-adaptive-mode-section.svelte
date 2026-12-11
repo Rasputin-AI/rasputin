@@ -25,8 +25,9 @@
 		{CONFIGURATION_SECTIONS.adaptiveMode.label}
 	</h2>
 	<p class="mb-4 max-w-2xl leading-relaxed text-foreground-light sm:text-sm">
-		To keep overhead low, Rasputin records which functions ran, how they nest, and how long they
-		took, but not their values.
+		To keep overhead low, Rasputin records which functions ran and how they nest, but not their
+		values. It also times only a sample of calls, unless you set
+		<code class="font-mono text-[0.875em]">dynamicDurationSampling: false</code>.
 	</p>
 	<p class="mb-4 max-w-2xl leading-relaxed text-foreground-light sm:text-sm">
 		When an error appears, matching executions (the same route, job name, and so on) capture arguments and return

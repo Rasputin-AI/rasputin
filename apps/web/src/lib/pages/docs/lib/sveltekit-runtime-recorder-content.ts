@@ -56,5 +56,5 @@ export const sveltekitRecorderConfigExample = `const server = node({
     redactKeys: ['customerEmail'],
     maxEventsPerExecution: 200,
   },
-  dynamicDurationSampling: false,
+  dynamicDurationSampling: false, // Time every call, not just a sample
 });`;

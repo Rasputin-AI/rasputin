@@ -89,9 +89,9 @@ export const recorderConfigOptions = [
 	},
 	{
 		name: 'dynamicDurationSampling',
-		defaultValue: 'false',
+		defaultValue: 'true',
 		description:
-			'Times a sample of calls instead of every call. Call and failure counts are never sampled. Set it next to executionRecorder, not inside it.',
+			'Times only a sample of calls to keep overhead low. Every call and failure is still counted. Set false to time every call. It goes next to executionRecorder, not inside it.',
 	},
 ];
 
@@ -267,6 +267,6 @@ export const deriveRecorderConfigExample = (integration: DocsServerPlatform) => 
     redactKeys: ['customerEmail'],
     maxEventsPerExecution: 200,
   },
-  dynamicDurationSampling: false,
+  dynamicDurationSampling: false, // Time every call, not just a sample
 });`;
 };
