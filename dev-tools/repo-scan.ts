@@ -4,10 +4,10 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { SDK_VERSION } from '@rasputin-ai/node/analyze';
 import { type RepoScanReport, repoScanSlugSchema } from '~db/schemas/repo-scan-schema';
 import { RepoScans } from '~db/services';
 import env from '~env';
-import { loadAnalyzer } from './repo-scan/analyze-sources';
 import { buildReport } from './repo-scan/build-report';
 import { findFactProblems } from './repo-scan/check-facts';
 import { cloneRepo, parseGithubUrl, type Repo } from './repo-scan/clone-repo';
@@ -141,8 +141,7 @@ const printApp = (app: RepoScanReport['apps'][number]): void => {
 
 const createReport = async (repo: Repo, checkout: Checkout, factsPath: string) => {
 	const facts = readFacts(repo, checkout, factsPath);
-	const analyzer = await loadAnalyzer();
-	const report = buildReport(checkout.repoDir, facts, analyzer);
+	const report = buildReport(checkout.repoDir, facts);
 	const reportPath = join(checkout.resultsDir, 'report.json');
 
 	writeFileSync(reportPath, `${JSON.stringify(report, null, '\t')}\n`);
@@ -153,7 +152,7 @@ const createReport = async (repo: Repo, checkout: Checkout, factsPath: string) =
 
 	console.info(`\nReport: ${reportPath}`);
 
-	return { facts, report, sdkVersion: analyzer.SDK_VERSION };
+	return { facts, report, sdkVersion: SDK_VERSION };
 };
 
 const save = async (repo: Repo, checkout: Checkout, factsPath: string): Promise<void> => {

@@ -38,6 +38,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "2.5.1",
 		"@neon/config": "1.4.2",
+		"@rasputin-ai/node": "1.1.0",
 		"@commitlint/cli": "21.2.1",
 		"@commitlint/config-conventional": "21.2.0",
 		"@sinclair/typebox": "0.34.49",

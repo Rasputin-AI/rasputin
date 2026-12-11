@@ -2,13 +2,13 @@ import {
 	type RepoScanReport,
 	repoScanReportSchema,
 } from '../../packages/~db/schemas/repo-scan-schema';
-import { type Analyzer, countFunctions, listSourceFiles } from './analyze-sources';
+import { countFunctions, listSourceFiles } from './analyze-sources';
 import { assessApp } from './assess-app';
 import type { AppFacts, Facts } from './facts-schema';
 
 type ReportApp = RepoScanReport['apps'][number];
 
-const buildApp = (repoDir: string, app: AppFacts, analyzer: Analyzer): ReportApp => {
+const buildApp = (repoDir: string, app: AppFacts): ReportApp => {
 	const files = listSourceFiles(repoDir, app.sourceRoots);
 	const hasTypeScript = files.some((file) => /\.[cm]?tsx?$/.test(file));
 
@@ -25,7 +25,7 @@ const buildApp = (repoDir: string, app: AppFacts, analyzer: Analyzer): ReportApp
 		throw new Error(`${app.path} is supported but its sourceRoots contain no source files.`);
 	}
 
-	const { counts, failedFiles } = countFunctions(analyzer, files);
+	const { counts, failedFiles } = countFunctions(files);
 	reportApp.functions = counts;
 
 	if (failedFiles > 0) {
@@ -38,10 +38,10 @@ const buildApp = (repoDir: string, app: AppFacts, analyzer: Analyzer): ReportApp
 	return reportApp;
 };
 
-export const buildReport = (repoDir: string, facts: Facts, analyzer: Analyzer): RepoScanReport =>
+export const buildReport = (repoDir: string, facts: Facts): RepoScanReport =>
 	repoScanReportSchema.parse({
 		version: 1,
 		monorepo: facts.monorepo,
 		packageManager: facts.packageManager,
-		apps: facts.apps.map((app) => buildApp(repoDir, app, analyzer)),
+		apps: facts.apps.map((app) => buildApp(repoDir, app)),
 	});
