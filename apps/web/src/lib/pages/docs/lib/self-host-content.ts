@@ -8,7 +8,7 @@ export const githubAppRegistrationUrl =
 
 export const selfHostCloneCommands = [
 	'# Get the code',
-	'git clone --branch self-hosted/v0.1.1 https://github.com/Rasputin-AI/rasputin rasputin',
+	'git clone --branch self-hosted/v0.1.2 https://github.com/Rasputin-AI/rasputin rasputin',
 	'cd rasputin',
 	'',
 	'# Create a private configuration file',
