@@ -52,6 +52,7 @@ Rasputin supports long-running Node.js and Bun servers. It is not supported on s
 | [`@rasputin-ai/express`](https://www.npmjs.com/package/@rasputin-ai/express) | [Express](https://rasputinai.dev/docs/sdks/express/installation) |
 | [`@rasputin-ai/fastify`](https://www.npmjs.com/package/@rasputin-ai/fastify) | [Fastify](https://rasputinai.dev/docs/sdks/fastify/installation) |
 | [`@rasputin-ai/hono`](https://www.npmjs.com/package/@rasputin-ai/hono) | [Hono](https://rasputinai.dev/docs/sdks/hono/installation) |
+| [`@rasputin-ai/koa`](https://www.npmjs.com/package/@rasputin-ai/koa) | [Koa](https://rasputinai.dev/docs/sdks/koa/installation) |
 | [`@rasputin-ai/sveltekit`](https://www.npmjs.com/package/@rasputin-ai/sveltekit) | [SvelteKit](https://rasputinai.dev/docs/sdks/sveltekit/installation) |
 
 The published packages live in [rasputin-javascript-sdk](https://github.com/Rasputin-AI/rasputin-javascript-sdk).

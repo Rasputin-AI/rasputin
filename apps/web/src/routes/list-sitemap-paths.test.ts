@@ -19,6 +19,7 @@ test('lists marketing, docs, and published blog urls without dashboard paths', (
 	expect(paths).toContain(ROUTES.web.documentation.sdks.express.installation);
 	expect(paths).toContain(ROUTES.web.documentation.sdks.fastify.installation);
 	expect(paths).toContain(ROUTES.web.documentation.sdks.hono.installation);
+	expect(paths).toContain(ROUTES.web.documentation.sdks.koa.installation);
 	expect(paths).toContain(ROUTES.web.documentation.sdks.compatibility);
 	expect(paths).toContain(ROUTES.web.documentation.sdks.sveltekit.runtimeRecorder.executions);
 	expect(paths.some((path) => path.startsWith('/docs/sdks/browser'))).toBe(false);

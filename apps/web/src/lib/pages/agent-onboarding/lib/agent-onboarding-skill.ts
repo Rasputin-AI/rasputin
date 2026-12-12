@@ -82,6 +82,7 @@ Tell the human where to set each value at runtime or during the production build
 | Express 5 | \`@rasputin-ai/express\` | [Express](#path-express) |
 | Fastify 5.12.8+ | \`@rasputin-ai/fastify\` | [Fastify](#path-fastify) |
 | Hono 4.8+ | \`@rasputin-ai/hono\` | [Hono](#path-hono) |
+| Koa 2 or 3 | \`@rasputin-ai/koa\` | [Koa](#path-koa) |
 | SvelteKit with adapter-node | \`@rasputin-ai/sveltekit\` | [SvelteKit](#path-sveltekit) |
 | Serverless or edge (AWS Lambda, Vercel/Netlify functions, Cloudflare Workers, Deno, adapter-vercel, adapter-netlify, and similar) | n/a | Stop. Rasputin needs a long-running Node or Bun process. Make no file changes for that service and say so. |
 
@@ -180,6 +181,24 @@ ${codingAgentPrompt}
 ### Instrumentation
 
 ${getAutoInstrumentationPrompt('hono')}
+
+---
+
+## Path: Koa
+
+Koa 2 or 3 only, on a long-running Node or Bun process. HTTP requests are scoped by \`middleware\`. Register \`app.use(middleware)\` once, as the first middleware, before error handlers, body parsers and routes. Do not wrap HTTP handlers with \`execution.createScope()\`.
+
+### Install
+
+${getInstallationConfigurationPrompt('koa')}
+
+### Configure releases
+
+${codingAgentPrompt}
+
+### Instrumentation
+
+${getAutoInstrumentationPrompt('koa')}
 
 ---
 
@@ -307,6 +326,7 @@ The agent only sees projects the signed-in human can access. Read covers organiz
 - [Elysia install](${docsUrl(ROUTES.web.documentation.sdks.elysia.installation)})
 - [Express install](${docsUrl(ROUTES.web.documentation.sdks.express.installation)})
 - [Hono install](${docsUrl(ROUTES.web.documentation.sdks.hono.installation)})
+- [Koa install](${docsUrl(ROUTES.web.documentation.sdks.koa.installation)})
 - [SvelteKit install](${docsUrl(ROUTES.web.documentation.sdks.sveltekit.installation)})
 - [SvelteKit releases](${docsUrl(ROUTES.web.documentation.sdks.sveltekit.releaseSetup)})
 - [SvelteKit executions](${docsUrl(ROUTES.web.documentation.sdks.sveltekit.runtimeRecorder.executions)})

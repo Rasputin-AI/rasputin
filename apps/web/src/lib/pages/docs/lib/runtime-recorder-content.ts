@@ -9,6 +9,7 @@ const clientName = {
 	express: 'client',
 	fastify: 'client',
 	hono: 'client',
+	koa: 'client',
 } as const;
 
 const rasputinInitBinding = {
@@ -17,6 +18,7 @@ const rasputinInitBinding = {
 	express: 'const { client, requestMiddleware, errorMiddleware } = RasputinInit({',
 	fastify: 'const { client, plugin } = RasputinInit({',
 	hono: 'const { client, middleware } = RasputinInit({',
+	koa: 'const { client, middleware } = RasputinInit({',
 } as const;
 
 export const deriveClientName = (integration: DocsServerPlatform) => clientName[integration];
@@ -175,6 +177,26 @@ const app = new Hono();
 
 app.use(middleware); // Register before other middleware and routes.
 app.get('/health', (c) => c.text('ok'));`;
+
+export const koaMiddlewareChainExample = `import Koa from 'koa';
+import { bodyParser } from '@koa/bodyparser';
+import Router from '@koa/router';
+import { RasputinInit } from '@rasputin-ai/koa';
+
+const { client, middleware } = RasputinInit({
+  // ...required options
+});
+
+const app = new Koa();
+const router = new Router();
+
+router.get('/health', (ctx) => {
+  ctx.body = 'ok';
+});
+
+app.use(middleware); // Register first, before error handlers, parsers and routes.
+app.use(bodyParser());
+app.use(router.routes());`;
 
 export const fastifyPluginChainExample = `import Fastify from 'fastify';
 import { RasputinInit } from '@rasputin-ai/fastify';

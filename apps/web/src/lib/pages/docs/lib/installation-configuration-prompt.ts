@@ -22,7 +22,9 @@ export const getInstallationConfigurationPrompt = (platform: DocsPlatform) => {
 					? 'This package returns { client, plugin }. Register with await app.register(plugin) before routes and route plugins so root routes and nested plugins are recorded. Leave body parsing to Fastify.'
 					: platform === 'hono'
 						? 'This package returns { client, middleware }. Register app.use(middleware) once, before other middleware and routes. Do not read request or response bodies.'
-						: '';
+						: platform === 'koa'
+							? 'This package returns { client, middleware }. Register app.use(middleware) once, as the first middleware, before error handlers, body parsers and routes. Leave body parsing to Koa.'
+							: '';
 
 	return `Add Rasputin to this application with the smallest safe change.
 

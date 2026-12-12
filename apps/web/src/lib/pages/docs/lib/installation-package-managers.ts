@@ -15,6 +15,7 @@ export const derivePackageName = (platform: DocsServerPlatform) => {
 	if (platform === 'express') return '@rasputin-ai/express';
 	if (platform === 'fastify') return '@rasputin-ai/fastify';
 	if (platform === 'hono') return '@rasputin-ai/hono';
+	if (platform === 'koa') return '@rasputin-ai/koa';
 	return '@rasputin-ai/node';
 };
 

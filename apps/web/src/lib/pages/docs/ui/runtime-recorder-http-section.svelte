@@ -8,6 +8,7 @@
 		expressMiddlewareChainExample,
 		fastifyPluginChainExample,
 		honoMiddlewareChainExample,
+		koaMiddlewareChainExample,
 	} from '../lib/runtime-recorder-content';
 	import DocsCodeBlock from './docs-code-block.svelte';
 
@@ -34,6 +35,9 @@
 		{:else if platform === 'hono'}
 			Register the middleware once, before other middleware and routes. It scopes every request for
 			you:
+		{:else if platform === 'koa'}
+			Register the middleware once, as the first middleware, before error handlers, body parsers and
+			routes. It scopes every request for you:
 		{:else}
 			There's no built-in HTTP wrapper here, so scope each request yourself:
 		{/if}
@@ -62,6 +66,12 @@
 			language="typescript"
 			copyLabel="Copy Hono middleware order example"
 		/>
+	{:else if platform === 'koa'}
+		<DocsCodeBlock
+			code={koaMiddlewareChainExample}
+			language="typescript"
+			copyLabel="Copy Koa middleware order example"
+		/>
 	{:else}
 		<DocsCodeBlock code={httpExample} language="typescript" copyLabel="Copy HTTP scope example" />
 	{/if}
@@ -72,6 +82,8 @@
 				Request and response bodies aren't read.
 			{:else if platform === 'elysia'}
 				A body Elysia has already parsed is saved as the execution's input. Headers aren't read.
+			{:else if platform === 'koa'}
+				A body your Koa body parser has already read is saved as the execution's input.
 			{:else if platform === 'express'}
 				A body Express has already parsed is saved as the execution's input.
 			{:else}

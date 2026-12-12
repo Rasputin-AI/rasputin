@@ -24,7 +24,9 @@ export const getAutoInstrumentationPrompt = (linkPlatform: DocsPlatform) => {
 					? `For ${packageName}, look for RasputinInit that returns { client, plugin }. plugin must be registered with await app.register(plugin) before routes and route plugins.`
 					: serverPlatform === 'hono'
 						? `For ${packageName}, look for RasputinInit that returns { client, middleware }. middleware must be registered once with app.use(middleware) before other middleware and routes.`
-						: `For ${packageName}, look for a RasputinInit call that creates the client (for example const rasputin = RasputinInit({ ... })).`;
+						: serverPlatform === 'koa'
+							? `For ${packageName}, look for RasputinInit that returns { client, middleware }. middleware must be registered once with app.use(middleware) as the first middleware, before error handlers, body parsers and routes.`
+							: `For ${packageName}, look for a RasputinInit call that creates the client (for example const rasputin = RasputinInit({ ... })).`;
 
 	const preloadFlag = `bun --preload ${packageName}/instrument/bun <entry>`;
 	const importFlag = `node --import ${packageName}/instrument/node <entry>`;
@@ -47,7 +49,11 @@ HTTP requests are already scoped as executions by the Fastify plugin. Do not wra
 						? `
 HTTP requests are already scoped as executions by the Hono middleware. Do not wrap HTTP handlers again. Only mention execution.createScope() for background jobs or other non-HTTP work when the repository clearly has that code.
 `
-						: '';
+						: serverPlatform === 'koa'
+							? `
+HTTP requests are already scoped as executions by the Koa middleware. Do not wrap HTTP handlers again. Only mention execution.createScope() for background jobs or other non-HTTP work when the repository clearly has that code.
+`
+							: '';
 
 	return `Set up Rasputin automatic instrumentation for this repository with the smallest safe change.
 

@@ -1,8 +1,16 @@
 import { publicPagePathname } from '$lib/shared/seo/markdown-alias-path';
 import { ROUTES } from '~core/constants';
 
-export type DocsPlatform = 'node' | 'bun' | 'elysia' | 'express' | 'fastify' | 'hono' | 'sveltekit';
-export type DocsServerPlatform = 'node' | 'elysia' | 'express' | 'fastify' | 'hono';
+export type DocsPlatform =
+	| 'node'
+	| 'bun'
+	| 'elysia'
+	| 'express'
+	| 'fastify'
+	| 'hono'
+	| 'koa'
+	| 'sveltekit';
+export type DocsServerPlatform = 'node' | 'elysia' | 'express' | 'fastify' | 'hono' | 'koa';
 export type DocsArea = 'home' | 'mcp' | 'sdks' | 'self-host';
 
 export type DocsPageRole =
@@ -60,6 +68,11 @@ export const DOCS_PLATFORM_OPTIONS = [
 		label: 'Hono',
 		logoSrc: '/logos/hono-logo.svg',
 	},
+	{
+		id: 'koa' as const satisfies DocsPlatform,
+		label: 'Koa',
+		logoSrc: '/logos/koa-logo.svg',
+	},
 ] as const;
 
 export const DOCS_AREA_OPTIONS = [
@@ -81,7 +94,7 @@ export const DOCS_AREA_OPTIONS = [
 ] as const;
 
 const DOCS_PLATFORM_PREFIX =
-	/^\/docs\/sdks\/(node|bun|elysia|express|fastify|hono|sveltekit)(?:\/|$)/;
+	/^\/docs\/sdks\/(node|bun|elysia|express|fastify|hono|koa|sveltekit)(?:\/|$)/;
 
 const isDocsPlatform = (value: string | undefined): value is DocsPlatform =>
 	value === 'node' ||
@@ -90,6 +103,7 @@ const isDocsPlatform = (value: string | undefined): value is DocsPlatform =>
 	value === 'express' ||
 	value === 'fastify' ||
 	value === 'hono' ||
+	value === 'koa' ||
 	value === 'sveltekit';
 
 export const getDocsPlatformFromPath = (pathname: string): DocsPlatform | undefined => {
@@ -130,7 +144,8 @@ export const toDocsServerPlatform = (platform: DocsPlatform): DocsServerPlatform
 		platform === 'elysia' ||
 		platform === 'express' ||
 		platform === 'fastify' ||
-		platform === 'hono'
+		platform === 'hono' ||
+		platform === 'koa'
 	) {
 		return platform;
 	}
@@ -172,6 +187,8 @@ export const getDocsTrackSdkLabel = (platform: DocsPlatform): string => {
 			return 'Fastify';
 		case 'hono':
 			return 'Hono';
+		case 'koa':
+			return 'Koa';
 		case 'bun':
 			return 'Bun';
 		case 'sveltekit':

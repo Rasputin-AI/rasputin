@@ -12,7 +12,7 @@ Before changing files, inspect this repository and determine:
 3. Whether the app already has src/hooks.server.ts.
 4. How production builds and the Node adapter run. The server runtime requires adapter-node on a long-running Node process. If production uses adapter-vercel, adapter-netlify, Cloudflare, or another serverless or edge adapter, say so and do not pretend that setup is supported. The Vite plugin needs the git commit SHA and RASPUTIN_PROJECT_API_KEY during vite build. The server runtime needs that same SHA plus RASPUTIN_DSN and RASPUTIN_PROJECT_API_KEY at process start.
 
-Configure this SvelteKit app only. Do not add @rasputin-ai/node, @rasputin-ai/elysia, @rasputin-ai/express, @rasputin-ai/fastify, or @rasputin-ai/hono.
+Configure this SvelteKit app only. Do not add @rasputin-ai/node, @rasputin-ai/elysia, @rasputin-ai/express, @rasputin-ai/fastify, @rasputin-ai/hono, or @rasputin-ai/koa.
 
 Add the Vite plugin in vite.config before sveltekit():
 

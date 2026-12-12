@@ -48,6 +48,9 @@
 			{:else if linkPlatform === 'hono'}
 				Register <code class="font-mono text-[0.875em]">app.use(middleware)</code> once, before other
 				middleware and routes.
+			{:else if linkPlatform === 'koa'}
+				Register <code class="font-mono text-[0.875em]">app.use(middleware)</code> once, as the first
+				middleware, before error handlers, body parsers and routes.
 			{/if}
 		</p>
 		<div class="overflow-hidden rounded-md border border-border-default bg-background-alternative">

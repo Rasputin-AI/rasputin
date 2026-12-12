@@ -285,6 +285,7 @@ const sdkInstallLabel = {
 	express: 'Express',
 	fastify: 'Fastify',
 	hono: 'Hono',
+	koa: 'Koa',
 } as const;
 
 const recorderOverviewLabel = {
@@ -294,8 +295,11 @@ const recorderOverviewLabel = {
 	express: 'Express runtime recorder',
 	fastify: 'Fastify runtime recorder',
 	hono: 'Hono runtime recorder',
+	koa: 'Koa runtime recorder',
 	sveltekit: 'SvelteKit runtime recorder',
 } as const;
+
+const serverSdkPlatforms = ['node', 'bun', 'elysia', 'express', 'fastify', 'hono', 'koa'] as const;
 
 export const WEB_APP_PAGE_HEAD = {
 	errorGroup: {
@@ -382,7 +386,7 @@ export const WEB_PAGE_HEAD_BY_PATH: Record<string, PageHead> = Object.fromEntrie
 	],
 	[sdks.sveltekit.runtimeRecorder.executions, techArticle(runtimeRecorderExecutions)],
 	[sdks.sveltekit.runtimeRecorder.configuration, techArticle(runtimeRecorderConfiguration)],
-	...(['node', 'bun', 'elysia', 'express', 'fastify', 'hono'] as const).flatMap((platform) => {
+	...serverSdkPlatforms.flatMap((platform) => {
 		const routes = sdks[platform];
 		const installLabel = sdkInstallLabel[platform];
 		const recorderLabel = recorderOverviewLabel[platform];

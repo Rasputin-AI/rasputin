@@ -53,6 +53,25 @@ app.use(middleware); // Register before other middleware and routes.
 app.get('/health', (c) => c.text('ok'));`;
 	}
 
+	if (sdk === 'koa') {
+		return `import Koa from 'koa';
+import { RasputinInit } from '@rasputin-ai/koa';
+
+const { client, middleware } = RasputinInit({
+  dsn: process.env.RASPUTIN_DSN!,
+  projectApiKey: process.env.RASPUTIN_PROJECT_API_KEY!,
+  release: process.env.RASPUTIN_RELEASE!,
+  environment: 'production',
+});
+
+const app = new Koa();
+
+app.use(middleware); // Register first, before error handlers and routes.
+app.use(async (ctx) => {
+  ctx.body = 'ok';
+});`;
+	}
+
 	if (sdk === 'fastify') {
 		return `import Fastify from 'fastify';
 import { RasputinInit } from '@rasputin-ai/fastify';

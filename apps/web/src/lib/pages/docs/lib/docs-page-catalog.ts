@@ -185,6 +185,7 @@ const SERVER_PLATFORMS: Array<DocsServerPlatform | 'bun'> = [
 	'express',
 	'fastify',
 	'hono',
+	'koa',
 ];
 
 const SVELTEKIT_PAGE_DEFINITIONS: ServerPageDefinition[] = [

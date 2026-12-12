@@ -1,5 +1,5 @@
 const securityDocs = (
-	platform: 'node' | 'bun' | 'elysia' | 'express' | 'fastify' | 'hono' | 'sveltekit',
+	platform: 'node' | 'bun' | 'elysia' | 'express' | 'fastify' | 'hono' | 'koa' | 'sveltekit',
 ) => ({
 	overview: `/docs/sdks/${platform}/security`,
 	dataHandling: `/docs/sdks/${platform}/security/data-handling`,
@@ -8,7 +8,7 @@ const securityDocs = (
 });
 
 const sdkDocs = (
-	platform: 'node' | 'bun' | 'elysia' | 'express' | 'fastify' | 'hono' | 'sveltekit',
+	platform: 'node' | 'bun' | 'elysia' | 'express' | 'fastify' | 'hono' | 'koa' | 'sveltekit',
 ) => ({
 	installation: `/docs/sdks/${platform}/installation`,
 	releaseSetup: `/docs/sdks/${platform}/configure-releases`,
@@ -22,7 +22,9 @@ const sdkDocs = (
 });
 
 /** SDKs that also have an "Instrument your code" page. SvelteKit does that during installation. */
-const serverDocs = (platform: 'node' | 'bun' | 'elysia' | 'express' | 'fastify' | 'hono') => {
+const serverDocs = (
+	platform: 'node' | 'bun' | 'elysia' | 'express' | 'fastify' | 'hono' | 'koa',
+) => {
 	const docs = sdkDocs(platform);
 
 	return {
@@ -65,6 +67,7 @@ export const ROUTES = {
 				express: serverDocs('express'),
 				fastify: serverDocs('fastify'),
 				hono: serverDocs('hono'),
+				koa: serverDocs('koa'),
 				sveltekit: sdkDocs('sveltekit'),
 			},
 		},

@@ -17,6 +17,7 @@ export const frameworkRows = [
 	{ name: 'Express 5', platform: 'express', packageName: '@rasputin-ai/express' },
 	{ name: 'Fastify 5.12.8 or newer', platform: 'fastify', packageName: '@rasputin-ai/fastify' },
 	{ name: 'Hono 4.8 or newer', platform: 'hono', packageName: '@rasputin-ai/hono' },
+	{ name: 'Koa 2 or 3', platform: 'koa', packageName: '@rasputin-ai/koa' },
 	{ name: 'Elysia 1.4 or newer', platform: 'elysia', packageName: '@rasputin-ai/elysia' },
 	{
 		name: 'SvelteKit 2 with adapter-node',
