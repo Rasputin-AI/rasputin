@@ -10792,7 +10792,7 @@ type RepoScansRoute = {
                             sourceRoots: string[];
                             agentNotes: string[];
                             setup: {
-                                integration: "node" | "elysia" | "express" | "fastify" | "hono" | "sveltekit";
+                                integration: "node" | "elysia" | "express" | "fastify" | "hono" | "koa" | "sveltekit";
                                 method: "bun_preload" | "node_preload" | "compiled_output" | "vite_plugin" | "bundler_plugin" | "esbuild_plugin";
                             } | null;
                             functions: {
@@ -10944,7 +10944,7 @@ type RepoScansRoute = {
                             sourceRoots: string[];
                             agentNotes: string[];
                             setup: {
-                                integration: "node" | "elysia" | "express" | "fastify" | "hono" | "sveltekit";
+                                integration: "node" | "elysia" | "express" | "fastify" | "hono" | "koa" | "sveltekit";
                                 method: "bun_preload" | "node_preload" | "compiled_output" | "vite_plugin" | "bundler_plugin" | "esbuild_plugin";
                             } | null;
                             functions: {

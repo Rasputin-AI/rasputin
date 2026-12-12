@@ -50,7 +50,7 @@ const repoScanAppSchema = z.object({
 	agentNotes: z.array(z.string().min(1)).default([]),
 	setup: z
 		.object({
-			integration: z.enum(['node', 'elysia', 'express', 'fastify', 'hono', 'sveltekit']),
+			integration: z.enum(['node', 'elysia', 'express', 'fastify', 'hono', 'koa', 'sveltekit']),
 			method: z.enum([
 				'bun_preload',
 				'node_preload',

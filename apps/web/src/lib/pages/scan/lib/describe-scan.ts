@@ -16,7 +16,7 @@ const TECHNOLOGIES: Record<string, { name: string; logoSrc?: string }> = {
 	sveltekit: { name: 'SvelteKit', logoSrc: '/logos/svelte-logo.png' },
 	nestjs: { name: 'NestJS' },
 	remix: { name: 'Remix' },
-	koa: { name: 'Koa' },
+	koa: { name: 'Koa', logoSrc: '/logos/koa-logo.svg' },
 };
 
 export const formatCount = (count: number): string => count.toLocaleString('en-US');

@@ -19,6 +19,7 @@ const ADAPTERS = [
 	{ integration: 'express', range: '>=5.0.0 <6.0.0' },
 	{ integration: 'fastify', range: '>=5.12.8 <6.0.0' },
 	{ integration: 'hono', range: '>=4.8.0 <5.0.0' },
+	{ integration: 'koa', range: '>=2.0.0 <4.0.0' },
 	{ integration: 'elysia', range: '>=1.4.0 <2.0.0' },
 ] as const;
 
@@ -32,7 +33,7 @@ const BUNDLER_METHODS = new Map<string, Setup['method']>([
 	['tsup', 'esbuild_plugin'],
 ]);
 
-const FRAMEWORKS_WITHOUT_ADAPTER = ['remix', 'nestjs', 'koa'];
+const FRAMEWORKS_WITHOUT_ADAPTER = ['remix', 'nestjs'];
 
 const TYPESCRIPT_LOADER =
 	/(?<![\w./-])(tsx|ts-node|ts-node-dev|jiti)(?![\w./-])|--loader\b|--experimental-(strip|transform)-types|\.[cm]?tsx?(?!\w)/;

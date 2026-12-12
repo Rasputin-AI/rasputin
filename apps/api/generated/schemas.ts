@@ -2934,6 +2934,7 @@ t.Literal("elysia"),
 t.Literal("express"),
 t.Literal("fastify"),
 t.Literal("hono"),
+t.Literal("koa"),
 t.Literal("sveltekit")
 ]),
 method: t.Union([
@@ -6724,6 +6725,7 @@ t.Literal("elysia"),
 t.Literal("express"),
 t.Literal("fastify"),
 t.Literal("hono"),
+t.Literal("koa"),
 t.Literal("sveltekit")
 ]),
 method: t.Union([
